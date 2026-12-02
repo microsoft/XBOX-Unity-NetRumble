@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Each job is plain text analysis: no Unity Editor, no SDK and no secrets.
+# The build checks in tools/build.ps1 need a Unity install, so they stay a local check.
+jobs:
+  # Unity needs a .meta file for each file and folder in Assets. A missing one loses its
+  # GUID on the next import, and every scene or prefab that links the file breaks.
+  meta:
+    name: Unity .meta files
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check the .meta files
+        shell: pwsh
+        run: .\tools\unity-meta\Update-UnityMeta.ps1 -Check

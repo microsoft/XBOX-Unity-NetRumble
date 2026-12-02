@@ -1,0 +1,25 @@
+# Store text files with LF line endings. Windows checkouts get CRLF when core.autocrlf is true.
+* text=auto
+
+# Windows command scripts need CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Unity writes trailing spaces in .meta files, so the whitespace check skips them there.
+*.meta whitespace=-trailing-space
+# Unity also writes trailing spaces in scene files, such as an empty name or text field.
+*.unity whitespace=-trailing-space
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
+*.dll binary
+*.exe binary
+*.tgz binary
+*.zip binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+
+/Packages/microsoft.playfab.sdk/** -text

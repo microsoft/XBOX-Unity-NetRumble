@@ -1,0 +1,7 @@
+<Project>
+  <!-- Every build artifact (bin, obj, restore files) goes under out\ so the source tree stays clean. -->
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)out</ArtifactsPath>
+  </PropertyGroup>
+</Project>

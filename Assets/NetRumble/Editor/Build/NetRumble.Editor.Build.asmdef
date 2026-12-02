@@ -1,0 +1,23 @@
+{
+    "name": "NetRumble.Editor.Build",
+    "rootNamespace": "NetRumble.Editor.Build",
+    "references": [
+        "NetRumble.Adapters.Xbox",
+        "NetRumble.Adapters.PlayFab",
+        "NetRumble.Adapters.PlayFab.Editor",
+        "PlayFabTools",
+        "Unity.Microsoft.GDK.Tools",
+        "Unity.Microsoft.GDK.Tools.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

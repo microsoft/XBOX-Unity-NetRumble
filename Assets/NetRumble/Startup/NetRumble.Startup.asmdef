@@ -1,0 +1,25 @@
+{
+    "name": "NetRumble.Startup",
+    "rootNamespace": "NetRumble.Startup",
+    "references": [
+        "NetRumble.Core",
+        "NetRumble.Platform",
+        "NetRumble.Platform.Device",
+        "NetRumble.Text",
+        "NetRumble.Game",
+        "NetRumble.Screens",
+        "NetRumble.Adapters.Xbox",
+        "NetRumble.Adapters.PlayFab",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

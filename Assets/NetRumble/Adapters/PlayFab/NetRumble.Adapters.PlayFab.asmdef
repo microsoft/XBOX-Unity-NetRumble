@@ -1,0 +1,24 @@
+{
+    "name": "NetRumble.Adapters.PlayFab",
+    "rootNamespace": "NetRumble.Adapters.PlayFab",
+    "references": [
+        "NetRumble.Platform",
+        "NetRumble.Adapters.Xbox",
+        "PlayFabAssembly",
+        "Unity.Microsoft.GDK"
+    ],
+    "includePlatforms": [
+        "Editor",
+        "GameCoreScarlett",
+        "GameCoreXboxOne",
+        "WindowsStandalone64"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

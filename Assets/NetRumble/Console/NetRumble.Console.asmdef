@@ -1,0 +1,20 @@
+{
+    "name": "NetRumble.Console",
+    "rootNamespace": "NetRumble.Startup",
+    "references": [
+        "NetRumble.Platform",
+        "NetRumble.Startup"
+    ],
+    "includePlatforms": [
+        "GameCoreScarlett",
+        "GameCoreXboxOne"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
