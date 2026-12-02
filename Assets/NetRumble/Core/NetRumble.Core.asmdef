@@ -1,0 +1,16 @@
+{
+    "name": "NetRumble.Core",
+    "rootNamespace": "NetRumble.Core",
+    "references": [
+        "NetRumble.Platform"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

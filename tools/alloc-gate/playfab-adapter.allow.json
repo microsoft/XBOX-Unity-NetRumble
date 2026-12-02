@@ -1,0 +1,54 @@
+{
+  "description": "The PlayFab adapter's allow list. Each rule names the sites that it allows and the case that allows them. A hot-path call into the SDK's C# code needs no rule: the gate lists it as an SDK call. The gate fails on a rule that allows no site.",
+  "rules": [
+    {
+      "method": "NetRumble.Adapters.PlayFab.Runtime.XboxUserId::CopyToString",
+      "category": "object",
+      "case": "creates-object",
+      "reason": "The method's name says that it creates a string. Three hot paths need an XUID as a string, because the SDK takes it only as a string. First, Party selects the player's own voice devices only with the player's XUID as a string (PartyChatControlSetAudioInput and SetAudioOutput with platform user default; Party.h, lines 9489-9509): XboxChatPolicy.Begin creates this string once each time the game adds an Xbox player. Second, the check of another player's Xbox ID claim asks PlayFab which account owns the XUID, and AccountManagementGetTitlePlayersFromXboxLiveIDsAsync takes the XUIDs as strings: PlayFabXboxIdOwnerLookup.Start creates one string for each claim that it checks. Third, a leaderboard submit writes the XUID of a player who signed in with an Xbox user into the metadata of the player's row, as its claim, and the SDK takes the metadata only as a string (PFLeaderboardsLeaderboardEntryUpdate.Metadata; PlayFabAPI/APIs/PlayFabServices/Generated/PFLeaderboardsTypes.cs, lines 1214-1217): PlayerLeaderboards.MakeXboxIdClaim creates this string once in each sign-in session, with the key of the player's entity. The rule has no via, because the allocation is inherent to CopyToString: each call creates a new string, whatever its caller. So the rule names the method, not its callers (a via would also have to cover every chain to the site, and no method is on both chains). No caller runs each frame: XboxChatPolicy.Begin runs when the game adds an Xbox player, the contract of IXboxIdOwnerLookup allows Start one string for each claim check, and MakeXboxIdClaim runs at the first leaderboard command of each sign-in session."
+    },
+    {
+      "method": "NetRumble.Adapters.PlayFab.Leaderboards.ScoreText::CreateString",
+      "category": "object",
+      "operand": "System.String::.ctor(System.ReadOnlySpan<System.Char>)",
+      "via": "NetRumble.Adapters.PlayFab.Leaderboards.LeaderboardCalls::SubmitScore",
+      "case": "creates-object",
+      "reason": "The method's name says that it creates a string. PlayFab takes a leaderboard score only as decimal text: the scores of PFLeaderboardsLeaderboardEntryUpdate are a string array in the SDK (PlayFabAPI/APIs/PlayFabServices/Generated/PFLeaderboardsTypes.cs, lines 1206-1226) and in the GDK 260404 header PFLeaderboardsTypes.h (lines 809-818). LeaderboardCalls.SubmitScore creates one string for each score that the game submits with PlayerLeaderboards.SubmitScore, and it is the only caller, so the rule names it as the via. A submit is a control operation that the game starts now and then, never each frame. Reads make no string: the PlayFab adapter parses the scores that PlayFab sends without one."
+    },
+    {
+      "method": "NetRumble.Adapters.PlayFab.Runtime.AsciiText::ToNewString",
+      "category": "object",
+      "via": "NetRumble.Adapters.PlayFab.Runtime.JoinCode::CopyToString",
+      "case": "creates-object",
+      "reason": "JoinCode.CopyToString creates the string of a join code, and its name says so. AsciiText.ToNewString holds the allocation for every CopyToString of an ID type, so the rule needs the via: it allows only the chains through JoinCode.CopyToString. A lobby publishes its join code as a search property, and the SDK takes property values only as strings (LobbyCreateConfiguration.SearchProperties and LobbyDataUpdate.SearchProperties are IDictionary<string, string>). LobbyRequests.PutJoinCode creates one string for each PlayerLobbies.CreateLobby with a code, and for each PlayerLobbies.UpdateLobby that sets a code. Neither runs each frame."
+    },
+    {
+      "method": "NetRumble.Adapters.PlayFab.Lobby.LobbySearchFilter::CopyToString",
+      "category": "object",
+      "case": "creates-object",
+      "reason": "The method's name says that it creates a string. The SDK takes the filter of a lobby search only as a string (LobbySearchConfiguration.FilterString). LobbyRequests.ConfigureSearch creates one string for each PlayerLobbies.FindLobbies with a filter and for each PlayerLobbies.JoinLobbyWithCode. Neither runs each frame."
+    },
+    {
+      "method": "NetRumble.Adapters.PlayFab.Runtime.NetworkDescriptor::CopyToString",
+      "category": "object",
+      "case": "creates-object",
+      "reason": "The method's name says that it creates a string. The SDK reads a serialized Party network descriptor only from a string (SDK.PartyDeserializeNetworkDescriptor takes a string). PartyNetwork.JoinNetwork creates one string for each join of a Party network. A join is a control operation that the game starts now and then, never each frame. NetworkDescriptor.CopyToString makes its own string instead of AsciiText.ToNewString, so this rule allows its one site, and the rule of the join code keeps its via."
+    },
+    {
+      "method": "NetRumble.Adapters.PlayFab.CloudSaves.UserDataCalls::CreateDataMap",
+      "category": "object",
+      "operand": "System.Collections.Generic.Dictionary<System.String,System.String>::.ctor(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<System.String,System.String>>)",
+      "via": "NetRumble.Adapters.PlayFab.CloudSaves.UserDataCalls::Write",
+      "case": "creates-object",
+      "reason": "The method's name says that it creates a map. PlayFab takes the data of a user data update only as a Dictionary<string, string>: the field Data of PFPlayerDataManagementClientUpdateUserDataRequest (PlayFabAPI/APIs/PlayFabServices/Generated/PFPlayerDataManagementTypes.cs, line 433) is that class, not an interface, so the adapter cannot give it a map of fixed size as the lobbies do (SdkPropertyMap). A Dictionary can grow, and the gate cannot prove that a reused one never grows. So UserDataCalls.Write creates one map with the one key and its value for each PlayerUserData.Write, with the constructor that copies a reused array of one pair, and it is the only caller, so the rule names it as the via. The SDK copies the map into native memory before its call returns (InteropWrapper/WrapperHelpers.cs, lines 147-162), so the adapter keeps no reference to it. A write is a control operation that the game starts now and then, never each frame. Reads make no map: the adapter reads the map of the answer with its struct enumerator."
+    },
+    {
+      "method": "NetRumble.Adapters.PlayFab.XboxChatTextCheck::CreateString",
+      "category": "object",
+      "operand": "System.String::.ctor(System.ReadOnlySpan<System.Char>)",
+      "via": "NetRumble.Adapters.PlayFab.XboxChatTextCheck::Start",
+      "case": "creates-object",
+      "reason": "The method's name says that it creates a string. The string verification of XBOX services takes the text only as a string (XblStringVerifyStringAsync in Microsoft.GameCore.Gdk, which XboxStringVerifier.Start calls). XboxChatTextCheck.Start creates one string for each text check, and it is the only caller, so the rule names it as the via. The contract of IChatTextCheck allows Start one string for each text, and never one in IsFinished. The chat checks each typed text once before its send and each received text once before the game shows it, so a check is a control operation, never one each frame."
+    }
+  ]
+}

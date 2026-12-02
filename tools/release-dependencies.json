@@ -1,0 +1,9 @@
+{
+  "about": "The dependencies that the tools check. minimumGdkEdition is the oldest GDK edition that the sample supports, and the README and Build and run name it. playFabSdk records the copy of the PlayFab SDK for Unity in Packages/microsoft.playfab.sdk: hash is the Git tree ID of that folder, and sourceRepository and sourceCommit name the commit that the copy comes from. tools/shared/SdkPin.ps1 reads playFabSdk for every check of the SDK.",
+  "minimumGdkEdition": "260400",
+  "playFabSdk": {
+    "hash": "48c4cf37228fe50924992e46ced013761eca5beb",
+    "sourceRepository": "https://github.com/PlayFab/PlayFabSDK_Unity",
+    "sourceCommit": "3279a475adac60bb4379888f2f9842e1084937df"
+  }
+}

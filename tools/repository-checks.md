@@ -1,0 +1,115 @@
+# Repository checks
+
+> **You do not need this page to run, build or learn from the sample.**
+> It is for contributors who change the code, the docs or the tools.
+
+There are two kinds of checks:
+
+- **The CI check.** It needs no Unity Editor, no SDK and no secrets. CI runs it on every push to `main`, on every pull request, and when you start the workflow by hand ([`ci.yml`](../.github/workflows/ci.yml)).
+- **The build checks.** They compile the project with your Unity install, so they run only on your PC ([`build.ps1`](build.ps1)).
+
+Run the CI check before you push:
+
+```powershell
+.\tools\unity-meta\Update-UnityMeta.ps1 -Check
+```
+
+Run the build checks for a change to the code:
+
+```powershell
+.\tools\build.ps1
+```
+
+These checks do not test the game.
+Test your change by hand with the [manual test plan](../docs/manual-test-plan.md).
+[CONTRIBUTING](../CONTRIBUTING.md) lists the rules for a contribution.
+
+---
+
+## The CI check: `unity-meta/Update-UnityMeta.ps1`
+
+Unity needs a `.meta` file for each file and folder in `Assets`.
+The `.meta` file holds the asset's GUID, and scenes and prefabs link assets by that GUID.
+A file that you add outside the Editor has no `.meta` file until the Editor imports it.
+A missing `.meta` file gets a new GUID on the next import, and every scene or prefab that links the file breaks.
+
+```powershell
+.\tools\unity-meta\Update-UnityMeta.ps1          # writes the missing .meta files
+.\tools\unity-meta\Update-UnityMeta.ps1 -Check   # changes nothing, and fails on a missing one
+```
+
+The script walks `Assets` by default, and `-Root` gives another folder.
+It skips the names that Unity ignores: names that start with a dot or end with a tilde, the name `cvs`, and names that end with `.tmp`.
+The check also fails on a `.meta` file with no asset, a `.meta` file with no valid GUID, and two `.meta` files with the same GUID.
+The script never changes or deletes an existing `.meta` file.
+When you delete or move an asset, delete or move its `.meta` file with it.
+
+The CI job runs this check on `windows-latest` with PowerShell 7 ([`ci.yml`](../.github/workflows/ci.yml)).
+It is the only CI job.
+The build checks need a Unity install, so CI does not run them.
+
+## The build checks: `build.ps1`
+
+[`build.ps1`](build.ps1) is the one command for every static check of the code.
+It runs the steps below in this order.
+A step runs only when every step before it passed.
+The GDK setup step only warns, so the steps after it run whatever its result.
+The summary at the end marks each step that did not run as "skipped".
+
+| # | Step | What it checks |
+|---|---|---|
+| 1 | Platform defines | No C# file in `Assets` names `UNITY_GAMECORE`. Code tells a console from a PC at run time, and only the assembly definitions of the console assemblies name that define ([Platform defines](../docs/platform-defines.md)). |
+| 2 | Development code | A C# file outside the development and Editor assemblies may name `DEVELOPMENT_BUILD` only when [`dev-code-allow-list.txt`](dev-code-allow-list.txt) lists it. The step also fails when the list names a file that no longer names the define. New development code goes into a development assembly, not into the list. |
+| 3 | Line length | No line of C# in `Assets/NetRumble` is longer than 120 characters. A line that starts with an interpolated or verbatim string is exempt, because splitting that string makes garbage. An `#if` or `#elif` line is exempt, because C# cannot break a directive. |
+| 4 | PlayFab SDK pin | The PlayFab SDK comes from the copy in `Packages/microsoft.playfab.sdk`. Its Git tree ID at `HEAD` is the one that [`release-dependencies.json`](release-dependencies.json) records, the folder has no change that no commit has, and `Packages/manifest.json` does not name the SDK. [`shared/SdkPin.ps1`](shared/SdkPin.ps1) holds this rule ([PlayFab SDK maintenance](../docs/sdk-maintenance.md)). |
+| 5 | GDK Discovery | No local copy in `Packages/com.unity.microsoft.gdk.discovery` overrides the version from the Unity registry. |
+| 6 | GDK setup | [`gdk-setup/Test-GdkSetup.ps1`](gdk-setup/Test-GdkSetup.ps1) checks that this PC builds with the GDK edition of the project: `Assets/Plugins/GDK/GdkEdition.json` names the committed edition, that edition is installed, and the GDK libraries in `Assets/Plugins` are the files of that edition. This step only warns. Its result is `WARN`, never `FAIL`, and the next steps run. Each warning lists the steps to fix it ([The GDK edition](../docs/building.md#the-gdk-edition)). |
+| 7 | Unity analyzers | [`alloc-gate/analyzers/Get-UnityAnalyzers.ps1`](alloc-gate/analyzers/Get-UnityAnalyzers.ps1) gets Microsoft.Unity.Analyzers once, and checks its pinned SHA-256. |
+| 8 | Editorless build | [`unity-build/Invoke-UnityBuild.ps1`](unity-build/Invoke-UnityBuild.ps1) compiles the project's script assemblies with the Roslyn compiler of your Unity install, without the Editor. It builds each profile of [`profiles.json`](unity-build/profiles.json) that is part of "all": the GDK player, the GDK development player and the Editor. The PlayFab adapter compiles with Microsoft.Unity.Analyzers, and an analyzer warning fails the build. |
+| 9 | Release check | [`release-check/Invoke-ReleaseCheck.ps1`](release-check/Invoke-ReleaseCheck.ps1) `-Command code` checks that the development assemblies keep their define constraint, that the release profile skips them, and that no release assembly holds a development type. With `-Base`, it also checks that no type that was development code at the base reaches a release assembly. |
+| 10 | Allocation gate | [`alloc-gate/run-gate.ps1`](alloc-gate/run-gate.ps1) runs once for the GDK player profile and once for the GDK development player profile. It fails when a method marked `[HotPath]`, or code that it calls, can allocate managed memory that the allow list does not permit ([The allocation gate](../docs/sdk-maintenance.md#the-allocation-gate)). |
+| 11 | EditMode tests | A batch Unity Editor runs the tests of `Assets/NetRumble/Tests/EditMode`. The step is skipped with `-SkipEditModeTests`, when no Editor of the project's version is installed, or when an open Editor holds the project. Then run the tests in the Test Runner. |
+
+`build.ps1` takes these parameters:
+
+| Parameter | Use |
+|---|---|
+| `-UnityDataDir <path to Editor\Data>` | Use a Unity install outside the Unity Hub folder. |
+| `-Base <commit>` | The base of the release check's base rule. The default is `origin/main`. |
+| `-SkipEditModeTests` | Run every static check, but start no Editor for the EditMode tests. |
+
+You need:
+
+- The Unity version in `ProjectSettings/ProjectVersion.txt`, with Windows Build Support (IL2CPP).
+  The GDK player profile reads the IL2CPP class libraries, so the IL2CPP module is needed even though the PC player uses Mono.
+  The build looks in the Unity Hub folder, `C:\Program Files\Unity\Hub\Editor\<version>`.
+  Give another install with `-UnityDataDir`.
+- The .NET 8 SDK. [`global.json`](../global.json) pins it for every tool.
+- Git on the `PATH`.
+- Network access on the first run, to get Microsoft.Unity.Analyzers and the packages that the Editorless build reads.
+  The build checks the analyzer package's SHA-256 whatever the source.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every check passed. The GDK setup step can still show `WARN`. |
+| 1 | A check failed. The summary names it, and the output above it gives each finding. |
+| 2 | A check could not run, for example because Unity or the .NET SDK is missing. |
+
+The build checks are a static check, not a Unity build.
+A pass does not prove that the Editor imports the project or that a player runs.
+Open the project in the Editor too.
+
+## Development code in a release player
+
+A release player must not contain a development feature.
+The development assemblies have the define constraint `UNITY_EDITOR || DEVELOPMENT_BUILD`, so a release player does not compile them.
+For example, see [`NetRumble.Development.Startup.asmdef`](../Assets/NetRumble/Development/Startup/NetRumble.Development.Startup.asmdef) and [`NetRumble.Development.Practice.asmdef`](../Assets/NetRumble/Development/Practice/NetRumble.Development.Practice.asmdef).
+A project define named `DEVELOPMENT_BUILD`, `UNITY_EDITOR`, `DEBUG` or `UNITY_INCLUDE_TESTS` would turn that code on, so the release build refuses one ([`ReleaseSettings.cs`](../Assets/NetRumble/Editor/Build/ReleaseSettings.cs)).
+When you add development-only code, put it in one of those assemblies, or behind the same define constraint.
+Steps 2 and 9 of `build.ps1` check this rule.
+
+## Release dependencies
+
+[`check-release-deps.ps1`](check-release-deps.ps1) is not part of `build.ps1`.
+It checks that every package of the project comes from a public release or from the repository.
+[PlayFab SDK maintenance](../docs/sdk-maintenance.md#the-release-dependency-check) explains it.

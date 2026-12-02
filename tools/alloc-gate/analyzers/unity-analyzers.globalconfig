@@ -1,0 +1,5 @@
+# Microsoft.Unity.Analyzers reports its diagnostics (UNT*) as information by default.
+# This global configuration raises them to warnings, so the Editorless build fails on them in the PlayFab adapter code.
+# Pass it only to the PlayFab adapter assemblies, with -analyzerconfig: (tools/alloc-gate/README.md, "Unity analyzers").
+is_global = true
+dotnet_analyzer_diagnostic.severity = warning

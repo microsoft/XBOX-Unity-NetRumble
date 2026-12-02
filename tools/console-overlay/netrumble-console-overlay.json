@@ -1,0 +1,27 @@
+{
+  "about": "NetRumble's console overlay: what a console build adds to the project and the shared files never hold. tools/console-overlay/README.md explains each field.",
+  "project": "NetRumble",
+  "unityEditor": "6000.3.25f1",
+  "packages": [
+    {
+      "name": "com.unity.microsoft.gdk.tools.xbox",
+      "version": "1.0.6",
+      "file": "com.unity.microsoft.gdk.tools.xbox-1.0.6.tgz",
+      "sha256": "64ce20b3bf04ecf30ddf52c459acb3c53d750c0bb429c37b061940b1df102ed8"
+    },
+    {
+      "name": "com.unity.inputsystem.gxdk",
+      "version": "1.0.3",
+      "file": "com.unity.inputsystem.gxdk-1.0.3.tgz",
+      "sha256": "6eae3476f79727d2751ccab6aa0d2e27979a8cbe481c6ef2cbc64be0e696f3ee"
+    }
+  ],
+  "lockRecord": "netrumble-packages-lock.json",
+  "gdkEditionOverride": {
+    "moduleEdition": "260400",
+    "files": [
+      "ProjectSettings/gdk_edition_GameCoreScarlett",
+      "ProjectSettings/gdk_edition_GameCoreXboxOne"
+    ]
+  }
+}

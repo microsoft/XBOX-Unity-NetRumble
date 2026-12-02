@@ -1,0 +1,6 @@
+{
+  "description": "The PlayFab adapter's gate configuration. tools/build.ps1 gives the gate the build's assemblies.json of each player profile, so the gate scans the PlayFab adapter's assemblies that the build compiled. The [HotPath] attribute in the code names the hot paths. Add an entry point here only for hot-path code that cannot carry the attribute. Hot paths may call the PlayFab SDK's C# code. The gate does not scan the SDK: it lists each such call as an SDK call and does not fail it, because a separate measurement covers the SDK's garbage.",
+  "sdkAssemblies": [ "PlayFabAssembly" ],
+  "allowList": "playfab-adapter.allow.json",
+  "entryPoints": []
+}

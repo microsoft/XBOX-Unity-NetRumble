@@ -1,0 +1,8 @@
+# The game files that may name DEVELOPMENT_BUILD (tools/build.ps1, tools/repository-checks.md).
+# Each listed file must still name it. Put new development code in a development assembly, not in this list.
+
+Assets/NetRumble/Adapters/PlayFab/Chat/DevelopmentChatTextCheck.cs
+Assets/NetRumble/Adapters/PlayFab/Lobby/DevelopmentLobbyNameCheck.cs
+Assets/NetRumble/Adapters/PlayFab/SignIn/DevelopmentXboxIdentity.cs
+Assets/NetRumble/Adapters/PlayFab/SignIn/DevelopmentXboxIdentityState.cs
+Assets/NetRumble/Adapters/PlayFab/SignIn/SignInCalls.cs

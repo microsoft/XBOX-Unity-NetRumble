@@ -1,0 +1,196 @@
+{
+  "status": "taken from the Unity 6000.3.25f1 Editor for gdk-player, gdk-player-dev and editor; reconstructed for win64-player-dev",
+  "note": "Unity computes these sets inside the Editor. For gdk-player, gdk-player-dev and editor, they are the defines that Unity 6000.3.25f1 gives with the Standalone target and 'Build for GDK' on. For gdk-player and gdk-player-dev, they come from CompilationPipeline.GetAssemblies(AssembliesType.Player) with the development flag off and on. For editor, they come from the response files of the Editor's own compile. These three profiles have every define of those sets, with three exceptions. The license defines stay out: UNITY_PRO_LICENSE, and UNITY_TEAM_LICENSE in editor, come from the license of the seat, so another machine can have other values. UNITY_INCLUDE_TESTS stays out of the players (see the group editor-tests). The profile editor keeps 'optimize': false (see its description). win64-player-dev needs 'Build for GDK' off and no Input System, so its sets are reconstructed from Unity's documentation and from the Unity 6000.3.25f1 binaries. tools/unity-build/README.md lists the source of every define.",
+  "unityVersionDefines": {
+    "source": "Unity Manual, 'Unity scripting symbol reference': UNITY_X, UNITY_X_Y, UNITY_X_Y_Z and UNITY_X_Y_OR_NEWER. The release lines are the UNITY_*_OR_NEWER string table in Editor\\Unity.dll 6000.3.25f1.",
+    "releaseLines": [
+      "5.3", "5.4", "5.5", "5.6",
+      "2017.1", "2017.2", "2017.3", "2017.4",
+      "2018.1", "2018.2", "2018.3", "2018.4",
+      "2019.1", "2019.2", "2019.3", "2019.4",
+      "2020.1", "2020.2", "2020.3",
+      "2021.1", "2021.2", "2021.3",
+      "2022.1", "2022.2", "2022.3",
+      "2023.1", "2023.2", "2023.3",
+      "6000.0", "6000.1", "6000.2", "6000.3"
+    ]
+  },
+  "defineGroups": [
+    {
+      "id": "windows-standalone",
+      "source": "Unity Manual, 'Unity scripting symbol reference' (UNITY_STANDALONE_WIN, UNITY_STANDALONE). PLATFORM_STANDALONE_WIN and PLATFORM_STANDALONE come from the build target and platform define tables in Editor\\Unity.dll. A GDK PC player is a Windows Standalone build.",
+      "defines": [ "UNITY_STANDALONE_WIN", "UNITY_STANDALONE", "PLATFORM_STANDALONE_WIN", "PLATFORM_STANDALONE" ]
+    },
+    {
+      "id": "arch-64",
+      "source": "Unity Manual (UNITY_64). PLATFORM_ARCH_64 sits next to UNITY_64 in the define table of Editor\\Unity.dll.",
+      "defines": [ "UNITY_64", "PLATFORM_ARCH_64" ]
+    },
+    {
+      "id": "backend-il2cpp",
+      "source": "Unity Manual (ENABLE_IL2CPP). The release player and the console players use IL2CPP, and a PC development player uses Mono by default. The player profiles compile for IL2CPP, the stricter backend. The SDK audit tool uses the same define.",
+      "defines": [ "ENABLE_IL2CPP" ]
+    },
+    {
+      "id": "backend-mono",
+      "source": "Unity Manual (ENABLE_MONO). The Editor runs scripts on Mono.",
+      "defines": [ "ENABLE_MONO" ]
+    },
+    {
+      "id": "api-netstandard-2.1",
+      "source": "Unity Manual (NET_STANDARD_2_1, NET_STANDARD, NETSTANDARD2_1, NETSTANDARD). NET_STANDARD_2_0 is in the same block of the define table in Editor\\Unity.dll. .NET Standard 2.1 is Unity's default API compatibility level.",
+      "defines": [ "NET_STANDARD_2_0", "NET_STANDARD", "NET_STANDARD_2_1", "NETSTANDARD", "NETSTANDARD2_1" ]
+    },
+    {
+      "id": "api-netframework-4.8",
+      "source": "Unity Manual (NET_4_6). NET_UNITY_4_8 is in the define table of Editor\\Unity.dll. Editor-only assemblies use this API level by default (UnityEditor.dll, EditorCompilation.GetTargetAssemblyDefines).",
+      "defines": [ "NET_4_6", "NET_UNITY_4_8" ]
+    },
+    {
+      "id": "engine-features",
+      "source": "Unity Manual (ENABLE_VR: Windows supports VR). The TEXTCORE_* symbols are in the define table of Editor\\Unity.dll; the TextCore modules ship with 6000.3.",
+      "defines": [ "ENABLE_VR", "TEXTCORE_1_0_OR_NEWER", "TEXTCORE_FONT_ENGINE_1_5_OR_NEWER", "TEXTCORE_TEXT_ENGINE_1_5_OR_NEWER", "TEXTCORE_FONT_ENGINE_1_6_OR_NEWER" ]
+    },
+    {
+      "id": "standalone-engine-features",
+      "source": "The Editor sets: Unity 6000.3.25f1 gives these engine defines to each assembly for the Standalone target with 'Build for GDK' on, in the release player, the development player and the Editor. ENABLE_GENERATE_NATIVE_PLUGINS_FOR_ASSEMBLIES_API is also in the engine feature table of Editor\\Unity.dll; the Burst Editor code uses it. The Input System tests ENABLE_CLOUD_SERVICES_ANALYTICS only in code under UNITY_EDITOR or UNITY_ANALYTICS, and no profile defines UNITY_ANALYTICS.",
+      "defines": [
+        "ENABLE_ACCELERATOR_CLIENT_DEBUGGING", "ENABLE_ACCESSIBILITY_SCREEN_READER", "ENABLE_AMD", "ENABLE_AR",
+        "ENABLE_AUDIO", "ENABLE_AUDIO_SCRIPTABLE_PIPELINE", "ENABLE_CACHING", "ENABLE_CLOTH", "ENABLE_CLOUD_LICENSE",
+        "ENABLE_CLOUD_SERVICES", "ENABLE_CLOUD_SERVICES_ADS", "ENABLE_CLOUD_SERVICES_ANALYTICS",
+        "ENABLE_CLOUD_SERVICES_BUILD", "ENABLE_CLOUD_SERVICES_CRASH_REPORTING",
+        "ENABLE_CLOUD_SERVICES_ENGINE_DIAGNOSTICS", "ENABLE_CLOUD_SERVICES_NATIVE_CRASH_REPORTING",
+        "ENABLE_CLOUD_SERVICES_PURCHASING", "ENABLE_CLOUD_SERVICES_USE_WEBREQUEST", "ENABLE_CLUSTERINPUT",
+        "ENABLE_CLUSTER_SYNC", "ENABLE_CRUNCH_TEXTURE_COMPRESSION", "ENABLE_CUSTOM_RENDER_TEXTURE", "ENABLE_DIRECTOR",
+        "ENABLE_DIRECTOR_AUDIO", "ENABLE_DIRECTOR_TEXTURE", "ENABLE_EDITOR_GAME_SERVICES",
+        "ENABLE_EDITOR_HUB_LICENSE", "ENABLE_EVENT_QUEUE", "ENABLE_GENERATE_NATIVE_PLUGINS_FOR_ASSEMBLIES_API",
+        "ENABLE_LOCALIZATION", "ENABLE_LZMA", "ENABLE_MANAGED_ANIMATION_JOBS", "ENABLE_MANAGED_AUDIO_JOBS",
+        "ENABLE_MANAGED_JOBS", "ENABLE_MANAGED_TRANSFORM_JOBS", "ENABLE_MANAGED_UNITYTLS", "ENABLE_MARSHALLING_TESTS",
+        "ENABLE_MICROPHONE", "ENABLE_MOVIES", "ENABLE_MULTIPLE_DISPLAYS",
+        "ENABLE_NAVIGATION_OFFMESHLINK_TO_NAVMESHLINK", "ENABLE_NETWORK", "ENABLE_NVIDIA",
+        "ENABLE_OUT_OF_PROCESS_CRASH_HANDLER", "ENABLE_PHYSICS", "ENABLE_RUNTIME_GI", "ENABLE_SCRIPTING_GC_WBARRIERS",
+        "ENABLE_SPRITES", "ENABLE_TERRAIN", "ENABLE_TEXTURE_STREAMING", "ENABLE_TILEMAP", "ENABLE_TIMELINE",
+        "ENABLE_UNITYEVENTS", "ENABLE_UNITYWEBREQUEST", "ENABLE_UNITY_CLOUD_IDENTIFIERS", "ENABLE_UNITY_CONSENT",
+        "ENABLE_UNITY_GAME_SERVICES_ANALYTICS_SUPPORT", "ENABLE_VIDEO", "ENABLE_VIRTUALTEXTURING", "ENABLE_WEBCAM",
+        "ENABLE_WEBSOCKET_CLIENT", "ENABLE_WWW"
+      ]
+    },
+    {
+      "id": "standalone-platform-features",
+      "source": "The Editor sets: Unity 6000.3.25f1 gives these platform defines to each assembly for the Standalone target with 'Build for GDK' on, in the release player, the development player and the Editor.",
+      "defines": [
+        "EDITOR_ONLY_NAVMESH_BUILDER_DEPRECATED", "GFXDEVICE_WAITFOREVENT_MESSAGEPUMP", "INCLUDE_DYNAMIC_GI",
+        "PLATFORM_SUPPORTS_MONO", "PLATFORM_SUPPORTS_SPLIT_GRAPHICS_JOBS", "PLATFORM_SUPPORTS_WAIT_FOR_PRESENTATION",
+        "PLATFORM_UPDATES_TIME_OUTSIDE_OF_PLAYER_LOOP", "PLATFORM_USES_EXPLICIT_MEMORY_MANAGER_INITIALIZER",
+        "PLATFORM_USES_VULKAN_OLD_SWAPCHAIN", "RENDER_SOFTWARE_CURSOR"
+      ]
+    },
+    {
+      "id": "input-system",
+      "source": "Unity Manual (ENABLE_INPUT_SYSTEM). Player setting 'Active Input Handling' = 'Input System Package (New)', the value (activeInputHandler: 1) in Unity's 3D project template for 6000.3.25f1. The project uses Input System 1.20.0 (requirements section 5).",
+      "defines": [ "ENABLE_INPUT_SYSTEM" ]
+    },
+    {
+      "id": "gdk",
+      "source": "com.unity.microsoft.gdk.tools 1.7.0, Editor/GdkEditorHelpers.cs line 22. GdkSettingsProvider.cs lines 415-446 add it to the Standalone scripting defines when 'Build for GDK' is on. The Editor compiles with the active Standalone target, so the Editor gets it too.",
+      "defines": [ "MICROSOFT_GDK_SUPPORT" ]
+    },
+    {
+      "id": "debug-checks",
+      "source": "Unity Manual: '#if DEBUG' equals UNITY_EDITOR || DEVELOPMENT_BUILD. TRACE and UNITY_ASSERTIONS follow DEBUG in the define table of Editor\\Unity.dll. UnityEngine.CoreModule.dll marks Assert methods [Conditional(\"UNITY_ASSERTIONS\")] and Profiler.BeginSample [Conditional(\"ENABLE_PROFILER\")]. The SDK audit tool's debug variant uses DEBUG and TRACE.",
+      "defines": [ "DEBUG", "TRACE", "UNITY_ASSERTIONS", "ENABLE_PROFILER" ]
+    },
+    {
+      "id": "profiler-assistant",
+      "source": "The Editor sets: Unity 6000.3.25f1 gives ENABLE_PROFILER_ASSISTANT_INTEGRATION to each assembly of the development player and the Editor, and not to the release player.",
+      "defines": [ "ENABLE_PROFILER_ASSISTANT_INTEGRATION" ]
+    },
+    {
+      "id": "development-build",
+      "source": "Unity Manual (DEVELOPMENT_BUILD).",
+      "defines": [ "DEVELOPMENT_BUILD" ]
+    },
+    {
+      "id": "editor",
+      "source": "Unity Manual (UNITY_EDITOR, UNITY_EDITOR_WIN). UNITY_EDITOR_64, ENABLE_UNITY_COLLECTIONS_CHECKS and ENABLE_BURST_AOT follow them in the define table of Editor\\Unity.dll.",
+      "defines": [ "UNITY_EDITOR", "UNITY_EDITOR_64", "UNITY_EDITOR_WIN", "ENABLE_UNITY_COLLECTIONS_CHECKS", "ENABLE_BURST_AOT" ]
+    },
+    {
+      "id": "editor-tests",
+      "source": "UnityEditor.dll 6000.3.25f1, EditorCompilationInterface.GetAdditionalEditorScriptCompilationOptions: the Editor compiles with BuildingIncludingTestAssemblies. Unity.InputSystem and Unity.Netcode.Runtime put code under '#if UNITY_INCLUDE_TESTS', and Unity.InputSystem.TestFramework and Unity.Netcode.Editor use that code without a guard, so the Editor must define it. The players leave it out. CompilationPipeline.GetAssemblies(AssembliesType.Player) gives it to both players, but that call includes the test assemblies.",
+      "defines": [ "UNITY_INCLUDE_TESTS" ]
+    }
+  ],
+  "apiLevels": [
+    { "id": "netstandard2.1", "defineGroup": "api-netstandard-2.1" },
+    { "id": "netframework4.8", "defineGroup": "api-netframework-4.8" }
+  ],
+  "compileOnlyDefines": {
+    "source": "UnityEditor.dll 6000.3.25f1, EditorBuildRules: Unity adds CSHARP_7_OR_LATER and CSHARP_7_3_OR_NEWER to every assembly after the define constraint checks.",
+    "defines": [ "CSHARP_7_OR_LATER", "CSHARP_7_3_OR_NEWER" ]
+  },
+  "editorOnlyAssemblyDefines": {
+    "source": "UnityEditor.dll 6000.3.25f1, EditorBuildRules.ToScriptAssemblies: Unity adds UNITY_EDITOR_ONLY_COMPILATION to assemblies whose only platform is the Editor.",
+    "defines": [ "UNITY_EDITOR_ONLY_COMPILATION" ]
+  },
+  "compilerOptions": {
+    "source": "UnityEditor.dll 6000.3.25f1: ScriptCompilerOptions sets language version 9.0. EditorCompilation adds the /nowarn list when the Player setting 'Suppress Common Warnings' is on, as in Unity's 3D project template. Tools\\BuildPipeline\\ScriptCompilationBuildProgram.exe writes the other options.",
+    "languageVersion": "9.0",
+    "noWarn": [ "0169", "0649", "0282", "1701", "1702" ]
+  },
+  "playFabAdapterAssemblies": {
+    "source": "NetRumble's PlayFab adapter assemblies. A warning in one of them fails the profile. They also compile with the analyzers and analyzer configurations that the command line names.",
+    "namePrefix": "NetRumble.Adapters.PlayFab"
+  },
+  "warningRule": {
+    "source": "NetRumble's own assemblies. The package and NetRumble compile with no warnings. A warning in one of them fails the profile. They compile without the analyzers and without -doc.",
+    "namePrefixes": [ "NetRumble." ]
+  },
+  "profiles": [
+    {
+      "name": "gdk-player",
+      "description": "Windows x64 GDK player, release build (IL2CPP, 'Build for GDK' on).",
+      "target": "player",
+      "platform": "WindowsStandalone64",
+      "optimize": true,
+      "engineAssemblies": "PlaybackEngines/windowsstandalonesupport/Variations/il2cpp/Managed",
+      "classLibrary": "MonoBleedingEdge/lib/mono/unityaot-win32",
+      "apiLevel": "netstandard2.1",
+      "defineGroups": [ "windows-standalone", "arch-64", "backend-il2cpp", "engine-features", "standalone-engine-features", "standalone-platform-features", "input-system", "gdk" ]
+    },
+    {
+      "name": "gdk-player-dev",
+      "description": "The same player as a development build.",
+      "target": "player",
+      "platform": "WindowsStandalone64",
+      "optimize": true,
+      "engineAssemblies": "PlaybackEngines/windowsstandalonesupport/Variations/il2cpp/Managed",
+      "classLibrary": "MonoBleedingEdge/lib/mono/unityaot-win32",
+      "apiLevel": "netstandard2.1",
+      "defineGroups": [ "windows-standalone", "arch-64", "backend-il2cpp", "engine-features", "standalone-engine-features", "standalone-platform-features", "input-system", "gdk", "debug-checks", "profiler-assistant", "development-build" ]
+    },
+    {
+      "name": "editor",
+      "description": "The Windows Editor with the GDK Standalone target active. Editor code optimization 'Debug', so 'optimize' is false. An Editor in batch mode compiles with /optimize+ (Release).",
+      "target": "editor",
+      "platform": "WindowsStandalone64",
+      "optimize": false,
+      "engineAssemblies": "Managed/UnityEngine",
+      "apiLevel": "netstandard2.1",
+      "editorOnlyApiLevel": "netframework4.8",
+      "defineGroups": [ "editor", "editor-tests", "windows-standalone", "arch-64", "backend-mono", "engine-features", "standalone-engine-features", "standalone-platform-features", "input-system", "gdk", "debug-checks", "profiler-assistant" ]
+    },
+    {
+      "name": "win64-player-dev",
+      "description": "Windows x64 IL2CPP development player with 'Build for GDK' off and no Input System. Not in 'all'.",
+      "target": "player",
+      "platform": "WindowsStandalone64",
+      "optimize": true,
+      "inAll": false,
+      "engineAssemblies": "PlaybackEngines/windowsstandalonesupport/Variations/il2cpp/Managed",
+      "classLibrary": "MonoBleedingEdge/lib/mono/unityaot-win32",
+      "apiLevel": "netstandard2.1",
+      "defineGroups": [ "windows-standalone", "arch-64", "backend-il2cpp", "engine-features", "debug-checks", "development-build" ]
+    }
+  ]
+}

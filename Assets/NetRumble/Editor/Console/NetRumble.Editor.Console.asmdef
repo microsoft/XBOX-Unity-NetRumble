@@ -1,0 +1,21 @@
+{
+    "name": "NetRumble.Editor.Console",
+    "rootNamespace": "NetRumble.Editor.Console",
+    "references": [
+        "NetRumble.Editor.Build"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_GAMECORE",
+        "!UNITY_GAMECORE_XBOXONE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

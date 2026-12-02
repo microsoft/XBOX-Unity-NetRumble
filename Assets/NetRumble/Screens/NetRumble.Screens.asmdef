@@ -1,0 +1,23 @@
+{
+    "name": "NetRumble.Screens",
+    "rootNamespace": "NetRumble.Screens",
+    "references": [
+        "NetRumble.Core",
+        "NetRumble.Platform",
+        "NetRumble.Platform.Device",
+        "NetRumble.Text",
+        "NetRumble.Game",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
