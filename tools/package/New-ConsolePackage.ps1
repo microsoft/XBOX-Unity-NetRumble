@@ -56,6 +56,10 @@
     Package a build of another GDK edition than the validated one, on purpose: the edition that the build used
     (docs/console.md, "The GDK edition").
 
+.PARAMETER UnityDataDir
+    The Editor\Data folder of the Unity install for the Editorless build of the release check. The default is the Unity
+    Hub folder of the project's Unity version.
+
 .PARAMETER Validator
     A SubmissionValidator.dll on this PC to use, such as the newest one that an earlier package run downloaded. The tool then
     does not ask makepkg for a newer one (/updatesubval). Without it, the tool starts from the GDK's copy and asks makepkg for
@@ -81,6 +85,8 @@ param(
     [string]$MakePkg = '',
 
     [string]$GdkEdition = '',
+
+    [string]$UnityDataDir = '',
 
     [string]$Validator = ''
 )
@@ -288,7 +294,7 @@ function Invoke-Package {
     }
 
     Write-Step 'Release check of the code and of the console build'
-    $releaseExit = Invoke-ReleaseChecks $paths $PlayerProfile
+    $releaseExit = Invoke-ReleaseChecks $paths $PlayerProfile $UnityDataDir
     if ($releaseExit -ne $ExitPass) {
         Write-Host '  The release check did not pass, so nothing is packed.'
         return $releaseExit

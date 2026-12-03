@@ -559,6 +559,9 @@ The script refuses a build of another GDK edition than the validated one.
 To package such a build on purpose, add `-GdkEdition` with the edition of the build, for example `-GdkEdition 260402`.
 Then `Assets/Plugins/GDK/GdkEdition.json` may be the only change of the working tree ([The GDK edition](#the-gdk-edition)).
 
+The release check builds the code with the Unity install in the Unity Hub folder.
+If Unity is installed in another folder, add `-UnityDataDir` with its `Editor\Data` folder.
+
 `-TestKey` signs the package with a test key, so you can install it on your own PC with `wdapp install`.
 For a package that you submit, use `-KeyFile` with your own stable key from `makepkg genkey`.
 Keep the key file outside the repository, the build folder and the output folder. The script refuses it there.
