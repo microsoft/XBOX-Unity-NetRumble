@@ -241,13 +241,13 @@ Unclear points, and the deterministic choice the tool makes:
 
 ## Git dependencies
 
-The tool gets Git dependencies as the Unity Package Manager does. So a project can install the PlayFab adapter from a fixed commit and still use this build.
+The tool gets Git dependencies as the Unity Package Manager does. So a project can install a package from a fixed commit and still use this build.
 The rules come from the [Unity Manual][upm-git]. Where the manual is silent, they come from these modules of the Package Manager server: `utilities/git.js`, `git-exec.js`, `packages/git.js`, `packages/index.js` and `utilities/custom-packlist.mts`.
 
 ```json
 {
   "dependencies": {
-    "com.microsoft.playfab.kit": "https://github.example.com/org/repo.git?path=/Packages/com.microsoft.playfab.kit#9e72f9d5a6a3dadc38d813d8399e1b0e86781a49"
+    "com.example.package": "https://github.example.com/org/repo.git?path=/Packages/com.example.package#9e72f9d5a6a3dadc38d813d8399e1b0e86781a49"
   }
 }
 ```
@@ -371,7 +371,7 @@ The rules follow the Unity Manual and `UnityEditor.dll` 6000.3.25f1 (`CustomScri
 - IL post-processor assemblies (`Unity.*.CodeGen`, `Unity.*.Compiler` and similar) also reference `Unity.CompilationPipeline.Common.dll`.
 - `allowUnsafeCode` adds `/unsafe+`.
 - Assemblies in immutable packages (registry, built-in and tarball packages) compile with `-warn:0`, so their warnings never show ([Package types][upm-concepts]).
-- The PlayFab adapter assemblies never get `-warn:0`, whatever their package source. This differs from Unity on purpose. A customer game often installs the PlayFab adapter from an immutable source, such as a Git URL or a tarball. Its compiler and analyzer warnings must still fail the profile. `playFabAdapterAssemblies` in [`profiles.json`](profiles.json) names these assemblies.
+- The PlayFab adapter assemblies never get `-warn:0`, whatever their package source. This differs from Unity on purpose: their compiler and analyzer warnings must fail the profile from every source. `playFabAdapterAssemblies` in [`profiles.json`](profiles.json) names these assemblies.
 
 ## Compiler options
 

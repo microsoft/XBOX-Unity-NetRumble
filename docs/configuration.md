@@ -99,7 +99,6 @@ The Gaming Runtime reads it when the game starts, so it decides which title the 
 | `ShellVisuals` | `NetRumble for Unity`, and the images in the same folder | The name and the images that Windows and the console show. |
 
 The images are the default shell visuals of Unity's GDK tools. They are placeholders: replace them for your own game.
-The `Description` of `ShellVisuals` still says "NetRumble's PlayFab adapter", the old name of the game's PlayFab adapter.
 
 ### The simplified user model
 
@@ -184,7 +183,7 @@ The game loads it from the `Resources` path `NetRumble/PlayFabAdapterSettings`.
 So the asset is [`Assets/NetRumble/Adapters/PlayFab/Resources/NetRumble/PlayFabAdapterSettings.asset`](../Assets/NetRumble/Adapters/PlayFab/Resources/NetRumble/PlayFabAdapterSettings.asset).
 [`PlayFabRuntimeHost.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabRuntimeHost.cs) loads it.
 Select the asset to edit it in the Inspector.
-To make a new one, use **Assets > Create > the PlayFab adapter > Settings**. The menu keeps the adapter's old name.
+To make a new one, use **Assets > Create > The PlayFab adapter > Settings**.
 
 | Field | Sample value | What it means |
 |---|---|---|

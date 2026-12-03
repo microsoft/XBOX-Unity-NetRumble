@@ -157,7 +157,6 @@ Avoid script changes while a Play session signs in, syncs saves or plays online.
 ### A later session cannot start the XBOX services
 
 **Symptom.** The Console says that a runtime of the PlayFab adapter still holds this process, so this session does not start the Gaming Runtime.
-The message calls the adapter "NetRumble's PlayFab adapter", its old name.
 
 **Cause.** The PlayFab adapter of the last session can still wait for its native work after Play Mode stopped.
 The new session must not start the Gaming Runtime under it.
