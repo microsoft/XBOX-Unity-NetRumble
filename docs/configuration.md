@@ -4,8 +4,7 @@ NetRumble for Unity talks to three services: the XBOX network through the Micros
 Each service knows the game by its own identifiers.
 This page tells you where each identifier lives, what the game expects each service to hold, and how the Editor catches a mistake.
 
-The repository ships ready to run with the sample's own titles.
-Godot NetRumble uses the same titles, so both samples share one XBOX title, one PlayFab title and one sandbox.
+The repository ships ready to run with the sample's own titles: one XBOX title, one PlayFab title and one sandbox.
 To run the game with **your own** titles, change the files in [What you change for your own title](#what-you-change-for-your-own-title).
 Then set up the services that [PlayFab title settings](#playfab-title-settings) and [Partner Center settings](#partner-center-settings) describe.
 [Use your own title](#use-your-own-title) gives the steps in order.
@@ -87,19 +86,18 @@ The Gaming Runtime reads it when the game starts, so it decides which title the 
 
 | Field | Sample value | What it means |
 |---|---|---|
-| `Identity` `Name` | `41336MicrosoftATG.GodotNetRumble` | The package identity from Partner Center. It is Godot NetRumble's identity. |
+| `Identity` `Name` | `41336MicrosoftATG.UnityNetRumble` | The package identity from Partner Center. |
 | `Identity` `Publisher` | `CN=A4954634-DF4B-47C7-AB70-D3215D246AF1` | The publisher of that identity. |
 | `Identity` `Version` | `1.0.0.0` | The package version: four numbers, and the last one is 0. |
-| `StoreId` | `9P7KW6GFS17X` | The Store ID of the product. |
-| `MSAAppId` | `84983aff-dc3c-4cbb-8e88-aa51c4b0f5d9` | The Microsoft account app ID of the title. |
-| `TitleId` | `7C84AA93` | The XBOX title ID: 8 hexadecimal digits. |
-| `Scid` (extended attribute) | `00000000-0000-0000-0000-00007c84aa93` | The service configuration ID. Saves use it to find the title's storage. |
+| `StoreId` | `9MW5FD4TJCZD` | The Store ID of the product. |
+| `MSAAppId` | `000000004DA76708` | The Microsoft account app ID of the title. |
+| `TitleId` | `62EFE1CD` | The XBOX title ID: 8 hexadecimal digits. |
+| `Scid` (extended attribute) | `00000000-0000-0000-0000-000062efe1cd` | The service configuration ID. Saves use it to find the title's storage. |
 | `SandboxIds` (extended attribute) | `XDKS.1` | The sandboxes of the title, with commas between them. |
 | `AdvancedUserModel` | `false` | The simplified user model. |
-| `ShellVisuals` | `NetRumble for Unity`, and the images in the same folder | The name and the images that Windows and the console show. |
+| `ShellVisuals` | `NetRumble for Unity`, `Xbox ATG`, and the images in the same folder | The name, the publisher name and the images that Windows and the console show. `PublisherDisplayName` must match the publisher display name in Partner Center. |
 
 The images are the default shell visuals of Unity's GDK tools. They are placeholders: replace them for your own game.
-The `Description` of `ShellVisuals` still says "NetRumble's PlayFab adapter", the old name of the game's PlayFab adapter.
 
 ### The simplified user model
 
@@ -188,7 +186,7 @@ To make a new one, use **Assets > Create > the PlayFab adapter > Settings**. The
 
 | Field | Sample value | What it means |
 |---|---|---|
-| Title Id | `186CDB` | Your PlayFab title ID: 1 to 63 ASCII letters and digits. Never a secret key. |
+| Title Id | `17C9B6` | Your PlayFab title ID: 1 to 63 ASCII letters and digits. Never a secret key. |
 | Log Level | Warning | How much the adapter writes to the log: Off, Error, Warning, Info or Verbose. |
 | Enabled Features | See the next table | Which features the adapter may start. |
 | Operation Capacity | 32 | The size of the pool of operations. |
@@ -261,7 +259,6 @@ A second queue, `unitynr_q4`, has 4 to 4 players and is otherwise the same.
 The game never chooses it. It is for tests of four players.
 Leave it out of your own title unless you run those tests.
 
-Godot NetRumble uses its own queue on the shared title, so the two samples never match each other.
 See [Configuring matchmaking queues](https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/matchmaking/config-queues) and [Matchmaking](matchmaking.md).
 When the game has no queue, Quick Match says "Matchmaking is unavailable: no matchmaking queue is configured."
 
@@ -305,7 +302,7 @@ PlayFab indexes only its reserved search keys, so the game puts each search prop
 | `string_key2` | The game mode, `DEATHMATCH`. |
 | `string_key3` | The protocol version, so that two builds that cannot play together refuse early. |
 | `string_key4` | The kind of a Quick Match lobby: `matchmaking_staging`, `arranged` or `private_group`. A hosted match has no kind. |
-| `string_key5` | The game ID, `netrumble-unity`, so that the game skips Godot NetRumble's lobbies on the shared title. |
+| `string_key5` | The game ID, `netrumble-unity`, so that the game skips the lobbies of other games on the same PlayFab title. |
 | `string_key6` | The build ID, for the log of a refusal. |
 
 [`NetProtocol.cs`](../Assets/NetRumble/Core/Net/NetProtocol.cs) holds the game ID and the protocol version.
@@ -369,7 +366,6 @@ The game opens its storage with the SCID of the game configuration.
 | Files | `profile.json`, `history.json` (the newest 50 matches), `stats.json` and `profile-migration.json` |
 
 Each file has a second copy, a sequence number and a SHA-256 hash, so a failed write keeps the last good save.
-Godot NetRumble uses another folder, so the two samples do not share saves on the shared title.
 See [Game save debugging](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/game-save/game-saves-debugging).
 
 ### Test accounts and privileges
@@ -434,17 +430,17 @@ The development and release build methods add their own checks ([Build and run](
 
 | Item | Where | Sample value |
 |---|---|---|
-| XBOX title ID | `.mgc` `TitleId` | `7C84AA93` |
-| SCID | `.mgc` extended attribute `Scid` | `00000000-0000-0000-0000-00007c84aa93` |
-| MSA app ID | `.mgc` `MSAAppId` | `84983aff-dc3c-4cbb-8e88-aa51c4b0f5d9` |
-| Store ID | `.mgc` `StoreId` | `9P7KW6GFS17X` |
-| Package identity | `.mgc` `Identity` | `41336MicrosoftATG.GodotNetRumble` |
+| XBOX title ID | `.mgc` `TitleId` | `62EFE1CD` |
+| SCID | `.mgc` extended attribute `Scid` | `00000000-0000-0000-0000-000062efe1cd` |
+| MSA app ID | `.mgc` `MSAAppId` | `000000004DA76708` |
+| Store ID | `.mgc` `StoreId` | `9MW5FD4TJCZD` |
+| Package identity | `.mgc` `Identity` | `41336MicrosoftATG.UnityNetRumble` |
 | Sandbox | `.mgc` extended attribute `SandboxIds`, and the PC | `XDKS.1` |
 | User model | `.mgc` `AdvancedUserModel` | `false` |
 | Invitation protocol | `.mgc` `MultiplayerProtocol` | `XBOX-Unity-NetRumble.exe` |
 | Build for Microsoft GDK | `GDKSettings.asset` | On for Windows and XBOX Series X\|S |
 | Shell Visuals Mode | `GDKSettings.asset` | Copy Only for Windows |
-| PlayFab title ID | `PlayFabAdapterSettings.asset` | `186CDB` |
+| PlayFab title ID | `PlayFabAdapterSettings.asset` | `17C9B6` |
 | Xbox add-on | Game Manager | Installed for your XBOX title |
 | Lobby and Party | Game Manager | On |
 | Quick Match queue | Game Manager | `unitynr_q` |

@@ -423,8 +423,6 @@ To remove the registration, run `wdapp unregister` with the package name that `w
 Registration needs the shell images and `Resources.pri` next to the `.exe`.
 The [build](#what-the-build-makes) copies them.
 
-The game configuration uses the package identity of XBOX Godot NetRumble (`41336MicrosoftATG.GodotNetRumble`), so only one of the two games can be installed or registered at a time ([Known issues](known-issues.md)).
-
 ## Build a release player
 
 [`ReleaseBuild.cs`](../Assets/NetRumble/Editor/Build/ReleaseBuild.cs) builds the player of a PC package.

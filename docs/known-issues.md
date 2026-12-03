@@ -15,7 +15,6 @@ For the garbage that the PlayFab SDK makes on hot paths, see [PlayFab SDK mainte
 | The game closes at once, with no message. | The simplified user model: the system ends the game when it has no usable Xbox app user. | [Set the sandbox and sign in again](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error). |
 | The main menu says "XBOX features may be limited". Or an XBOX profile card or invite window says "Something went wrong when loading this section". | The PC copy is not registered. | [Register it](building.md#register-the-pc-player), then start it from the Start menu. |
 | Windows Defender Firewall asks about the game. | Online play opens network ports. | Allow it on private networks. |
-| The Godot sample's registration goes away. | Both samples use the same identity. | [Register one at a time](#the-sample-shares-its-identity-with-godot-netrumble). |
 | The Xbox app shows Unity's default logos for the game. | The shell images are placeholders. | [Replace them](#the-shell-images-are-placeholders) for your own game. |
 
 ## Platform and SDK
@@ -206,16 +205,6 @@ Drag it again to where you want it.
 The images in `Assets/GameConfig` (`StoreLogo.png`, `Square44x44Logo.png`, `Square150x150Logo.png`, `Square480x480Logo.png` and `SplashScreenImage.png`) are the default images of Unity's GDK tools.
 The Xbox app and Windows show them for the game.
 Replace them with your own art before you ship a game based on this sample.
-
-### The sample shares its identity with Godot NetRumble
-
-The game configuration uses the same title, the same identity name and the same sandbox as Godot NetRumble.
-So both samples share the PlayFab title and the achievements. Each sample has its own queue, save folder and lobby game ID.
-On one PC, Windows keeps one registration for each identity name.
-When you register a loose build of one sample, it can replace the registration of the other.
-Run `wdapp list /d /JSON` in a GDK command prompt to see what is registered.
-
-For your own game, set your own identity, title ID and sandbox. See [Configuration](configuration.md#use-your-own-title).
 
 ### Achievements that are not published fail
 
