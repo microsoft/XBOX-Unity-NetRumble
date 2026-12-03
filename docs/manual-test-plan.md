@@ -85,7 +85,6 @@ Run each case in Play mode in the Editor.
 Repeat the cases about sign-in, focus, Sleep and Quit in a PC player.
 To make a PC player, choose **File > Build Profiles > Windows > Build**.
 To run it as a packaged game, register its folder with `wdapp register <folder>`, find it with `wdapp list`, and start it with `wdapp launch`.
-NetRumble uses the package identity of Godot NetRumble (`41336MicrosoftATG.GodotNetRumble` in the `.mgc` file), so one registration replaces the other.
 Allow private networks when Windows Firewall asks on the first run from a new folder.
 
 | # | Check | Expected |
@@ -133,7 +132,6 @@ These cases need one online match from [Tier 3](#tier-3-multiplayer).
 
 The game keeps its saves in the XBOX save folder of the signed-in user, in the subfolder `NetRumbleUnity` ([`XboxGameSaves.cs`](../Assets/NetRumble/Adapters/Xbox/XboxGameSaves.cs)).
 Each save has a second slot, so a failed write keeps the last good save ([`SaveEnvelope.cs`](../Assets/NetRumble/Adapters/Xbox/SaveEnvelope.cs)).
-Godot NetRumble uses another folder, so the two games do not share saves.
 
 | Case | Expected |
 |---|---|

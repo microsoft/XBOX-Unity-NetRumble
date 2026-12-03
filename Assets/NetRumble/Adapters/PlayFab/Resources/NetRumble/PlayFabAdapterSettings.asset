@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b384d5312af24c96bb68249f75b25259, type: 3}
   m_Name: PlayFabAdapterSettings
   m_EditorClassIdentifier: NetRumble.Adapters.PlayFab::NetRumble.Adapters.PlayFab.Runtime.KitSettings
-  _titleId: 186CDB
+  _titleId: 17C9B6
   _logLevel: 2
   _enabledFeatures: 253
   _operationCapacity: 32

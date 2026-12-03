@@ -357,14 +357,6 @@ A direct start of the `.exe` can lack it even after registration.
 Or register the folder with `wdapp register "<game folder>"` in a GDK command prompt, and then start NetRumble for Unity from the Start menu ([Register the PC player](building.md#register-the-pc-player)).
 You can also go on without registration. Only the XBOX social features may not work.
 
-### A registration replaced another game
-
-**Symptom.** After you register NetRumble for Unity, Godot NetRumble no longer starts from the Start menu, or the other way round.
-
-**Cause.** This sample uses Godot NetRumble's package identity. One identity can have only one registration on a PC.
-
-**Fix.** Before you register, check `wdapp list /d /JSON` for the identity. Register the game that you want to run now.
-
 ### A sign-in step takes a long time
 
 **Symptom.** The sign-in screen says that a step "is taking longer than expected", for example "Signing in to PlayFab".
