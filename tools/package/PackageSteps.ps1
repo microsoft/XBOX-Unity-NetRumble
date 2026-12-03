@@ -233,10 +233,15 @@ function Get-FailureExit([int]$StepExit) {
 
 # Builds NetRumble's release profile with the Editorless build into its own folder, then runs the release check of the code
 # and of the build on it. The new build compiles the source of this commit, so the checks never judge an older build. The
-# check of the build judges the kind of release player that $PlayerProfile names: pc or console.
-function Invoke-ReleaseChecks($Paths, [string]$PlayerProfile = 'pc') {
+# check of the build judges the kind of release player that $PlayerProfile names: pc or console. $UnityDataDir names
+# the Editor\Data folder of a Unity install outside the Unity Hub folder; empty means the Unity Hub folder.
+function Invoke-ReleaseChecks($Paths, [string]$PlayerProfile = 'pc', [string]$UnityDataDir = '') {
     $editorless = Join-Path $Paths.Output 'editorless'
-    & $UnityBuildScript -ProjectRoot $NetRumbleProject -BuildProfile $ReleaseProfile -OutputDir $editorless | Out-Host
+    $unityBuild = @{ ProjectRoot = $NetRumbleProject; BuildProfile = $ReleaseProfile; OutputDir = $editorless }
+    if ($UnityDataDir -ne '') {
+        $unityBuild.UnityDataDir = $UnityDataDir
+    }
+    & $UnityBuildScript @unityBuild | Out-Host
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  The Editorless build of the profile $ReleaseProfile failed."
         return Get-FailureExit $LASTEXITCODE

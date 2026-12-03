@@ -51,6 +51,8 @@ pwsh -NoProfile -File tools\package\New-PcPackage.ps1 -BuildFolder <build folder
 
 `-MakePkg <path>` names another `makepkg.exe`. The default is the `bin` folder of the GDK that the registry names, as Unity's GDK tools use.
 
+`-UnityDataDir <path to Editor\Data>` names a Unity install outside the Unity Hub folder for the Editorless build of the release check. The default is the Unity Hub folder of the project's Unity version.
+
 Exit codes: 0 when the package is made and the validator says Success; 1 when a check or a `makepkg` step fails; 2 for a configuration or environment error.
 
 ## The key
@@ -108,10 +110,12 @@ The tool writes the package manifest also when the package fails, so the record 
 
 The key:
 
-- `-TestKey` gives `makepkg pack` no key option. Then `makepkg` uses the test key that every devkit knows: the Package Encryption "Development" of Unity's console module, which adds no option to `makepkg` (the module's manual, "Xbox build settings reference"). `xbapp install` installs such a package on a devkit. It never goes to Partner Center.
+- `-TestKey` gives `makepkg pack` no key option. Then `makepkg` uses the test key that every devkit knows: the Package Encryption "Development" of Unity's console module, which adds no option to `makepkg` (the module's manual, "Xbox build settings reference"). `xbapp install` installs such a package on a devkit. Its upload is not protected, so the GDK recommends a stable key for a package that you submit.
 - `-KeyFile` gives `/lk` with your LEKB file, with the rules of [the key](#the-key). The GDK recommends `/lk` for a console package for devkit tests and for the submission ("Getting started packaging for Xbox consoles").
 
 `-GdkEdition <edition>` packages a console build of another GDK edition, as for the PC tool.
+
+`-UnityDataDir <path to Editor\Data>` names a Unity install outside the Unity Hub folder, as for the PC tool.
 
 `-Validator <SubmissionValidator.dll>` names a validator on this PC, such as the newest one that an earlier package run downloaded. Then the tool asks `makepkg` for no newer one (`/updatesubval`). Without it, the tool starts from the GDK's copy and asks for the newest one, as the PC tool does. The validator fails a package when a newer validator is out ("Available version" in the GDK's "Submission Validator quality checks").
 
