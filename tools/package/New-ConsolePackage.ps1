@@ -53,8 +53,7 @@
     The path of makepkg.exe. The default is the bin folder of the GDK that the registry names, as Unity's GDK tools use.
 
 .PARAMETER GdkEdition
-    Package a build of another GDK edition than the validated one, on purpose: the edition that the build used
-    (docs/console.md, "The GDK edition").
+    Package a build of another GDK edition than the validated one, on purpose: the edition that the build used.
 
 .PARAMETER Validator
     A SubmissionValidator.dll on this PC to use, such as the newest one that an earlier package run downloaded. The tool then

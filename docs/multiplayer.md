@@ -1,8 +1,26 @@
 # Multiplayer
 
+[Documentation index](README.md)
+
 This page explains how NetRumble for Unity plays online. It covers the network model, the message protocol, Host Match and Join Match, the PlayFab Party network, and chat. Quick Match has its own page: [matchmaking.md](matchmaking.md).
 
 NetRumble for Unity is the Unity version of XBOX Godot NetRumble. It shares that game's rules, titles and flows. It does not play with Godot NetRumble, though. Each game has its own message format, its own game ID and its own version numbers ([`NetProtocol.cs`](../Assets/NetRumble/Core/Net/NetProtocol.cs)).
+
+- [At a glance](#at-a-glance)
+- [How the code is layered](#how-the-code-is-layered)
+- [The network model](#the-network-model)
+- [The message protocol](#the-message-protocol)
+- [Lobbies](#lobbies)
+- [Starting online play](#starting-online-play)
+- [Host Match](#host-match)
+- [Join Match](#join-match)
+- [The hosted session](#the-hosted-session)
+- [The PlayFab Party network](#the-playfab-party-network)
+- [How the PlayFab adapter wraps Party](#how-the-playfab-adapter-wraps-party)
+- [Chat](#chat)
+- [Testing multiplayer](#testing-multiplayer)
+- [Time limits](#time-limits)
+- [Learn more](#learn-more)
 
 ## At a glance
 
@@ -26,7 +44,7 @@ Platform (Assets/NetRumble/Platform)    the interfaces: ILobbies, IPartyNetworks
   │                                     IMatchChat, IMatchTickets, ILeaderboardReader, ...
   ▼
 Adapters (Assets/NetRumble/Adapters)    the classes that implement the interfaces:
-  │                                     PlayFab and Xbox
+  │                                     PlayFab and XBOX services
   ▼
 PlayFab SDK and Unity's GDK package     the services that the adapters call
 ```
@@ -326,7 +344,7 @@ The host is the lobby owner. The game pins the owner when the player joins ([`Ho
 
 Why the game does not move the host: the host holds the whole simulation. A new host would have no world to go on from. Closing the match is clear and safe.
 
-Why a running match ignores an owner change: on XBOX consoles, a member's lobby updates can stop with no event. The lobby service then sees the owner as not connected, and automatic owner migration moves the owner, while the host still runs the match over Party. So the game judges the lobby again only when the players are back in it. See [known-issues.md](known-issues.md).
+Why a running match ignores an owner change: the lobby and the Party network are separate. The lobby service can move the owner while the host still runs the match over Party. So the game judges the lobby again only when the players are back in it.
 
 ## The PlayFab Party network
 
@@ -377,7 +395,7 @@ Every loss ends the session.
 
 ## How the PlayFab adapter wraps Party
 
-The PlayFab SDK offers two ways to use Party. One is the Party component, `PlayFabMultiplayerManager`. The other is the public lower-level layer, `PartyCSharpSDK.SDK`. The PlayFab adapter uses the lower-level layer ([`Networking/PartyOwner.cs`](../Assets/NetRumble/Adapters/PlayFab/Networking/PartyOwner.cs)). The game rules never call either one.
+The PlayFab adapter uses Party's lower-level layer, `PartyCSharpSDK.SDK`, not the `PlayFabMultiplayerManager` component ([`Networking/PartyOwner.cs`](../Assets/NetRumble/Adapters/PlayFab/Networking/PartyOwner.cs)). The game rules never call either one. [PlayFab Party](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/networking/) on Learn explains Party itself.
 
 Why: the lower-level layer lets the adapter do the XBOX chat jobs itself, as Godot NetRumble and MonoGame NetRumble do, with no hidden objects and no garbage on hot paths. `PartyOwner`:
 
@@ -417,7 +435,7 @@ The lobby is voice only. In a match, the chat key opens "Chat Message" ([`ChatEn
 Chat follows the XBOX rules:
 
 - Before online play, the entry checks the communications privilege. It never refuses online play. It only allows or stops chat. When the privilege comes back, chat comes back at once.
-- The PlayFab adapter checks XBOX privacy for each other player, for voice and for text separately, through Unity's GDK package ([`Privacy/GdkXboxPrivacy.cs`](../Assets/NetRumble/Adapters/PlayFab/Privacy/GdkXboxPrivacy.cs), [`Privacy/XboxChatPolicy.cs`](../Assets/NetRumble/Adapters/PlayFab/Privacy/XboxChatPolicy.cs)).
+- The PlayFab adapter checks XBOX privacy for each other player, for voice and for text separately, through Unity's Microsoft Game Development Kit (GDK) package ([`Privacy/GdkXboxPrivacy.cs`](../Assets/NetRumble/Adapters/PlayFab/Privacy/GdkXboxPrivacy.cs), [`Privacy/XboxChatPolicy.cs`](../Assets/NetRumble/Adapters/PlayFab/Privacy/XboxChatPolicy.cs)).
 - Each sent and each received text goes through the XBOX text check ([`XboxChatTextCheck.cs`](../Assets/NetRumble/Adapters/PlayFab/XboxChatTextCheck.cs), [`XboxStringVerifier.cs`](../Assets/NetRumble/Adapters/Xbox/XboxStringVerifier.cs)). The check fails closed: only the service's "success" lets a text go.
 - The game never writes a text to the log.
 
@@ -461,7 +479,7 @@ Why captions matter: XBOX players who cannot hear, or who play without sound, st
 
 The project does not include Unity's Multiplayer Play Mode package. To test with more than one player:
 
-- **Two or more devices:** run on PCs or XBOX consoles, each with its own XBOX test account in the same sandbox.
+- **Two or more devices:** run on two or more PCs, each with its own XBOX test account in the same sandbox.
 - **Practice:** a local match with bots and no network. It needs the XBOX sign-in too. A development build starts the sign-in and then Practice with `--practice` ([`StartupArguments.cs`](../Assets/NetRumble/Startup/StartupArguments.cs)).
 - **Shorter matches:** a development build takes `--match-seconds=<n>`, with `n` from 30 to 600. Give each device the same value.
 
@@ -490,3 +508,4 @@ Each online step has a time limit, so the player never waits forever. The values
 - [playfab.md](playfab.md): the PlayFab adapter, one section for each feature.
 - [configuration.md](configuration.md): the PlayFab title and the PlayFab settings asset.
 - [troubleshooting.md](troubleshooting.md) and [known-issues.md](known-issues.md).
+- [PlayFab Lobby](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/lobby/) and [PlayFab Party](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/networking/) on Learn: the services behind online play.

@@ -1,5 +1,7 @@
 # PlayFab in NetRumble
 
+[Documentation index](README.md)
+
 > **You do not need this page to run the sample.** It shows where each PlayFab feature lives in the code, for people who read or change it.
 
 NetRumble uses PlayFab for sign-in, cloud saves, lobbies, matchmaking, Party networks, chat and leaderboards.
@@ -92,7 +94,7 @@ What to watch for:
 
 - Each key starts with `NetRumbleUnity.`. The value is Base64 text.
 - A value can hold at most 750 bytes, which is 1,000 characters of Base64.
-- The cloud copy runs only when the `PlayerData` feature is on in the settings asset. It is off in the asset of the sample. See [The settings asset](#the-settings-asset).
+- The cloud copy runs only when the `PlayerData` feature is on in the settings asset. It is off in the sample's asset. See [The settings asset](#the-settings-asset).
 
 [Platform services](platform-services.md#the-playfab-cloud-copy) explains how the copies merge.
 
@@ -142,7 +144,7 @@ The match runs over a PlayFab Party network.
 
 The adapter calls the SDK's lower-level Party layer, `PartyCSharpSDK.SDK`.
 It does not use the Party component `PlayFabMultiplayerManager`.
-So the adapter does the XBOX chat work itself: the chat permissions, the voice devices and the checks of XBOX user IDs.
+So the adapter does the XBOX chat work itself: the chat permissions, the voice devices and the XBOX user ID checks.
 
 SDK calls:
 
@@ -150,7 +152,7 @@ SDK calls:
 - [`PartyNetworkCalls`](../Assets/NetRumble/Adapters/PlayFab/Networking/PartyNetworkCalls.cs): `PartyCreateNewNetwork`, `PartyConnectToNetwork`, `PartyNetworkAuthenticateLocalUser` and `PartyEndpointSendMessage`.
 
 [`PartyOwner`](../Assets/NetRumble/Adapters/PlayFab/Networking/PartyOwner.cs) owns the Party library for the whole adapter.
-The tests of `PartyMatchTransport` are in [`Tests/EditMode`](../Assets/NetRumble/Tests/EditMode).
+The tests for `PartyMatchTransport` are in [`Tests/EditMode`](../Assets/NetRumble/Tests/EditMode).
 
 ---
 
@@ -161,7 +163,7 @@ The tests of `PartyMatchTransport` are in [`Tests/EditMode`](../Assets/NetRumble
 
 How the code does it:
 
-- **Permissions.** [`Privacy/GdkXboxPrivacy`](../Assets/NetRumble/Adapters/PlayFab/Privacy/GdkXboxPrivacy.cs) reads the XBOX privacy settings through Unity's GDK package. It calls `XblPrivacyBatchCheckPermissionAsync`, `XblPrivacyGetMuteListAsync` and `XblPrivacyGetAvoidListAsync`. The chat sets the Party chat permissions from the answers.
+- **Permissions.** [`Privacy/GdkXboxPrivacy`](../Assets/NetRumble/Adapters/PlayFab/Privacy/GdkXboxPrivacy.cs) reads the XBOX privacy settings through Unity's Microsoft Game Development Kit (GDK) package. It calls `XblPrivacyBatchCheckPermissionAsync`, `XblPrivacyGetMuteListAsync` and `XblPrivacyGetAvoidListAsync`. The chat sets the Party chat permissions from the answers.
 - **Voice devices.** [`XboxChatPolicy`](../Assets/NetRumble/Adapters/PlayFab/Privacy/XboxChatPolicy.cs) picks the player's default audio input and output, with the player's XBOX user ID. So the voice uses the headset of that player.
 - **Checked XBOX user IDs.** [`SignIn/PlayFabXboxIdOwnerLookup`](../Assets/NetRumble/Adapters/PlayFab/SignIn/PlayFabXboxIdOwnerLookup.cs) asks PlayFab which player owns the XBOX user ID that a remote player claims. Each failure denies the chat.
 - **Text.** [`XboxChatTextCheck`](../Assets/NetRumble/Adapters/PlayFab/XboxChatTextCheck.cs) checks each text with XBOX string verification. A text passes only when XBOX services answer that it is acceptable. Otherwise the adapter neither sends nor shows it.
@@ -186,7 +188,7 @@ SDK calls, in [`LeaderboardCalls`](../Assets/NetRumble/Adapters/PlayFab/Leaderbo
 What to watch for:
 
 - The leaderboard is named `GlobalScore`. The game reads its top 10 rows.
-- The game reads the leaderboard at most once each 30 seconds.
+- The game reads the leaderboard at most once every 30 seconds.
 - The game posts a score only when it is higher than the player's best.
 - When the leaderboards cannot start, [`GameLeaderboards`](../Assets/NetRumble/Startup/GameLeaderboards.cs) gives stand-ins. The reader answers each read as unavailable, so the Leaderboards screen says that this build does not have the feature. The stand-in poster posts nothing.
 
@@ -207,7 +209,7 @@ Each pump has three steps:
 
 1. Read the SDK tasks that ended.
 2. Pump each subsystem.
-3. Write the queued log lines to the console, when that output is on.
+3. Write the queued log lines to the Unity Console, when that output is on.
 
 What to watch for:
 
@@ -231,8 +233,8 @@ Its script is [`KitSettings.cs`](../Assets/NetRumble/Adapters/PlayFab/Runtime/Ki
 | Enabled features | 253 | The features that the adapter starts (see below) |
 | Operation capacity | 32 | The pool size of the live operations of a feature that has no settings of its own, such as the sign-in |
 | Listener capacity | 8 | The pool size of the listeners of a feature that has no settings of its own |
-| Log message capacity | 64 | The most log lines that the adapter keeps between two writes to the Unity console |
-| Diagnostics | 0 | The diagnostics that allocate, such as the console output of the log. They are off. |
+| Log message capacity | 64 | The most log lines that the adapter keeps between two writes to the Unity Console |
+| Diagnostics | 0 | The diagnostics that allocate, such as the log's output to the Unity Console. They are off. |
 
 Each pool is made at start-up, and a full pool never grows by itself.
 The asset never holds a secret key.

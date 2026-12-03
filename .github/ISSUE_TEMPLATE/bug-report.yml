@@ -21,14 +21,12 @@ body:
     validations:
       required: true
 
-  - type: dropdown
-    id: platform
+  - type: input
+    id: windows_version
     attributes:
-      label: Your platform
-      options:
-        - Windows PC
-        - XBOX Series X
-        - XBOX Series S
+      label: Windows version
+      description: For XBOX on PC, find your Windows version under Settings > System > About.
+      placeholder: "Windows 11 24H2"
     validations:
       required: true
 
@@ -40,7 +38,6 @@ body:
       options:
         - In Play mode in the Unity Editor
         - A PC player build
-        - A console package
     validations:
       required: true
 
@@ -57,7 +54,7 @@ body:
     id: gdk_version
     attributes:
       label: GDK version
-      description: The Microsoft GDK edition that is installed, and the version of the com.unity.microsoft.gdk package.
+      description: The Microsoft Game Development Kit (GDK) edition that is installed, and the version of the com.unity.microsoft.gdk package.
       placeholder: "GDK 2604, com.unity.microsoft.gdk 1.7.0"
     validations:
       required: false
@@ -69,7 +66,7 @@ body:
       description: Several features behave differently without an account.
       options:
         - Signed in to an XBOX account
-        - Running offline or not signed in
+        - The sign-in did not finish
         - Not sure
     validations:
       required: true
@@ -77,13 +74,12 @@ body:
   - type: dropdown
     id: host_platform
     attributes:
-      label: Which platform was hosting
-      description: Needed for any multiplayer or cross-play problem.
+      label: Who was hosting
+      description: Needed for any multiplayer problem.
       options:
         - Not applicable (single player or Practice)
-        - Windows PC
-        - XBOX Series X
-        - XBOX Series S
+        - I was the host
+        - Another player was the host
         - Not sure
     validations:
       required: true

@@ -1,8 +1,11 @@
 # Known issues
 
+[Documentation index](README.md)
+
 This page lists the limits of NetRumble for Unity that you can see when you build or play it.
-Some come from the sample's setup, some from the GDK or the PlayFab SDK, and some are choices of the sample.
+Some come from the sample's setup, some from the Microsoft Game Development Kit (GDK) or the PlayFab SDK, and some are choices of the sample.
 Each entry says what you see, why, and what you can do.
+Report new details in [Issues](https://github.com/microsoft/XBOX-Unity-NetRumble/issues).
 
 For problems that have a fix, see [Troubleshooting](troubleshooting.md).
 For the garbage that the PlayFab SDK makes on hot paths, see [PlayFab SDK maintenance](sdk-maintenance.md).
@@ -11,12 +14,12 @@ For the garbage that the PlayFab SDK makes on hot paths, see [PlayFab SDK mainte
 
 | What you see | Why | What to do |
 |---|---|---|
-| The Editor logs a null reference in GDK Discovery, and "No GDK installations found on this machine". Or a console build says that the console edition is not installed when it is. | A GDK edition without a GRDK registry key is installed, such as GDK 2610 in its default layout. | [Install it with the legacy layout, or uninstall it](#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key). |
-| The game closes at once, with no message. | The simplified user model: the system ends the game when it has no usable Xbox app user. | [Set the sandbox and sign in again](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error). |
+| The Editor logs a null reference in GDK Discovery, and "No GDK installations found on this machine". | A GDK edition without a GRDK registry key is installed, such as GDK 2610 in its default layout. | [Install it with the legacy layout, or uninstall it](#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key). |
+| The game closes at once, with no message. | The simplified user model: the system ends the game when it has no usable XBOX app user. | [Set the sandbox and sign in again](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error). |
 | The main menu says "XBOX features may be limited". Or an XBOX profile card or invite window says "Something went wrong when loading this section". | The PC copy is not registered. | [Register it](building.md#register-the-pc-player), then start it from the Start menu. |
 | Windows Defender Firewall asks about the game. | Online play opens network ports. | Allow it on private networks. |
 | The Godot sample's registration goes away. | Both samples use the same identity. | [Register one at a time](#the-sample-shares-its-identity-with-godot-netrumble). |
-| The Xbox app shows Unity's default logos for the game. | The shell images are placeholders. | [Replace them](#the-shell-images-are-placeholders) for your own game. |
+| The XBOX app shows Unity's default logos for the game. | The shell images are placeholders. | [Replace them](#the-shell-images-are-placeholders) for your own game. |
 
 ## Platform and SDK
 
@@ -24,20 +27,15 @@ For the garbage that the PlayFab SDK makes on hot paths, see [PlayFab SDK mainte
 
 **What you see.** When the Editor opens the project, the Console shows a `NullReferenceException` in `GdkRegistryData.GetGDKData`.
 Then the PlayFab SDK's Editor tool logs "Error getting GDK path", "No GDK installations found on this machine" and "GDK path is null or empty".
-A console build fails with "The required GDK for the platform extension Xbox Series X|S is not installed", even when that edition is installed.
 
-**Why.** [`Packages/manifest.json`](../Packages/manifest.json) takes GDK Discovery 1.3.0 from the Unity registry, its newest version.
-Discovery accepts an edition that has a `PCDev` or `XboxDev` key in the registry, and then reads its `GRDK` key with no check.
-GDK 2610 in its default, simplified layout has no `GRDK` key, with or without the XBOX extensions, so Discovery throws.
+**Why.** [`Packages/manifest.json`](../Packages/manifest.json) pins GDK Discovery 1.3.0 from the Unity registry.
+Discovery accepts an edition that has a `PCDev` key in the registry, and then reads its `GRDK` key with no check.
+GDK 2610 in its default, simplified layout has no `GRDK` key, so Discovery throws.
 Other installed editions do not help, and pinning the edition in `Assets/Plugins/GDK/GdkEdition.json` does not help.
-Unity's console module has its own copy of Discovery with the same fault.
 
-**What to do.** Opt into the legacy layout when installing GDK 2610. This adds the `GRDK` key.
-Microsoft removes that option in April 2027.
+**What to do.** Run [`tools/gdk-setup/Test-GdkSetup.ps1`](../tools/gdk-setup/Test-GdkSetup.ps1) to identify installed editions without a `GRDK` key. Opt into the legacy layout when installing GDK 2610. This adds the key.
+Microsoft is removing that option from the installer ([GDK header and library directory structure](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/pc-dev/overviews/gdk-new-layout)).
 Or do not install such an edition on a PC that builds the game. If it is installed, uninstall it.
-A fixed Discovery package fixes the Editor and PC builds only.
-Console builds also need a Unity version whose console module has the fix
-([GDK editions without a GRDK registry key](building.md#gdk-editions-without-a-grdk-registry-key)).
 
 ### The PlayFab SDK is the sample's own copy
 
@@ -73,21 +71,16 @@ On a PC, the first load of a native library, or the first start of a thread, in 
 On the main thread, that freezes a frame.
 The PlayFab adapter loads the multiplayer library on a thread that starts at start-up, to keep this wait off the main thread.
 
-### The XBOX One console has no settings
-
-The project has GDK settings for Windows and XBOX Series X|S only.
-An XBOX One player build needs its own GDK settings entry. See [XBOX One](console.md#xbox-one).
-
 ## Start and sign-in
 
-### The game closes when the Xbox app has no usable user
+### The game closes when the XBOX app has no usable user
 
 NetRumble uses the GDK's simplified user model (`AdvancedUserModel` is `false` in the game configuration).
-The game signs in the user of the Xbox app, with no account picker.
+The game signs in the user of the XBOX app, with no account picker.
 So the system, not the game, handles a missing user:
 
-- With no user in the Xbox app, an account that needs attention, or the wrong sandbox, the system can close the game when the sign-in starts.
-- When the player signs out of the Xbox app while the game runs, the game shows "Your XBOX profile signed out. Sign in again to play.", or the system closes the game.
+- With no user in the XBOX app, an account that needs attention, or the wrong sandbox, the system can close the game when the sign-in starts.
+- When the player signs out of the XBOX app while the game runs, the game shows "Your XBOX profile signed out. Sign in again to play.", or the system closes the game.
 
 The game cannot show a message when the system closes it.
 [Troubleshooting](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error) gives the fix.
@@ -114,28 +107,19 @@ Rarely, an online game ends for every player.
 The host loses its lobby and its Party connection at the same time, after about 6 seconds with no traffic in either direction.
 The host sees "The match connection was lost." The other players see "The host left the match."
 The cause is not known.
-Start or join a new game.
-
-### A console can stop getting lobby updates
-
-**What you see.** On a console, an online game can end early with a message such as "The host changed, so you left the match." or "The match host changed before the match began."
-Or the host waits, and then says "The other players did not arrive in time."
-
-**Why.** A console can stop getting the updates of a lobby, with no error.
-The lobby service then reads that player as gone.
-When that player owns the lobby, automatic owner migration makes another player the owner, and the game ends for the players who see the change.
 
 **What to do.** Start or join a new game.
 
 ### The lobby roster can miss a voice icon
 
 In a lobby of three or more players, the roster can show no microphone or mute icon for a player whose microphone is muted.
-The cause is not known.
+The cause is not known, and no workaround is known yet.
 
 ### A client can lose the scoreboard in a second match
 
 After a match, when the same players start another match from the same lobby, one client can lose the player scoreboard in the top-left corner.
-The other players still see it. The cause is not known.
+The other players still see it.
+The cause is not known, and no workaround is known yet.
 
 ### An accepted invitation leaves the current match
 
@@ -171,7 +155,7 @@ XBOX services limit how often a game may call them, so the game spaces its reads
 - When the PC goes to Sleep or Hibernate, an online match ends, and a Practice match pauses. After the wake, the main menu says "The match was left when the game was suspended."
 
 An online match cannot pause, because the other players go on.
-The PC rules are in [`PcLifecycle.cs`](../Assets/NetRumble/Startup/PcLifecycle.cs), and the console rules are in [`ConsoleLifecycle.cs`](../Assets/NetRumble/Console/ConsoleLifecycle.cs).
+The PC rules are in [`PcLifecycle.cs`](../Assets/NetRumble/Startup/PcLifecycle.cs).
 
 ### The screen flashes on a blast
 
@@ -179,7 +163,7 @@ The screen flashes when a ship or a rocket explodes. This is by design.
 
 ### The main menu shows a build line
 
-The main menu shows "build", the build ID and the protocol version in every build, also in a release build ([`MainMenuScreen.cs`](../Assets/NetRumble/Screens/Menus/MainMenuScreen.cs)).
+The main menu shows "build", the build ID and the protocol version in every build, even in a release build ([`MainMenuScreen.cs`](../Assets/NetRumble/Screens/Menus/MainMenuScreen.cs)).
 It helps you match a report to a build, and see why two builds cannot play together.
 
 ## The PC window
@@ -204,7 +188,7 @@ Drag it again to where you want it.
 ### The shell images are placeholders
 
 The images in `Assets/GameConfig` (`StoreLogo.png`, `Square44x44Logo.png`, `Square150x150Logo.png`, `Square480x480Logo.png` and `SplashScreenImage.png`) are the default images of Unity's GDK tools.
-The Xbox app and Windows show them for the game.
+The XBOX app and Windows show them for the game.
 Replace them with your own art before you ship a game based on this sample.
 
 ### The sample shares its identity with Godot NetRumble

@@ -258,7 +258,7 @@ namespace NetRumble.Editor.Build
             if (!_hasModuleSettings)
             {
                 problems.Add(
-                    $"This Editor has no build settings of Unity's console module for {Target.DisplayName}, so the build cannot set its Build Type. The console Editor assembly of {Target.DisplayName} did not compile (docs/platform-defines.md).");
+                    $"This Editor has no build settings of Unity's console module for {Target.DisplayName}, so the build cannot set its Build Type. The console Editor assembly of {Target.DisplayName} did not compile.");
             }
             else if (_packageDeployMethod is not null)
             {

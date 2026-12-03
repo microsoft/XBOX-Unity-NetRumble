@@ -1,13 +1,15 @@
 # NetRumble architecture
 
+[Documentation index](README.md)
+
 > **You do not need this page to run the sample.** It is a map of the code for people who read or change it.
 
 NetRumble keeps its game rules apart from the platform services.
 The game rules call small interfaces in `Assets/NetRumble/Platform`.
-Adapters implement those interfaces over Unity's GDK package and the PlayFab SDK.
+Adapters implement those interfaces over Unity's Microsoft Game Development Kit (GDK) package and the PlayFab SDK.
 Only the start-up code makes both sides and joins them.
 
-See also: [Configuration](configuration.md) · [Platform services](platform-services.md) · [PlayFab in NetRumble](playfab.md) · [Multiplayer](multiplayer.md) · [Platform defines](platform-defines.md) · [Glossary](glossary.md)
+See also: [Configuration](configuration.md) · [Platform services](platform-services.md) · [PlayFab in NetRumble](playfab.md) · [Multiplayer](multiplayer.md) · [Glossary](glossary.md)
 
 ```text
 Screens (uGUI) and game rules
@@ -24,6 +26,7 @@ XBOX adapter  PlayFab adapter
 - [How the game starts](#how-the-game-starts)
 - [The frame loop](#the-frame-loop)
 - [Folders and assemblies](#folders-and-assemblies)
+- [Compile defines](#compile-defines)
 - [Interfaces and adapters](#interfaces-and-adapters)
 - [The PlayFab adapter](#the-playfab-adapter)
 - [Development code](#development-code)
@@ -54,7 +57,7 @@ It leaves a scene alone when that scene already has a game or starts its own ser
 
 [`GameBootstrap.cs`](../Assets/NetRumble/Startup/GameBootstrap.cs) makes and owns the long-lived services.
 It has `[DefaultExecutionOrder(-100)]`, so its `Awake` runs early.
-`Awake` also sets `Application.runInBackground`, so the PlayFab pump and online play go on when the window loses the focus.
+`Awake` also sets `Application.runInBackground`, so the PlayFab pump and online play go on when the window loses focus.
 
 `Awake` makes the parts in this order. Each part comes after the parts that it uses.
 
@@ -91,7 +94,7 @@ It runs the parts in a fixed order:
 
 | Stage | Main calls | Why it matters |
 |---|---|---|
-| 1 | The window step of the settings, `QuitDrain.Update`, `PcLifecycle.Update` | These run even while the game is suspended. |
+| 1 | The settings' window step, `QuitDrain.Update`, `PcLifecycle.Update` | These run even while the game is suspended. |
 | 2 | The suspend check | While the game is suspended, the rest of the frame does not run. |
 | 3 | `GamingRuntimeHost.DispatchCompletions` | GDK callbacks run here, on the main thread. |
 | 4 | `XboxUsers.Update`, `PlayFabRuntimeHost.Pump`, `KitConnectivity.Update` | The XBOX user and the PlayFab adapter move forward in one known place. |
@@ -111,20 +114,17 @@ Assembly definition files (`.asmdef`) split it into assemblies, so each part can
 | Folder | Assembly | What it holds |
 |---|---|---|
 | `Platform` | `NetRumble.Platform` | The service interfaces and the shared value types |
-| `Platform/Device` | `NetRumble.Platform.Device` | `DevicePlatform`, which tells at run time whether the game runs on a console |
 | `Core` | `NetRumble.Core` | The match rules and the simulation |
 | `Text` | `NetRumble.Text` | The string table and the text IDs |
 | `Game` | `NetRumble.Game` | Rendering, input, effects, audio, the profile and the achievement counters |
 | `Screens` | `NetRumble.Screens` | Every screen, the UI root and the screen stack |
 | `Startup` | `NetRumble.Startup` | The start-up, the wiring, the frame loop and the lifecycle |
-| `Console` | `NetRumble.Console` | The bridge to the lifecycle events of Unity's console module |
 | `Adapters/Xbox` | `NetRumble.Adapters.Xbox` | XBOX services over Unity's GDK package |
 | `Adapters/PlayFab` | `NetRumble.Adapters.PlayFab` | PlayFab services over the PlayFab SDK |
-| `Adapters/PlayFab/Editor` | `NetRumble.Adapters.PlayFab.Editor` | Editor code of the PlayFab adapter |
+| `Adapters/PlayFab/Editor` | `NetRumble.Adapters.PlayFab.Editor` | The PlayFab adapter's Editor code |
 | `Development/Practice`, `Development/Startup` | `NetRumble.Development.Practice`, `NetRumble.Development.Startup` | The development tools (development only) |
 | `Game/Editor` | `NetRumble.Game.Editor` | The texture importer and the shader check (Editor only) |
 | `Editor/Build` | `NetRumble.Editor.Build` | The build check of the XBOX and PlayFab settings, and the build methods (Editor only) |
-| `Editor/Console`, `Editor/Console.XboxOne` | `NetRumble.Editor.Console`, `NetRumble.Editor.Console.XboxOne` | The build settings of Unity's XBOX Series X\|S and XBOX One modules (Editor only) |
 | `Tests/EditMode` | `NetRumble.Tests.EditMode` | The unit tests, in NUnit (Editor only) |
 
 The assembly files enforce these rules:
@@ -133,12 +133,27 @@ The assembly files enforce these rules:
 - `Screens` references no adapter, no PlayFab SDK and no GDK package.
 - Only `NetRumble.Adapters.PlayFab` references the PlayFab SDK's assembly, `PlayFabAssembly`.
 - Only the XBOX and PlayFab adapters reference the run-time assembly of Unity's GDK package, `Unity.Microsoft.GDK`. The Editor build code uses the package's tools.
-- `NetRumble.Console` compiles only for the XBOX Series X|S and XBOX One targets.
-- `NetRumble.Editor.Console` and `NetRumble.Editor.Console.XboxOne` compile only in an Editor whose active target is that console.
 - The development assemblies have the define constraint `UNITY_EDITOR || DEVELOPMENT_BUILD`, so a release build does not contain them.
 - The tests have the define constraint `UNITY_INCLUDE_TESTS`.
 
-[Platform defines](platform-defines.md) explains each define.
+[Compile defines](#compile-defines) explains each define.
+
+---
+
+## Compile defines
+
+These four compile defines control the main PC build paths.
+The goal is code that reads the same in every build, with few `#if` blocks.
+
+| Define | What it means here |
+|---|---|
+| `MICROSOFT_GDK_SUPPORT` | The GDK APIs are available. It is the one define for "the code can call the Gaming Runtime". `ProjectSettings/ProjectSettings.asset` gives it to `Standalone`. At each build, Unity's GDK tools add or remove it, based on the build target's entry in the GDK settings. |
+| `UNITY_STANDALONE_WIN` | A Windows player or the Windows Editor. The code uses it only for Windows APIs. For example, [`Startup/WindowsSleepNotices.cs`](../Assets/NetRumble/Startup/WindowsSleepNotices.cs) handles Sleep notices. |
+| `UNITY_EDITOR` | The Editor. Its usual Unity meaning. |
+| `DEVELOPMENT_BUILD` | A development player. Its usual Unity meaning. NetRumble's development tools compile only with it or in the Editor. |
+
+Check 1 of [`tools/build.ps1`](../tools/build.ps1) rejects a reserved platform symbol in C# sources under `Assets`; it does not enforce a general allowlist.
+[Repository checks](../tools/repository-checks.md#the-build-checks-buildps1) lists every check.
 
 ---
 
@@ -193,9 +208,9 @@ Development code is in development assemblies, behind hooks that the game owns.
 The game files have no `DEVELOPMENT_BUILD` blocks for it.
 
 - [`DevelopmentStartups.cs`](../Assets/NetRumble/Startup/DevelopmentStartups.cs) is the hook of the start-up. `NetRumble.Development.Startup` registers its tools there before the first scene loads. `GameBootstrap` calls the tools at fixed points of the start, the frame and the end. A release build has no development assembly, so the hook stays empty.
-- The development tools add the [options for development players](building.md#options-for-development-players), the check of the fonts, the F9 key and the development outcome lines.
+- The development tools add the [options for development players](building.md#options-for-development-players), the font check, the F9 key and the development outcome lines.
 - Another development assembly can register its own tools at the same hook. A later registration replaces an earlier one.
-- No build has an offline sign-in. The Editor and development builds also sign in an XBOX user and load the XBOX saves before any play ([`SignInServices.cs`](../Assets/NetRumble/Startup/SignInServices.cs)).
+- No build has an offline sign-in. Even the Editor and development builds sign in an XBOX user and load the XBOX saves before any play ([`SignInServices.cs`](../Assets/NetRumble/Startup/SignInServices.cs)).
 - In a development build, `--practice` starts that sign-in for you, and then Practice ([`DevelopmentStartup.cs`](../Assets/NetRumble/Development/Startup/DevelopmentStartup.cs)).
 
 ---
@@ -215,8 +230,7 @@ Code builds the screens. They are not scene prefabs.
 ## Process lifecycle
 
 [`GameLifecycle`](../Assets/NetRumble/Startup/GameLifecycle.cs) owns the constrain, the suspend and the resume.
-On a console, `NetRumble.Console` gives it the events of Unity's console module, through [`ConsoleLifecycles`](../Assets/NetRumble/Startup/ConsoleLifecycles.cs).
-On PC, [`PcLifecycle`](../Assets/NetRumble/Startup/PcLifecycle.cs) gives it the focus and the Sleep of the PC.
+[`PcLifecycle`](../Assets/NetRumble/Startup/PcLifecycle.cs) gives it the window's focus and the PC's Sleep.
 
 | Event | What happens, in order |
 |---|---|
@@ -229,9 +243,9 @@ The resume runs in the first update after the PlayFab adapter's first pump.
 [Platform services](platform-services.md#constrain-suspend-resume-and-connectivity) gives the details.
 
 `GameBootstrap.OnDestroy` ends the game's flows and the screens first.
-Then it ends the sign-in services, so a sign-in that runs gets its one result.
+Then it ends the sign-in services, so a running sign-in still gets its one result.
 Then [`PlatformHosts`](../Assets/NetRumble/Startup/PlatformHosts.cs) stops the PlayFab adapter, then XBOX services and the XBOX user.
-The Gaming Runtime stops last, only after every GDK call of the game has called back.
+The Gaming Runtime stops last, only after every GDK call that the game made has called back.
 
 ---
 

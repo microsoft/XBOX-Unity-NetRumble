@@ -255,7 +255,7 @@ On the SDK's assembly, the check finds 860 public declarations, and 8 of them ne
 
 ## SDK calls
 
-the PlayFab adapter builds on the PlayFab SDK's public C# API, including the SDK's lower-level Party layer.
+The PlayFab adapter builds on the PlayFab SDK's public C# API, including the SDK's lower-level Party layer.
 So its hot paths call the SDK's C# code, and that code can make garbage of its own.
 The gate does not scan the SDK. It lists each hot-path call into the SDK's C# code as an **SDK call**, and it does not fail the call.
 A measurement in an IL2CPP development player covers the SDK's garbage.
@@ -338,6 +338,6 @@ All build output, reports and downloads go to `tools\alloc-gate\out`. Git ignore
 - It does not measure allocations. A measurement in an IL2CPP development player does that. That measurement has not been done.
 - It does not scan the C++ that IL2CPP writes, the IL2CPP runtime, the marshaling code that IL2CPP adds, or native code.
 - It does not see allocations behind the calls that the walk does not follow, or inside UnityEngine.
-- It does not scan the SDK's C# code, and it does not measure the SDK's garbage. It lists the hot-path calls into that code, and a measurement in an IL2CPP development player covers its garbage. The list has limits; see [SDK calls](#sdk-calls).
-- It is not free of mistakes. It reads a generic method once for all type arguments, so it can report a `box` of a type parameter that is a class, which does nothing. It does not find a site that runs once in the static constructor of the entry point's own type, or of a class-library type.
+- It does not scan the SDK's C# code, and it does not measure the SDK's garbage. It lists the hot-path calls into that code, and a measurement in an IL2CPP development player covers its garbage. The list has limits. See [SDK calls](#sdk-calls).
+- It can be wrong. It reads a generic method once for all type arguments, so it can report a `box` of a type parameter that is a class, which does nothing. It does not find a site that runs once in the static constructor of the entry point's own type, or of a class-library type.
 - The Editorless build is not a Unity build. Unity's IL post-processors and source generators do not run, so their code is not scanned.

@@ -235,7 +235,7 @@ function Test-ConsoleEdition([object[]]$Editions) {
         Add-Warning ("GDK edition $ConsoleEdition is not installed with its XBOX extensions (the GXDK). The console " +
             "build finds no GDK. Installed with the GXDK: $(Get-InstalledList $Editions 'HasGxdk').") @(
             "Install GDK edition $ConsoleEdition with its XBOX extensions.",
-            'Or enable the console overlay with -GdkEdition and an installed edition (docs/console.md#the-gdk-edition).')
+            'Or enable the console overlay with -GdkEdition and an installed edition.')
         return
     }
     Test-Libraries $ConsolePluginsRelative $edition 'xbox\bin\x64' $ConsoleLibraries ('Open the project in the Unity ' +

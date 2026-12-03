@@ -1,3 +1,5 @@
+# XBOX Unity NetRumble
+
 [![Latest release][badge-release]][link-release]
 [![License: MIT][badge-license]][link-license]
 [![Unity 6000.3][badge-unity]][link-unity]
@@ -8,15 +10,40 @@
 [![PRs welcome][badge-prs]][link-prs]
 [![Join the XBOX Developer Program][badge-devprogram]][link-devprogram]
 
-# XBOX Unity NetRumble
-
-**A complete multiplayer XBOX game, built in Unity 6.**
+**A complete multiplayer game for XBOX on PC, built in Unity 6 with the Microsoft Game Development Kit (GDK) and PlayFab.**
 NetRumble is a top-down space shooter.
 Up to 4 players fight online, or one player fights up to 7 bots in Practice.
 Fly your ship, dodge the asteroids, pick up weapons and power-ups, and score points against your friends or against bots.
 
+> [!IMPORTANT]
+> **This is a source-only sample, not a product.**
+> NetRumble is MIT-licensed. The Microsoft GDK, PlayFab and the Unity packages need their own installs and license acceptance, as in other XBOX samples.
+> There is no set update cadence for support or maintenance. We watch the repository, monitor issues, and improve the sample where it makes sense, but this is not a commercial release.
+> We are excited to hear your feedback and to see community pull requests as we grow the sample together.
+>
+> **This guide covers XBOX on PC.** For guidance on XBOX Series X\|S or XBOX One, contact your Microsoft representative.
+>
+> **To play, you need a test account in the title's sandbox, even for Practice in the Editor.**
+> If you already have access to `XDKS.1`, use the sample as configured. Otherwise, [configure your own XBOX and PlayFab titles](docs/configuration.md#use-your-own-title) and use a test account in your own sandbox.
+> To get started with publishing, join the [XBOX Developer Program](https://developer.microsoft.com/en-us/games/partner). Enrollment is not a test account for `XDKS.1`.
+> Without a test account you can still read the code, open and build the project, and run the repository checks.
+
+## Quick start
+
+| I want to… | Start here |
+|---|---|
+| Run the sample in the Unity Editor | [**Run the sample**](#run-the-sample) |
+| Set up the PC sandbox and a test account | [**Set the sandbox**](docs/configuration.md#set-the-sandbox) |
+| Build, register and run a PC player | [**Build and run**](docs/building.md) |
+| Use my own XBOX and PlayFab titles | [**Use your own title**](docs/configuration.md#use-your-own-title) |
+| Find the PlayFab calls to reuse in my game | [**PlayFab in NetRumble**](docs/playfab.md) |
+| Fix a build or sign-in error | [**Troubleshooting**](docs/troubleshooting.md) |
+| Browse all the docs | [**Documentation index**](docs/README.md) |
+
+## Overview
+
 Most platform samples show one API at a time.
-NetRumble calls each Microsoft **GDK** and **PlayFab** service from the place where a shipping game calls it.
+NetRumble calls each GDK and PlayFab service from the place where a shipping game calls it.
 You can follow XBOX sign-in, saves, achievements, presence, invitations, PlayFab lobbies, matchmaking, Party networks, chat and leaderboards around a real game loop, and then play the result.
 It is a working reference, **not a certified title**.
 
@@ -27,60 +54,43 @@ The game's PlayFab code is in [`Assets/NetRumble/Adapters/PlayFab`](Assets/NetRu
 Each feature keeps its PlayFab SDK calls in a calls file, such as [`LobbyCalls.cs`](Assets/NetRumble/Adapters/PlayFab/Lobby/LobbyCalls.cs), so you can find a call and reuse it in your game.
 [PlayFab in NetRumble](docs/playfab.md) walks through each feature.
 
-> [!IMPORTANT]
-> **This is a source sample, not a shipping game.**
-> NetRumble is MIT-licensed. The Microsoft GDK, PlayFab and the Unity packages need their own installs and license acceptance, as in other XBOX samples.
-> There is no set update cadence for support or maintenance. We watch the repository, monitor issues, and improve the sample where it makes sense, but this is not a commercial release.
-> We are excited to hear your feedback and to see community pull requests as we grow the sample together.
->
-> **Every way to play needs the sample's sandbox and a test account.**
-> Every build signs in an XBOX user before any play, also for Practice in the Editor.
-> The sign-in and every online feature run against the title in the sandbox **XDKS.1**.
-> That needs an XBOX publishing relationship and a test account from that sandbox.
-> Without them you can still open the project, build it, run the repository checks and read the code.
-> Join the [XBOX Developer Program](https://developer.microsoft.com/en-us/games/) to get access.
+## What works
 
-## What works where
+These features work in the Unity Editor or a Windows player with an authorized test account.
+The table describes what the code supports, not certification or live test results. Service availability, title access and account policy still apply.
+No build has an offline sign-in: every play mode needs a signed-in XBOX user and ready XBOX saves.
 
-Every platform feature of the sample, and where it runs.
-This table says what the code is built to do. It is not a record of live test results. Service availability, title access and account policy still apply.
-**XBOX on PC** means the Unity Editor or a PC player, signed in to a test account.
-No build has an offline sign-in: every way to play needs a signed-in XBOX user and ready XBOX saves.
-
-| Feature | XBOX on PC | XBOX Series X\|S |
-|---|---|---|
-| Practice against bots, also with no PlayFab connection | Yes | Yes |
-| XBOX sign-in, then PlayFab sign-in with the XBOX account | Yes | Yes |
-| XBOX saves | Yes | Yes |
-| Privileges, achievements, presence and invitations | Yes | Yes |
-| Host Match and Join Match: PlayFab lobbies and Party networks | Yes | Yes |
-| Quick Match: PlayFab matchmaking | Yes | Yes |
-| Voice and text chat | Subject to XBOX privacy | Subject to XBOX privacy |
-| Leaderboards | Yes | Yes |
+| Feature | XBOX on PC |
+|---|---|
+| Practice against bots, even with no PlayFab connection | Yes |
+| XBOX sign-in, then PlayFab sign-in with the XBOX account | Yes |
+| XBOX saves | Yes |
+| Privileges, achievements, presence and invitations | Yes |
+| Host Match and Join Match: PlayFab lobbies and Party networks | Yes |
+| Quick Match: PlayFab matchmaking | Yes |
+| Voice and text chat | Subject to XBOX privacy |
+| Leaderboards | Yes |
 
 One PC is one XBOX player, because the sample uses the simplified user model of the GDK.
-To play online with two players, use two PCs, or a PC and a console.
+To play online with two players, use two PCs.
 
-**Known issues:** some features have known limits.
-For example, GDK 2610 in its default layout breaks the Editor's GDK setup and console builds.
-Read [Known issues](docs/known-issues.md) before you file a bug.
+Read [Known issues](docs/known-issues.md) before filing a bug.
 
 ## Requirements
 
 - Windows 10 or 11, 64-bit.
-- The [Microsoft GDK](https://github.com/microsoft/GDK/releases), edition 260400 (April 2026), the edition that the project builds with. For a console, you also need the console parts (GXDK). A GDK edition without a GRDK registry key, such as GDK 2610 in its default layout, breaks Unity's GDK Discovery package and console builds. Install GDK 2610 with its legacy layout instead. See [Troubleshooting](docs/troubleshooting.md#discovery-throws-a-null-reference-when-the-editor-opens).
+- The [Microsoft GDK](https://github.com/microsoft/GDK/releases), [edition 260400](Assets/Plugins/GDK/GdkEdition.json) (April 2026). If you also have GDK 2610 installed, see the [GDK Discovery compatibility note](docs/known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key).
 - Unity Hub and **Unity 6000.3.25f1**, the version in [`ProjectSettings/ProjectVersion.txt`](ProjectSettings/ProjectVersion.txt), with Windows Build Support. The PC player uses Mono. Other versions can fail to build. See [Choose a Unity version](docs/building.md#choose-a-unity-version).
 - Git, to clone the repository and to run the repository checks. The repository holds its own copy of the PlayFab SDK for Unity, so Unity needs no Git to get the SDK.
 - PowerShell 7 and the .NET 8 SDK, to run the repository checks.
-- To play, also Practice: a PC set to the sandbox `XDKS.1`, and a test account from that sandbox signed in to the Xbox app.
-- For XBOX Series X|S: the GDK with its console parts, a devkit, and the Unity console modules from Unity's XBOX program. See [Console](docs/console.md).
+- To play: a PC set to the title's sandbox and a test account from that sandbox signed in to the XBOX app.
 
-## Quickstart
+## Run the sample
 
 1. Clone the repository into a folder whose path has 75 characters or fewer, such as `C:\src\XBOX-Unity-NetRumble`.
 2. In Unity Hub, choose **Add > Add project from disk**, and pick the repository root. Open it with Unity 6000.3.25f1. The first open fetches the packages and takes a few minutes.
-3. Open a GDK command prompt as administrator (in the Start menu, under Microsoft GDK), and run `XblPCSandbox /set XDKS.1`.
-4. Open the Xbox app, sign out, and sign in with your test account.
+3. In a GDK command prompt opened as administrator, [set the PC sandbox](docs/configuration.md#set-the-sandbox). For the unmodified sample and an authorized sample account, run `XblPCSandbox /set XDKS.1`. For your own title, use your sandbox ID instead.
+4. Open the XBOX app, sign out, and sign in with your test account.
 5. In Unity, open `Assets/NetRumble/Scenes/Start.unity` and press **Play**. The screen says "Press any key or button to continue".
 6. Press any key. The game signs in your XBOX user and loads your XBOX saves, and then the main menu shows.
 7. Choose **Practice**. Pick a ship, and press **Space**, or **X** on a gamepad, to get ready.
@@ -89,10 +99,9 @@ If something fails, see [Troubleshooting](docs/troubleshooting.md).
 After the same sign-in, Host Match, Join Match, Quick Match and Leaderboards work in the Editor too.
 [Build and run](docs/building.md) explains each step, the controls and the logs.
 
-### Other run paths
-
-- **PC player:** build a Windows player, register its folder with `wdapp register`, and start it from the Start menu. Then press any key or button to sign in. [Build and run](docs/building.md) gives the build commands, and [Why build a player?](docs/building.md#why-build-a-player) says when a player helps.
-- **Console:** after the GDK and devkit setup, add the console packages to your copy and build from the console Editor. See [Console](docs/console.md).
+To run a PC player instead, build a Windows player, register its folder with `wdapp register`, and start it from the Start menu.
+Then press any key or button to sign in.
+[Build and run](docs/building.md) gives the build commands, and [Why build a player?](docs/building.md#why-build-a-player) says when a player helps.
 
 ## What this sample demonstrates
 
@@ -115,7 +124,7 @@ For step-by-step flows and failure paths, see [Walkthroughs](docs/walkthroughs.m
 
 ```text
 StartupHook → GameBootstrap      starts the game in any scene, then builds every part once
-  GamingRuntimeHost              starts and stops the Xbox Gaming Runtime
+  GamingRuntimeHost              starts and stops the Gaming Runtime
   PlayFabRuntimeHost             starts the PlayFab adapter and pumps it once a frame
   OnlineAccount                  title check → XBOX user → PlayFab sign-in → saves
 Screens                          the menus, the lobby, the match HUD and the dialogs
@@ -140,25 +149,21 @@ The XBOX services live separately in [`Assets/NetRumble/Adapters/Xbox`](Assets/N
 
 ## Documentation
 
-| Page | Contents |
-|---|---|
-| [Build and run](docs/building.md) | Open the project, play in the Editor, build a PC player and run it |
-| [Configuration](docs/configuration.md) | The XBOX game configuration, the PlayFab settings, and how to use your own title |
-| [Walkthroughs](docs/walkthroughs.md) | Step-by-step platform flows, with their source, expected results and failure paths |
-| [Architecture](docs/architecture.md) | How the game starts, where the code lives, and how the rules reach online services |
-| [PlayFab in NetRumble](docs/playfab.md) | Each PlayFab feature, its files and its SDK calls, and the settings asset |
-| [Platform services](docs/platform-services.md) | Sign-in, saves, privileges, achievements, presence, invitations and the life cycle |
-| [Multiplayer](docs/multiplayer.md) | Lobbies, Party networks, the match messages and chat |
-| [Matchmaking](docs/matchmaking.md) | Quick Match, its tickets and its group lobby |
-| [Leaderboards](docs/leaderboards.md) | Score posts and reads |
-| [Console](docs/console.md) | Build and run on XBOX Series X\|S and XBOX One |
-| [Platform defines](docs/platform-defines.md) | Which code compiles on PC and which on console |
-| [XBOX Requirements](docs/xr-compliance.md) | Each XBOX Requirement that the code meets, and where |
-| [PlayFab SDK maintenance](docs/sdk-maintenance.md) | Where the copy of the SDK comes from, how to update it, and the allocation gate |
-| [Troubleshooting](docs/troubleshooting.md) | Symptoms, causes and fixes |
-| [Known issues](docs/known-issues.md) | The limits that we know about |
-| [Manual test plan](docs/manual-test-plan.md) | The checks to run by hand before a pull request |
-| [Glossary](docs/glossary.md) | The XBOX, GDK and PlayFab terms of these pages |
+The [documentation index](docs/README.md) has the full list of guides. Start with the task you want to do:
+
+- **Run the game:** [Build and run](docs/building.md), [Configuration](docs/configuration.md) and [Troubleshooting](docs/troubleshooting.md).
+- **Learn the code:** [Architecture](docs/architecture.md) shows where features live; [Walkthroughs](docs/walkthroughs.md) follows each flow from the player's action to the API call.
+- **Contribute:** [Repository checks](tools/repository-checks.md) and the [Manual test plan](docs/manual-test-plan.md) explain how to check a change.
+
+## Additional documentation
+
+- [**Microsoft Game Development Kit**](https://github.com/microsoft/GDK): Microsoft GDK releases and product details
+- [**Microsoft GDK documentation**](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/get-started/get-started-home): getting started with the GDK on Microsoft Learn
+- [**PlayFab documentation**](https://learn.microsoft.com/en-us/xbox/playfab/): PlayFab services on Microsoft Learn
+- [**PlayFab SDK for Unity**](https://github.com/PlayFab/PlayFabSDK_Unity): the SDK that this sample uses
+- [**Unity's Microsoft GDK package**](https://docs.unity3d.com/Packages/com.unity.microsoft.gdk@1.7/manual/index.html): the Unity package that NetRumble calls the GDK through
+- [**XBOX Godot NetRumble**](https://github.com/microsoft/XBOX-Godot-NetRumble) and [**XBOX MonoGame NetRumble**](https://github.com/microsoft/XBOX-MonoGame-NetRumble): the same game in other engines
+- [**XBOX Developer Program**](https://developer.microsoft.com/en-us/games/partner): how to bring your game to XBOX
 
 ## Repository layout
 
@@ -170,19 +175,20 @@ Assets/GameConfig/                 the XBOX game configuration and its shell ima
 Packages/manifest.json             the package versions
 Packages/microsoft.playfab.sdk/     the copy of the PlayFab SDK for Unity
 ProjectSettings/                   the Unity project settings
-docs/                              these pages
-tools/                             the repository checks, the Editorless build and the console overlay
+docs/                              these pages, starting with docs/README.md
+tools/                             the repository checks, the Editorless build and the packaging tools
 ```
 
-## Contributing
+## Support and contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+- [**Report a bug**](https://github.com/microsoft/XBOX-Unity-NetRumble/issues/new?template=bug-report.yml): file a bug report with repro steps, your Unity version and your GDK edition
+- [`SUPPORT.md`](SUPPORT.md): how to file issues and get help
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): the CLA, what makes a good change, and the checks before a pull request
+- [`SECURITY.md`](SECURITY.md): security vulnerability reporting (MSRC; please do **not** file security issues on GitHub)
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md): the Microsoft Open Source Code of Conduct
+
 Before you open a pull request, open the project in the Unity Editor and check that it compiles with no errors.
 Then run the [repository checks](tools/repository-checks.md) with `pwsh -NoProfile -File tools/build.ps1`, and test your change by hand with the [manual test plan](docs/manual-test-plan.md).
-
-- Security issues: [SECURITY.md](SECURITY.md)
-- Getting help: [SUPPORT.md](SUPPORT.md)
-- Expected conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Trademarks
 
@@ -209,4 +215,4 @@ Any use of third-party trademarks or logos is subject to those third parties' po
 [badge-prs]: https://img.shields.io/badge/PRs-welcome-d6336c
 [link-prs]: CONTRIBUTING.md
 [badge-devprogram]: https://img.shields.io/badge/XBOX%20Developer%20Program-0B5D0B?logo=xbox&logoColor=white
-[link-devprogram]: https://developer.microsoft.com/en-us/games/
+[link-devprogram]: https://developer.microsoft.com/en-us/games/partner

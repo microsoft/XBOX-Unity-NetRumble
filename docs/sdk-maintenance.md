@@ -1,5 +1,7 @@
 # PlayFab SDK maintenance
 
+[Documentation index](README.md)
+
 > **You do not need this page to run or learn from the sample.**
 > It is for the people who keep the copy of the SDK up to date, and for developers who want the lessons behind the PlayFab adapter.
 
@@ -18,15 +20,13 @@ Its license is in [`LICENSE.txt`](../Packages/microsoft.playfab.sdk/LICENSE.txt)
 | [`Packages/microsoft.playfab.sdk`](../Packages/microsoft.playfab.sdk) | The copy of the SDK. |
 | [`tools/release-dependencies.json`](../tools/release-dependencies.json) | The record of the copy: `hash` is the Git tree ID of the folder, and `sourceRepository` and `sourceCommit` name the commit that the copy comes from. |
 | [`Packages/packages-lock.json`](../Packages/packages-lock.json) | Names the SDK as an embedded package. Unity writes this file. |
-| [`tools/console-overlay/netrumble-packages-lock.json`](../tools/console-overlay/netrumble-packages-lock.json) | The package lock of a console build, with the same embedded SDK. |
 
 [`Packages/manifest.json`](../Packages/manifest.json) does not name the SDK.
 [`.gitattributes`](../.gitattributes) stores the files of the copy with no line-ending change, so line endings cannot change the tree ID.
 Step 4 of [`tools/build.ps1`](../tools/build.ps1) fails when the tree ID of the copy at `HEAD` is not the recorded one, when the folder has a change that no commit has, or when the manifest names the SDK ([Repository checks](../tools/repository-checks.md)).
-The console overlay compares the build record with the copy that the build commit records.
-`tools/shared/SdkPin.ps1` holds this rule for `tools/build.ps1`, the release dependency check and the console overlay.
+`tools/shared/SdkPin.ps1` holds this rule for `tools/build.ps1` and the release dependency check.
 
-The batch build methods write `netrumble-build.json` with each player ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)): next to the `.exe` of a PC player, and in the output folder of a console player. A build from the **Build** button writes no record.
+The batch build methods write `netrumble-build.json` next to the `.exe` of each PC player ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)). A build from the **Build** button writes no record.
 Its `playFabSdk` field names the SDK's source as Unity resolved it.
 For the copy in `Packages/microsoft.playfab.sdk`, the source is `Embedded`, and `hash` is the Git tree ID of the folder at the build commit.
 The hash is empty when the folder has a change that no commit has.
@@ -47,10 +47,9 @@ Use these steps when you take a new commit of `PlayFab/PlayFabSDK_Unity`.
 4. When the `dependencies` of the copy's `package.json` change, open the project in the Editor, and let Unity update [`Packages/packages-lock.json`](../Packages/packages-lock.json).
 5. Run [`tools/build.ps1`](../tools/build.ps1).
 6. Build an IL2CPP PC player and the default Mono player. Test each one with the [manual test plan](manual-test-plan.md).
-   The console players use IL2CPP, and some faults of the SDK show only in an IL2CPP player.
-7. After a console build with the new SDK, run [`Save-ConsoleOverlayLock.ps1`](../tools/console-overlay/Save-ConsoleOverlayLock.ps1), and commit the new lock record [`netrumble-packages-lock.json`](../tools/console-overlay/netrumble-packages-lock.json).
-8. Run [`tools/check-release-deps.ps1`](../tools/check-release-deps.ps1) ([The release dependency check](#the-release-dependency-check)).
-9. Update this page, [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) and the [known issues](known-issues.md).
+   Some faults of the SDK show only in an IL2CPP player.
+7. Run [`tools/check-release-deps.ps1`](../tools/check-release-deps.ps1) ([The release dependency check](#the-release-dependency-check)).
+8. Update this page, [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) and the [known issues](known-issues.md).
 
 ### Take a new commit of the SDK
 
@@ -105,7 +104,7 @@ It fails when any of these is true:
 - `tools/release-dependencies.json` has no `playFabSdk` object with a `hash`, a `sourceRepository` and a `sourceCommit`.
 - Another package comes from a local `file:` path or from a Git or web URL, instead of a registry version.
 - The manifest names a scoped registry.
-- `tools/release-dependencies.json` does not give the minimum GDK edition as six digits.
+- `tools/release-dependencies.json` does not give the minimum edition of the Microsoft Game Development Kit (GDK) as six digits.
   It is `260400`.
 - [`Assets/Plugins/GDK/GdkEdition.json`](../Assets/Plugins/GDK/GdkEdition.json) does not name that minimum edition.
 - The [README](../README.md) or [Build and run](building.md) does not name the minimum GDK edition as "edition 260400".
@@ -168,7 +167,7 @@ Each one links the code that follows it.
 ### Project setup
 
 - Add `com.unity.microsoft.gdk` and `com.unity.microsoft.gdk.tools` to the manifest yourself ([`manifest.json`](../Packages/manifest.json)). The PlayFab SDK does not declare them: its only dependency is GDK Discovery ([`packages-lock.json`](../Packages/packages-lock.json)).
-- Guard each call of the SDK's Xbox sign-in with `#if MICROSOFT_GDK_SUPPORT` ([`SignInCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/SignIn/SignInCalls.cs)). The SDK has its Xbox sign-in only when "Build for Microsoft GDK" is on.
+- Guard each call of the SDK's XBOX sign-in with `#if MICROSOFT_GDK_SUPPORT` ([`SignInCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/SignIn/SignInCalls.cs)). The SDK has its XBOX sign-in only when "Build for Microsoft GDK" is on.
 - Edit a game configuration only in the Inspector of its `.mgc` asset. The importer keeps a copy of its values in the `.meta` file, and a scripted edit leaves that copy stale. NetRumble's build check reads both ([`ConfigurationBuildCheck.cs`](../Assets/NetRumble/Editor/Build/ConfigurationBuildCheck.cs)).
 
 ### Starting and stopping
@@ -196,8 +195,6 @@ Each one links the code that follows it.
 - Read the connectivity hint at a low rate, never each frame. Unity's GDK package makes a new object for each read ([`PlayFabRuntimeHost.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabRuntimeHost.cs), [`ConnectivityGate.cs`](../Assets/NetRumble/Adapters/PlayFab/Runtime/ConnectivityGate.cs)).
 - Before you report an achievement, read the Achievements Manager's synced cache. Skip the call when the cache already holds the achievement unlocked ([`AchievementReports.cs`](../Assets/NetRumble/Adapters/Xbox/AchievementReports.cs)).
 
-### Console builds
+### IL2CPP players
 
-- Give `MICROSOFT_GDK_SUPPORT` to each console platform in the scripting defines. NetRumble's console build checks it ([`GdkPlayerSettings.cs`](../Assets/NetRumble/Editor/Build/GdkPlayerSettings.cs), [`ConsolePlayerSettings.cs`](../Assets/NetRumble/Editor/Build/ConsolePlayerSettings.cs)).
-- Check that the console player holds each native library that the SDK loads: `Party`, `PlayFabCore`, `PlayFabGameSave`, `PlayFabMultiplayer` and `PlayFabServices`.
 - Do not call `Debugger.Break()` in code that an IL2CPP player can run, unless `Debugger.IsAttached` is true.

@@ -7,7 +7,7 @@ comparison of package locks and the overlay state.
 Enable-ConsoleOverlay.ps1, Disable-ConsoleOverlay.ps1 and Save-ConsoleOverlayLock.ps1 dot-source this file, so that the
 rules of the overlay have one home. tools/package/New-ConsolePackage.ps1 dot-sources it too, for the rule of the changes of
 a console build (Get-ConsoleNonOverlayChanges) and for the state of the overlay. The functions that start with Get-Console,
-ConvertTo- and Compare- read no file and change nothing. tools/console-overlay/README.md explains the overlay and the rule.
+ConvertTo- and Compare- read no file and change nothing.
 Works in Windows PowerShell 5.1 and PowerShell 7.
 #>
 
@@ -15,7 +15,7 @@ Works in Windows PowerShell 5.1 and PowerShell 7.
 
 $OverlayTool = 'tools/console-overlay'
 # The console Editor adds a block for each console target to the .meta file of each texture with platform settings, and the textures
-# of NetRumble are PNG files (README, step 6). A wildcard of -like, from the root of the repository.
+# of NetRumble are PNG files. A wildcard of -like, from the root of the repository.
 $OverlayEditorChange = 'Assets/*.png.meta'
 # The overlay keeps its state under the project's out folder, which Git ignores (.gitignore).
 $OverlayStateRelative = 'out\console-overlay'
