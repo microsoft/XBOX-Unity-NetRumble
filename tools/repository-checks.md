@@ -65,7 +65,7 @@ The summary at the end marks each step that did not run as "skipped".
 
 | # | Step | What it checks |
 |---|---|---|
-| 1 | Platform defines | Rejects a reserved platform symbol in C# sources under `Assets`. This is not a general allowlist. See [Compile defines](../docs/architecture.md#compile-defines) for the symbols used in the PC build. |
+| 1 | Platform defines | Rejects direct use of the console module's define in C# under `Assets`. [Platform defines](../docs/platform-defines.md) explains when to use a runtime check or a target-specific assembly instead. |
 | 2 | Development code | A C# file outside the development and Editor assemblies may name `DEVELOPMENT_BUILD` only when [`dev-code-allow-list.txt`](dev-code-allow-list.txt) lists it. The step also fails when the list names a file that no longer names the define. New development code goes into a development assembly, not into the list. |
 | 3 | Line length | No line of C# in `Assets/NetRumble` is longer than 120 characters. A line that starts with an interpolated or verbatim string is exempt, because splitting that string breaks it. An `#if` or `#elif` line is exempt, because C# cannot break a directive. |
 | 4 | PlayFab SDK pin | The PlayFab SDK comes from the copy in `Packages/microsoft.playfab.sdk`. Its Git tree ID at `HEAD` is the one that [`release-dependencies.json`](release-dependencies.json) records, the folder has no uncommitted change, and `Packages/manifest.json` does not name the SDK. [`shared/SdkPin.ps1`](shared/SdkPin.ps1) holds this rule ([PlayFab SDK maintenance](../docs/sdk-maintenance.md)). |
@@ -126,7 +126,8 @@ It checks that every package of the project comes from a public release or from 
 Each tool that the build checks use has its own page:
 
 - [unity-build](unity-build/README.md): the Editorless build, which compiles the project's script assemblies without the Unity Editor.
-- [package](package/README.md): makes the PC package and its update package with makepkg.
+- [package](package/README.md): PC packages and the separate Series X|S release packaging tool.
+- [console overlay](console-overlay/README.md): local console dependencies for developers with approved access.
 - [release-check](release-check/README.md): checks the package files and the release rules of the code.
 - [alloc-gate](alloc-gate/README.md): the allocation gate, which finds managed allocations in hot paths.
 - [ilscan](ilscan/README.md): the IL scanning library that the allocation gate uses.

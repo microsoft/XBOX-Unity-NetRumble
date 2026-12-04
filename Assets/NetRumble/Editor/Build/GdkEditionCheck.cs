@@ -41,14 +41,14 @@ namespace NetRumble.Editor.Build
         private const string OverlayDefinitionPath = "tools/console-overlay/netrumble-console-overlay.json";
         private const string SetupScript = "tools/gdk-setup/Test-GdkSetup.ps1";
         private const string PcDoc = "docs/building.md#the-gdk-edition";
+        private const string ConsoleDoc = "docs/console.md#the-gdk-edition";
         private const string ReleasesUrl = "https://github.com/microsoft/GDK/releases";
 
         // The registry keys that the GDK installer writes, which GDK Discovery reads too.
         private const string EditionsKey = @"SOFTWARE\WOW6432Node\Microsoft\GDK";
 
         // GdkConstants.TargetGdkConsolePluginPath and RequiredGdkConsoleBinaries of the PlayFab SDK. The SDK compiles
-        // them only with the console define, which NetRumble's code does not name
-        // (docs/architecture.md#compile-defines).
+        // them only with the console define, which NetRumble's code does not name (docs/platform-defines.md).
         private const string ConsolePluginPath = "Assets/Plugins/ConsoleGDK";
         private static readonly string[] ConsoleLibraries =
         {
@@ -133,7 +133,7 @@ namespace NetRumble.Editor.Build
                 }
 
                 otherEdition = $"{source} names GDK edition {used}, not the validated edition {validated}. Fix: "
-                    + $"{Reset}. To build with edition {used} on purpose, add {Option} {used}.";
+                    + $"{Reset}. To build with edition {used} on purpose, add {Option} {used} ({ConsoleDoc}).";
             }
             else
             {
@@ -141,7 +141,8 @@ namespace NetRumble.Editor.Build
                 used = ModuleEdition(projectRoot, problems);
                 otherEdition = $"The console module asks for GDK edition {used} ({source}), not the validated "
                     + $"edition {validated}. Fix: use the console packages of edition {validated}, and set "
-                    + $"moduleEdition to {validated}. To build with edition {used} on purpose, add {Option} {used}.";
+                    + $"moduleEdition to {validated}. To build with edition {used} on purpose, add {Option} {used} "
+                    + $"({ConsoleDoc}).";
             }
 
             return Finish(commandLine, projectRoot, true, used, source, validated, otherEdition, problems);

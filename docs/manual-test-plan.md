@@ -25,7 +25,8 @@ The [glossary](glossary.md) explains the XBOX, GDK and PlayFab terms.
 |---|---|
 | 1: Local | Windows 10 or 11, 64-bit. The GDK, edition 260400. Unity 6000.3.25f1, the version in [`ProjectVersion.txt`](../ProjectSettings/ProjectVersion.txt), with Windows Build Support. Git, to clone the repository. Cases 1.1 to 1.3 need no account. From case 1.4, the PC needs the sandbox `XDKS.1` and a test account of that sandbox, signed in to the XBOX app, because every build signs in an XBOX user before any play. |
 | 2: XBOX services | Tier 1, with its sandbox and its test account. Use Play mode in the Editor, or a PC player. A second test account for the account cases. |
-| 3: Multiplayer | Two to four players on separate PCs, each with its own test account and ready saves. A microphone and speakers or a headset on at least two devices for voice. Two test accounts that are friends for the invitation and friend cases. |
+| 3: Multiplayer | Two to four PCs or Series X\|S development kits, each with its own test account and ready saves. A microphone and speakers or a headset on at least two devices for voice. Two test accounts that are friends for the invitation and friend cases. |
+| 4: Console | [Authorized console SDK, Unity plug-ins and a Series X\|S development kit](console.md#who-can-build-for-console). Use compatible builds and accounts in the same sandbox for cross-play. |
 
 One PC is one XBOX player, because the game uses the simplified user model (`AdvancedUserModel` is `false` in [`MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc)).
 So each online player needs a separate device.
@@ -144,11 +145,11 @@ Godot NetRumble uses another folder, so the two games do not share saves.
 | Earn progress toward a counting achievement, such as **Rock Breaker**, then start the game again | The progress stays. It belongs to this account. |
 | Sign in with a second test account on the same PC | The second account sees its own options, history and progress, not those of the first account. |
 | A save write fails | The dialog "Could Not Save" says "Your changes have not been saved. Try saving again before leaving this profile." The last good save stays. |
-| Sign in with the same account on a second PC, after the first device has synced | The second device shows the options, the match history and the achievement progress of the first device. Check them on the screen of the second device, not in a local file. |
+| After the first device syncs, sign in with the same account on another PC or a Series X\|S development kit | The options, match history and achievement progress appear on the second device. Check them in the game, not in a local file. |
 
 ## Tier 3: Multiplayer
 
-Use two to four devices, each with its own test account in `XDKS.1`.
+Use two to four devices, each with its own test account in the same title sandbox (`XDKS.1` for the unmodified sample).
 
 ### Host Match and Join Match
 
@@ -225,6 +226,25 @@ When time is short, run 3.1, 3.2, 3.5, 3.7, 3.13, 3.18, 3.19, 3.27, 3.29, 3.39 a
 Then run 2.26.
 A fast path is not a full multiplayer pass.
 
+## Tier 4: Console
+
+Run these checks when you have [console development access](console.md). Use the deployment instructions supplied with the authorized SDK. Record which console and build you actually tested.
+
+| # | Check | Expected |
+|---|---|---|
+| 4.1 | Start the game with a signed-in test user | No account picker; the menu shows that user's gamertag. |
+| 4.2 | Open the main menu | There is no Quit option; the player leaves through the Guide. |
+| 4.3 | Open and close the Guide during Practice | Audio mutes and Practice pauses, then both resume. |
+| 4.4 | Open the Guide during an online match | Audio mutes; the match continues. |
+| 4.5 | Suspend and resume during Practice and again during an online match | Both matches end. On resume, saves reload and the menu shows "Match Ended". |
+| 4.6 | Change and save an option, leave through the Guide, then relaunch | The option persists. |
+| 4.7 | Disconnect and reconnect the controller | A notice appears and clears; the match does not pause. |
+| 4.8 | Sign out during play | The session ends. On the next sign-in, progress belongs to the account that saved it. |
+| 4.9 | Host on console and join from a PC using the code | Both players enter the same match; chat respects account privacy settings. |
+| 4.10 | Compare Series X and Series S | Both offer the same modes, load the same user's synced saves and can join the same match. |
+| 4.11 | Accept a multiplayer invitation on console | The invitation enters the join flow covered in cases 3.19 to 3.22. |
+| 4.12 | Start a release player | Development-only controls such as F9 are unavailable. |
+
 ## Secondary gameplay regression
 
 Run these checks when you change the simulation, the tuning, the network messages or the screens.
@@ -256,7 +276,7 @@ Write down these facts for each run:
 
 - The commit and any local change. A build writes them in its build record, `netrumble-build.json`: the commit, whether the tree was clean, and the source and commit of the PlayFab SDK ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)). The main menu shows "build {build} · protocol {protocol}".
 - The Unity version and the GDK edition.
-- The platform: Editor Play mode, or PC player (registered or not).
+- The platform: Editor Play mode, PC player (registered or not), XBOX Series X or XBOX Series S.
 - The sandbox, from `XblPCSandbox /get` on a PC.
 - The accounts, by role only, such as "account A" and "account B". Do not write real gamertags in a public record.
 - The devices, the audio devices and the network setup.

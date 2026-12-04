@@ -31,6 +31,7 @@ Then the PlayFab SDK's Editor tool logs "Error getting GDK path", "No GDK instal
 **Why.** [`Packages/manifest.json`](../Packages/manifest.json) pins GDK Discovery 1.3.0 from the Unity registry.
 Discovery accepts an edition that has a `PCDev` key in the registry, and then reads its `GRDK` key with no check.
 GDK 2610 in its default, simplified layout has no `GRDK` key, so Discovery throws.
+This can also make an authorized Series X|S build report a missing GDK even when edition 260400 is installed. A PC package update alone does not establish that the console Editor add-on supports a different GDK layout; check the [console toolchain versions](console.md#the-gdk-edition).
 Other installed editions do not help, and pinning the edition in `Assets/Plugins/GDK/GdkEdition.json` does not help.
 
 **What to do.** Run [`tools/gdk-setup/Test-GdkSetup.ps1`](../tools/gdk-setup/Test-GdkSetup.ps1) to identify installed editions without a `GRDK` key. Opt into the legacy layout when installing GDK 2610. This adds the key.
@@ -110,6 +111,12 @@ The cause is not known.
 
 **What to do.** Start or join a new game.
 
+### A console can stop getting lobby updates
+
+On XBOX Series X|S, an online match can end with "The match host changed before the match began." or time out waiting for other players. Lobby updates can stop even while Party is still connected; the underlying cause is not known. During a match, a lobby owner change alone does not end play while the network host is still present.
+
+Start or join a new match. Use **Host Match** with a join code to meet a specific player. See [Multiplayer](multiplayer.md#the-hosted-session) for how the sample handles host and lobby ownership.
+
 ### The lobby roster can miss a voice icon
 
 In a lobby of three or more players, the roster can show no microphone or mute icon for a player whose microphone is muted.
@@ -151,11 +158,11 @@ XBOX services limit how often a game may call them, so the game spaces its reads
 
 ### Focus loss and Sleep pause the game
 
-- When another window takes the focus, the sound mutes, and a Practice match pauses. An online match goes on.
+- When another window takes focus on PC or the Guide opens on console, sound mutes and Practice pauses. An online match continues.
 - When the PC goes to Sleep or Hibernate, an online match ends, and a Practice match pauses. After the wake, the main menu says "The match was left when the game was suspended."
 
 An online match cannot pause, because the other players go on.
-The PC rules are in [`PcLifecycle.cs`](../Assets/NetRumble/Startup/PcLifecycle.cs).
+On XBOX Series X|S, suspending the title ends even a Practice match. See the [platform lifecycle comparison](platform-services.md#constrain-suspend-resume-and-connectivity).
 
 ### The screen flashes on a blast
 

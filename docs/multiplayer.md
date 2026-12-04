@@ -344,7 +344,7 @@ The host is the lobby owner. The game pins the owner when the player joins ([`Ho
 
 Why the game does not move the host: the host holds the whole simulation. A new host would have no world to go on from. Closing the match is clear and safe.
 
-Why a running match ignores an owner change: the lobby and the Party network are separate. The lobby service can move the owner while the host still runs the match over Party. So the game judges the lobby again only when the players are back in it.
+The lobby and the Party network are separate. When a [console stops receiving lobby updates](known-issues.md#a-console-can-stop-getting-lobby-updates), the service may change the lobby owner while the same host is still running the match over Party. The game checks lobby ownership again when players return to the lobby.
 
 ## The PlayFab Party network
 
@@ -479,7 +479,7 @@ Why captions matter: XBOX players who cannot hear, or who play without sound, st
 
 The project does not include Unity's Multiplayer Play Mode package. To test with more than one player:
 
-- **Two or more devices:** run on two or more PCs, each with its own XBOX test account in the same sandbox.
+- **Two or more devices:** use a PC or an [authorized Series X|S development kit](console.md) for each player, each with its own XBOX test account in the same sandbox.
 - **Practice:** a local match with bots and no network. It needs the XBOX sign-in too. A development build starts the sign-in and then Practice with `--practice` ([`StartupArguments.cs`](../Assets/NetRumble/Startup/StartupArguments.cs)).
 - **Shorter matches:** a development build takes `--match-seconds=<n>`, with `n` from 30 to 600. Give each device the same value.
 

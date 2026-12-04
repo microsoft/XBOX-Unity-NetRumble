@@ -109,7 +109,7 @@ The Gaming Runtime reads it when the game starts, so it decides which title the 
 | `Scid` (extended attribute) | `00000000-0000-0000-0000-00007c84aa93` | The service configuration ID. Saves use it to find the title's storage. |
 | `SandboxIds` (extended attribute) | `XDKS.1` | The sandboxes of the title, with commas between them. |
 | `AdvancedUserModel` | `false` | The simplified user model. |
-| `ShellVisuals` | `NetRumble for Unity`, and the images in the same folder | The name and the images that Windows shows. |
+| `ShellVisuals` | `NetRumble for Unity`, and the images in the same folder | The name and images shown by Windows and the console. |
 
 The images are the default shell visuals of Unity's GDK tools. They are placeholders: replace them for your own game.
 
@@ -125,7 +125,7 @@ It does so before the game can show an error.
 [Troubleshooting](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error) gives the fix.
 
 One process has one user, so two copies of the game on one PC cannot sign in as two XBOX players.
-To test two players, use two PCs.
+To test two players, use separate devices and accounts in the same sandbox. A Windows player and an [XBOX Series X|S player](console.md) can join the same match.
 
 ### `MultiplayerProtocol`
 
@@ -163,18 +163,18 @@ A mismatch stops the sign-in with a message, before the platform can close the g
 
 ## The GDK settings
 
-[`GDKSettings.asset`](../Assets/GDKSettings.asset) holds these settings for Windows:
+[`GDKSettings.asset`](../Assets/GDKSettings.asset) configures two targets:
 
-| Setting | Windows |
-|---|---|
-| Build for Microsoft GDK | On |
-| Game configuration | `Assets/GameConfig/MicrosoftGameConfig.mgc` |
-| Shell Visuals Mode | Copy Only |
-| Create package | Off |
-| Sideload package | Off |
+| Setting | Windows | XBOX Series X\|S |
+|---|---|---|
+| Build for Microsoft GDK | On | On |
+| Game configuration | `Assets/GameConfig/MicrosoftGameConfig.mgc` | Same file |
+| Shell Visuals Mode | Copy Only | Disabled |
+| Create package | Off | Off |
+| Sideload package | Off | Off |
 
 **Build for Microsoft GDK** makes Unity's GDK tools add the `MICROSOFT_GDK_SUPPORT` define, because **Create scripting define** is on.
-The game's XBOX code compiles only with that define ([Compile defines](architecture.md#compile-defines)).
+The game's XBOX code compiles only with that define ([Platform defines](platform-defines.md)). The Series X|S settings do not install the SDK or enable a console build by themselves; see [console prerequisites](console.md#who-can-build-for-console).
 
 Create package and Sideload package are off, so a PC build is a loose folder, not an installed package.
 To run it with its identity, register the folder ([Register the PC player](building.md#register-the-pc-player)).
@@ -451,7 +451,7 @@ The development and release build methods add their own checks ([Build and run](
 | Sandbox | `.mgc` extended attribute `SandboxIds`, and the PC | `XDKS.1` |
 | User model | `.mgc` `AdvancedUserModel` | `false` |
 | Invitation protocol | `.mgc` `MultiplayerProtocol` | `XBOX-Unity-NetRumble.exe` |
-| Build for Microsoft GDK | `GDKSettings.asset` | On for Windows |
+| Build for Microsoft GDK | `GDKSettings.asset` | On for Windows and XBOX Series X\|S |
 | Shell Visuals Mode | `GDKSettings.asset` | Copy Only for Windows |
 | PlayFab title ID | `PlayFabAdapterSettings.asset` | `186CDB` |
 | XBOX add-on | Game Manager | Installed for your XBOX title |

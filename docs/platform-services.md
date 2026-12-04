@@ -239,7 +239,7 @@ In a development build, `--practice` starts that sign-in, and then Practice, for
 
 ### What the player sees
 
-The settings, the match history and the achievement counters follow the player between devices.
+After sync, settings, match history and achievement counters follow the same signed-in account between Windows and XBOX Series X|S when both players use the same title and sandbox.
 A first run starts with defaults.
 The system can show its own sync window, or its conflict window when two devices disagree.
 When a save fails, the game says: "Your changes have not been saved. Try saving again before leaving this profile."
@@ -552,12 +552,12 @@ The screens are [`FriendListScreen.cs`](../Assets/NetRumble/Screens/Online/Frien
 
 ### What the player sees
 
-- **Constrained** (the window lost focus): the audio mutes, and Practice pauses. An online match goes on.
-- **Suspended** (by Sleep or Hibernate): the game stops its work.
-- **After Sleep:** the screens stay, and Practice goes on. An online match has ended.
+- **Constrained** (the PC window lost focus or the console Guide opened): audio mutes and Practice pauses. An online match continues.
+- **PC Sleep or Hibernate:** Practice resumes where it left off. An online match ends.
+- **XBOX Series X|S suspend:** both Practice and online matches end. On resume the game reloads saves; the menu shows "Match Ended" if the player was in a match.
 - **Connection lost:** the main menu shows "No connection - online play unavailable", then "Connection restored". A short drop does not end a match.
 - **Controller lost:** "Please reconnect your controller to continue." shows over every screen.
-- **Quit:** the game finishes its work for up to 8 seconds, then quits. A second quit request quits at once.
+- **Quit:** the PC menu has a Quit option. On console the player leaves through the Guide instead.
 
 ### How the code does it
 
@@ -566,6 +566,7 @@ Parts join it with `OnConstrain`, `OnSuspend` and `OnResume`, and [`GameBootstra
 
 The events come from:
 
+- [`ConsoleLifecycle.cs`](../Assets/NetRumble/Console/ConsoleLifecycle.cs), which forwards console events to the shared lifecycle. See [Console development](console.md) for access to the console SDK and Unity plug-ins.
 - [`PcLifecycle.cs`](../Assets/NetRumble/Startup/PcLifecycle.cs), with [`FocusLifecycle.cs`](../Assets/NetRumble/Startup/FocusLifecycle.cs) for the focus and [`WindowsSleepNotices.cs`](../Assets/NetRumble/Startup/WindowsSleepNotices.cs) for Sleep and the wake. When no wake notice comes within 15 seconds of frames, the game resumes by itself.
 - **F9**, in development builds and the Editor. Unity's GDK package gives no suspend event on PC, so F9 runs a full suspend, and F9 again resumes it. After the resume, every match has ended, the sign-in screen loads the saves again, and the main menu shows "Match Ended" when a match was left. The key is in [`SuspendTestKey.cs`](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs).
 

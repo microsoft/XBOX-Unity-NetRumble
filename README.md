@@ -10,7 +10,7 @@
 [![PRs welcome][badge-prs]][link-prs]
 [![Join the XBOX Developer Program][badge-devprogram]][link-devprogram]
 
-**A complete multiplayer game for XBOX on PC, built in Unity 6 with the Microsoft Game Development Kit (GDK) and PlayFab.**
+**A multiplayer game for XBOX on PC and XBOX Series X|S, built in Unity 6 with the Microsoft Game Development Kit (GDK) and PlayFab.**
 NetRumble is a top-down space shooter.
 Up to 4 players fight online, or one player fights up to 7 bots in Practice.
 Fly your ship, dodge the asteroids, pick up weapons and power-ups, and score points against your friends or against bots.
@@ -21,12 +21,11 @@ Fly your ship, dodge the asteroids, pick up weapons and power-ups, and score poi
 > There is no set update cadence for support or maintenance. We watch the repository, monitor issues, and improve the sample where it makes sense, but this is not a commercial release.
 > We are excited to hear your feedback and to see community pull requests as we grow the sample together.
 >
-> **This guide covers XBOX on PC.** For guidance on XBOX Series X\|S or XBOX One, contact your Microsoft representative.
+> **Developing for XBOX Series X|S?** The Windows toolchain is public. To build for console, join the [XBOX Developer Program](https://developer.microsoft.com/en-us/games/partner) and [request Unity middleware access](https://developer.microsoft.com/games/support/request-gdkx-middleware). You'll need the NDA GDK with XBOX Extensions (GDKX), a valid Unity console license, and the matching Unity Editor add-on and plug-ins. To run the player, you'll also need an authorized devkit. See [Console development](docs/console.md).
 >
 > **To play, you need a test account in the title's sandbox, even for Practice in the Editor.**
 > If you already have access to `XDKS.1`, use the sample as configured. Otherwise, [configure your own XBOX and PlayFab titles](docs/configuration.md#use-your-own-title) and use a test account in your own sandbox.
-> To get started with publishing, join the [XBOX Developer Program](https://developer.microsoft.com/en-us/games/partner). Enrollment is not a test account for `XDKS.1`.
-> Without a test account you can still read the code, open and build the project, and run the repository checks.
+> Console tooling access does not grant access to `XDKS.1`. Without a test account you can still read the code, build the Windows player and run the repository checks.
 
 ## Quick start
 
@@ -35,6 +34,7 @@ Fly your ship, dodge the asteroids, pick up weapons and power-ups, and score poi
 | Run the sample in the Unity Editor | [**Run the sample**](#run-the-sample) |
 | Set up the PC sandbox and a test account | [**Set the sandbox**](docs/configuration.md#set-the-sandbox) |
 | Build, register and run a PC player | [**Build and run**](docs/building.md) |
+| Develop for XBOX Series X\|S | [**Console access and compatibility**](docs/console.md) |
 | Use my own XBOX and PlayFab titles | [**Use your own title**](docs/configuration.md#use-your-own-title) |
 | Find the PlayFab calls to reuse in my game | [**PlayFab in NetRumble**](docs/playfab.md) |
 | Fix a build or sign-in error | [**Troubleshooting**](docs/troubleshooting.md) |
@@ -54,25 +54,26 @@ The game's PlayFab code is in [`Assets/NetRumble/Adapters/PlayFab`](Assets/NetRu
 Each feature keeps its PlayFab SDK calls in a calls file, such as [`LobbyCalls.cs`](Assets/NetRumble/Adapters/PlayFab/Lobby/LobbyCalls.cs), so you can find a call and reuse it in your game.
 [PlayFab in NetRumble](docs/playfab.md) walks through each feature.
 
-## What works
+## What works where
 
-These features work in the Unity Editor or a Windows player with an authorized test account.
+XBOX on PC covers the Unity Editor and Windows player. The Series X|S column covers the console player built with the authorized toolchain.
 The table describes what the code supports, not certification or live test results. Service availability, title access and account policy still apply.
 No build has an offline sign-in: every play mode needs a signed-in XBOX user and ready XBOX saves.
 
-| Feature | XBOX on PC |
-|---|---|
-| Practice against bots, even with no PlayFab connection | Yes |
-| XBOX sign-in, then PlayFab sign-in with the XBOX account | Yes |
-| XBOX saves | Yes |
-| Privileges, achievements, presence and invitations | Yes |
-| Host Match and Join Match: PlayFab lobbies and Party networks | Yes |
-| Quick Match: PlayFab matchmaking | Yes |
-| Voice and text chat | Subject to XBOX privacy |
-| Leaderboards | Yes |
+| Feature | XBOX on PC | XBOX Series X\|S |
+|---|---|---|
+| Practice against bots without a PlayFab connection | Yes, after sign-in and save loading | Same |
+| XBOX sign-in, then PlayFab sign-in with the XBOX account | Yes | Yes |
+| XBOX saves | Follow the signed-in user | Same saves on PC and console after sync |
+| Privileges, achievements, presence and invitations | Yes | Yes |
+| Host Match and Join Match | PlayFab lobbies and Party networks | Same; compatible PC and console players can meet |
+| Quick Match | PlayFab matchmaking | Same; see the [known lobby update issue](docs/known-issues.md#a-console-can-stop-getting-lobby-updates) |
+| Voice and text chat | Subject to XBOX privacy | Subject to XBOX privacy |
+| Leaderboards | Yes | Yes |
+| Lifecycle | Losing focus pauses Practice; Sleep ends online play | Opening the Guide pauses Practice; suspend ends any match |
 
 One PC is one XBOX player, because the sample uses the simplified user model of the GDK.
-To play online with two players, use two PCs.
+To test multiplayer, use two devices and two test accounts: two PCs, a PC and a development console, or two development consoles.
 
 Read [Known issues](docs/known-issues.md) before filing a bug.
 
@@ -80,12 +81,15 @@ Read [Known issues](docs/known-issues.md) before filing a bug.
 
 - Windows 10 or 11, 64-bit.
 - The [Microsoft GDK](https://github.com/microsoft/GDK/releases), [edition 260400](Assets/Plugins/GDK/GdkEdition.json) (April 2026). If you also have GDK 2610 installed, see the [GDK Discovery compatibility note](docs/known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key).
-- Unity Hub and **Unity 6000.3.25f1**, the version in [`ProjectSettings/ProjectVersion.txt`](ProjectSettings/ProjectVersion.txt), with Windows Build Support. The PC player uses Mono. Other versions can fail to build. See [Choose a Unity version](docs/building.md#choose-a-unity-version).
+- Unity Hub and **Unity 6000.3.25f1**, the version in [`ProjectSettings/ProjectVersion.txt`](ProjectSettings/ProjectVersion.txt). For PC, add Windows Build Support; ordinary PC builds use Mono, and release builds use IL2CPP. See [Choose a Unity version](docs/building.md#choose-a-unity-version).
 - Git, to clone the repository and to run the repository checks. The repository holds its own copy of the PlayFab SDK for Unity, so Unity needs no Git to get the SDK.
 - PowerShell 7 and the .NET 8 SDK, to run the repository checks.
-- To play: a PC set to the title's sandbox and a test account from that sandbox signed in to the XBOX app.
+- On PC: set the PC to the title's sandbox and sign in to the XBOX app with a test account from that sandbox.
+- On XBOX Series X|S: use [the console prerequisites](docs/console.md#who-can-build-for-console) and **GDKX edition 260400**. The public PC download does not contain the console SDK. [Getting started with Unity on Microsoft Learn](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/pc-dev/tutorials/get-started-with-unity-pc/gdk-unity-end-to-end-guide?view=gdk-2610) explains the package and license differences.
 
 ## Run the sample
+
+The steps below run the game on PC. For XBOX Series X|S, start with [Console development](docs/console.md#build-a-console-player).
 
 1. Clone the repository into a folder whose path has 75 characters or fewer, such as `C:\src\XBOX-Unity-NetRumble`.
 2. In Unity Hub, choose **Add > Add project from disk**, and pick the repository root. Open it with Unity 6000.3.25f1. The first open fetches the packages and takes a few minutes.

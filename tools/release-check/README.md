@@ -8,7 +8,7 @@
 | `code` | The release check of the code, checks (a) to (c): the development assemblies keep their define constraint, the release profile of the Editorless build skips them, and no release assembly holds a development type. With `-Base`, also [the rule of the base](#the-rule-of-the-base) | Each change: one of [NetRumble's checks of each change](../../docs/building.md#check-each-change), after NetRumble's Editorless build, with `-Base`. The package tool, on a new Editorless build of NetRumble's release profile `gdk-player`, without a base |
 | `build` | The release check of a release build, checks (d) and (e): the build manifest names no development option, and the player's IL2CPP metadata holds no development name | The package tool, on the output folder of a release build method |
 
-`files` and `build` check the Windows player of a PC package.
+`files` and `build` default to the Windows player. They also support a [console profile](#the-console-profile).
 
 `tools/build.ps1` runs the `code` command with base `origin/main`, as one of NetRumble's [checks of each change](../repository-checks.md#the-build-checks-buildps1). It does not run `files` or `build`. The .NET SDK compiles the tool with no warning, and Windows PowerShell 5.1 and PowerShell 7 parse the script with no error.
 
@@ -23,6 +23,10 @@ pwsh -NoProfile -File tools\release-check\Invoke-ReleaseCheck.ps1 -Command build
 `-Rules <file>` names another rules file. The default is `release-rules.json` next to the script. `-Repo <folder>` names another repository for `code` and `build`. The default is the repository of the script. The Editorless build folder is the output folder of `tools/unity-build/Invoke-UnityBuild.ps1` for NetRumble, with the profile `gdk-player`, from the same commit as the source. `-Base <commit>` is only for `code`: the commit that the change starts from, such as `origin/main`. Without it, the rule of the base does not run, and the report says so.
 
 Exit codes: 0 when the check passes; 1 when it fails; 2 for a configuration or environment error, or when the tool does not build. The script runs `dotnet build` from its own folder, so the repository's `global.json` chooses the .NET SDK. The build output goes to `out/build`, which Git ignores.
+
+## The console profile
+
+The [console package tool](../package/README.md#the-console-package-tool) selects the Series X|S profile for `files` and `build`. The checks look for unexpected files and development-only content in the release player. `code` checks the shared release assemblies and has no platform profile. These checks do not replace testing on a devkit or certification. See [Console development](../../docs/console.md) for SDK and Unity middleware access.
 
 ## The package file check
 

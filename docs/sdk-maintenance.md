@@ -26,7 +26,7 @@ Its license is in [`LICENSE.txt`](../Packages/microsoft.playfab.sdk/LICENSE.txt)
 Step 4 of [`tools/build.ps1`](../tools/build.ps1) fails when the tree ID of the copy at `HEAD` is not the recorded one, when the folder has a change that no commit has, or when the manifest names the SDK ([Repository checks](../tools/repository-checks.md)).
 `tools/shared/SdkPin.ps1` holds this rule for `tools/build.ps1` and the release dependency check.
 
-The batch build methods write `netrumble-build.json` next to the `.exe` of each PC player ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)). A build from the **Build** button writes no record.
+The batch build methods write `netrumble-build.json` next to the PC executable or in the console player's output folder ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)). A build from the **Build** button writes no record.
 Its `playFabSdk` field names the SDK's source as Unity resolved it.
 For the copy in `Packages/microsoft.playfab.sdk`, the source is `Embedded`, and `hash` is the Git tree ID of the folder at the build commit.
 The hash is empty when the folder has a change that no commit has.
@@ -47,7 +47,7 @@ Use these steps when you take a new commit of `PlayFab/PlayFabSDK_Unity`.
 4. When the `dependencies` of the copy's `package.json` change, open the project in the Editor, and let Unity update [`Packages/packages-lock.json`](../Packages/packages-lock.json).
 5. Run [`tools/build.ps1`](../tools/build.ps1).
 6. Build an IL2CPP PC player and the default Mono player. Test each one with the [manual test plan](manual-test-plan.md).
-   Some faults of the SDK show only in an IL2CPP player.
+   Some faults of the SDK show only in an IL2CPP player. For console changes, maintainers with [middleware access](console.md) should also exercise the [Series X|S test tier](manual-test-plan.md#tier-4-console) and refresh the [console overlay lock](../tools/console-overlay/README.md) if the resolved dependencies changed.
 7. Run [`tools/check-release-deps.ps1`](../tools/check-release-deps.ps1) ([The release dependency check](#the-release-dependency-check)).
 8. Update this page, [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) and the [known issues](known-issues.md).
 

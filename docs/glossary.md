@@ -13,6 +13,7 @@ You do not need to read this page from start to end. Skim it once, then come bac
 | Term | Meaning |
 |---|---|
 | **Microsoft Game Development Kit (GDK)** | Microsoft's development kit for games on XBOX and Windows PCs. It gives sign-in, privileges, achievements, saves, presence and packaging. It is a separate download. It is not part of Unity. See [Get started with the Microsoft Game Development Kit](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/get-started/get-started-home). |
+| **GDKX** | The Microsoft Game Development Kit with XBOX Extensions, the NDA SDK needed for console development. Unity's console Editor add-on and plug-ins require separate middleware access; see [Console development](console.md#who-can-build-for-console). |
 | **GRDK** | The PC folder and registry key of the GDK's legacy layout. GDK Discovery reads the `GRDK` key of each installed edition, and fails with an edition that has none. See [GDK header and library directory structure](https://learn.microsoft.com/en-us/gaming/gdk/docs/gdk-dev/pc-dev/overviews/gdk-new-layout) and [Known issues](known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key). |
 | **`PCDev`** | A registry key that an installed GDK edition can have. Unity's GDK Discovery package accepts an edition that has it. GDK 2610 in its default, simplified layout has a `PCDev` key and no `GRDK` key. |
 | **Gaming Runtime** | The part of the GDK that runs on the player's PC. The game starts it before any other GDK call, and every XBOX feature goes through it. In the sample, [`GamingRuntimeHost.cs`](../Assets/NetRumble/Adapters/Xbox/GamingRuntimeHost.cs) starts and stops it. |
@@ -121,7 +122,7 @@ These come with the GDK, in its `bin` folder.
 | **scripting define** | A name that turns code on or off at compile time, such as `MICROSOFT_GDK_SUPPORT` or `DEVELOPMENT_BUILD`. |
 | **Build Profiles** | Unity's window for builds: **File > Build Profiles**. You pick the Windows profile there. See [Build and run](building.md). |
 | **development build** | A build with **Development Build** on. It has the development command-line options, such as `--practice`, and more logs. A release build has none of them, because the development assemblies compile only in the Editor and in development builds. |
-| **IL2CPP** | Unity's scripting back end that turns C# into C++ and then into native code. A PC player can use it instead of Mono. |
+| **IL2CPP** | Unity's scripting back end that turns C# into C++ and then into native code. NetRumble uses it for XBOX Series X\|S and Windows release builds. |
 | **Mono** | Unity's other scripting back end, which runs C# with a just-in-time compiler. The PC player uses it. |
 | **assembly definition (`.asmdef`)** | A Unity file that makes a folder its own assembly and lists what it may reference. The sample uses them to keep game rules away from services. See [Architecture](architecture.md). |
 | **PlayFab settings asset** | The settings asset of the PlayFab adapter ([`KitSettings.cs`](../Assets/NetRumble/Adapters/PlayFab/Runtime/KitSettings.cs)), in `Assets/NetRumble/Adapters/PlayFab/Resources/NetRumble`. It holds the PlayFab title ID, the features and the pool sizes. See [Configuration](configuration.md). |

@@ -9,6 +9,7 @@ A section near the end helps you when you build your own game on the Microsoft G
 
 Start with the logs. [Where to find the logs](#where-to-find-the-logs) says where they are and what to search for.
 For limits that have no fix in this sample, see [Known issues](known-issues.md).
+If Windows builds but the XBOX Series X|S target or packages are unavailable, check [console access and edition compatibility](console.md) before changing the shared Unity manifest. Public PC packages do not enable console development.
 
 On this page:
 
@@ -114,8 +115,7 @@ The PlayFab SDK copies a library only when it is missing, so `libHttpClient.dll`
 The Console says that Play Mode has no active game configuration, because the active GDK settings name no Microsoft Game Config for the active build target.
 
 **Cause.** In the Editor, Unity's GDK package starts the Gaming Runtime with the game configuration of the **active build target**.
-The project's GDK settings name the game configuration for Windows.
-When another platform is active, Play Mode has no game configuration.
+The project has [game configuration entries for Windows and XBOX Series X|S](configuration.md#the-gdk-settings). A target without an entry has no game configuration. For the public PC workflow, select Windows.
 
 **Fix.**
 

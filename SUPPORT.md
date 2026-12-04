@@ -8,13 +8,13 @@ Please also search the existing issues to avoid duplicates.
 
 These details make a problem much easier to act on:
 
-- Where you ran the game: the Unity Editor or a PC player.
+- Where you ran the game: the Unity Editor, a Windows player, XBOX Series X or XBOX Series S. For cross-play, name the host and guest platforms.
 - Whether the XBOX sign-in finished, and whether the PlayFab sign-in finished.
 - Your Unity version and your Microsoft Game Development Kit (GDK) edition.
 - The lines of the Unity Console or of `Player.log` around the problem.
 - For a multiplayer problem, whether both players saw it, and what each one showed.
 
-For questions about the project, open an issue with the `question` label.
+For questions about the project, open an issue with the `question` label. Report what the player saw; do not attach licensed console SDK files, restricted logs or test account details. For console SDK and Unity plug-in access, start with [Console development](docs/console.md#who-can-build-for-console).
 
 ## Documentation
 

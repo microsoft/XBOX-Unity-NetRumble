@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     This script only puts the tools in order. Each tool keeps its own job and its own README:
-    1. The platform defines: no C# file in Assets names UNITY_GAMECORE, the console module's define (docs/architecture.md#compile-defines).
+    1. The platform defines: no C# file in Assets names UNITY_GAMECORE, the console module's define (docs/platform-defines.md).
     2. The development code: a C# file outside the development and Editor assemblies names DEVELOPMENT_BUILD only when
        tools/dev-code-allow-list.txt lists it, and each listed file still names it. The list names a partial class by its
        main file.
@@ -126,7 +126,7 @@ function Invoke-Tool([string]$Title, [scriptblock]$Run) {
     }
 }
 
-# Fails when a C# file in Assets names the console module's define (docs/architecture.md#compile-defines).
+# Fails when a C# file in Assets names the console module's define (docs/platform-defines.md).
 function Test-PlatformDefines {
     $hits = @(Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Assets') -Recurse -File -Filter '*.cs' |
         Select-String -SimpleMatch -Pattern $ConsoleDefine)

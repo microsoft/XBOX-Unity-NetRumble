@@ -5,7 +5,7 @@
 NetRumble for Unity is a sample of integration with the Microsoft Game Development Kit (GDK) and PlayFab.
 Much of that integration exists because of the XBOX Requirements (XRs).
 The XRs are the certification rules that a game must meet to ship on XBOX.
-This page maps each tested XR to the code that serves it on PC.
+This page maps selected XRs to NetRumble's code on Windows PC and XBOX Series X|S.
 Use it to find the place in your own game where the same work belongs.
 
 Each heading links to the requirement on Microsoft Learn.
@@ -26,7 +26,7 @@ New to a word on this page? See the [glossary](glossary.md).
 
 This page follows the Learn page [Certification tested XBOX Requirements][xr-tests].
 That page changes over time, so check it for the current list of XRs and test cases.
-Each section below names the test cases of its XR, such as 001-01, and says where a case does not apply.
+Each section names relevant case IDs, such as 001-01. Use Learn for the current case list and platform applicability; use the [console test tier](manual-test-plan.md#tier-4-console) for checks on authorized hardware.
 
 ## The user model decides which tests apply
 
@@ -66,6 +66,7 @@ Keep the simplified model unless your game needs several local users.
 | [112](#xr-112-establishing-a-user-and-controller-during-initial-activation-and-resume) | Establishing a User and Controller | [`XboxUsers.cs`](../Assets/NetRumble/Adapters/Xbox/XboxUsers.cs) |
 | [115](#xr-115-addition-and-removal-of-users-or-controllers-during-gameplay) | Addition and Removal of Users or Controllers | [`ControllerWatch.cs`](../Assets/NetRumble/Startup/ControllerWatch.cs) |
 | [117](#xr-117-beta-and-game-preview) | Beta and Game Preview | Does not apply |
+| [130](#xr-130-xbox-series-xs-generation) | XBOX Series X\|S Generation | [Console test plan](manual-test-plan.md#tier-4-console) |
 | [132](#xr-132-service-access-limitations) | Service Access Limitations | [`FriendJoins.cs`](../Assets/NetRumble/Core/Online/FriendJoins.cs) |
 
 ---
@@ -83,10 +84,11 @@ When the platform suspends the game, it runs the steps of the suspend at once, i
 After the resume, it runs the steps of the resume in the next frame.
 A step that throws an exception does not stop the next step.
 
-The events come from Windows:
+The platform adapters feed the same lifecycle:
 
 - [`PcLifecycle.cs`](../Assets/NetRumble/Startup/PcLifecycle.cs) turns Windows' Sleep and Hibernate notices into a suspend ([`WindowsSleepNotices.cs`](../Assets/NetRumble/Startup/WindowsSleepNotices.cs)).
 - A window without focus constrains the game ([`FocusLifecycle.cs`](../Assets/NetRumble/Startup/FocusLifecycle.cs)).
+- On Series X|S, [`ConsoleLifecycle.cs`](../Assets/NetRumble/Console/ConsoleLifecycle.cs) supplies the console events. Opening the Guide pauses Practice; a title suspend ends the match, including Practice.
 
 When a PC sleeps, an online match ends, the play screens close over the main menu, and the menu says why. A Practice match only freezes, and it goes on after the wake ([`PlayFlowRunner.cs`](../Assets/NetRumble/Screens/Flow/PlayFlowRunner.cs)).
 While the game is constrained, [`GameAudio.cs`](../Assets/NetRumble/Startup/GameAudio.cs) mutes the sound, and a Practice match freezes. An online match goes on.
@@ -94,7 +96,7 @@ While the game is constrained, [`GameAudio.cs`](../Assets/NetRumble/Startup/Game
 At quit, [`XboxServicesHost.cs`](../Assets/NetRumble/Adapters/Xbox/XboxServicesHost.cs) cleans up the XBOX services library.
 When the Gaming Runtime stays open at quit, [`WindowsProcessEnd.cs`](../Assets/NetRumble/Adapters/Xbox/WindowsProcessEnd.cs) ends the process, so the game does not hang.
 
-**Test cases.** 001-01 and 001-02, on PC.
+**Test cases.** 001-01 and 001-02.
 
 ## XR-003: Title Quality for Submission
 
@@ -112,7 +114,7 @@ Before a GDK build, [`ConfigurationBuildCheck.cs`](../Assets/NetRumble/Editor/Bu
 For a release build, [`ReleaseSettings.cs`](../Assets/NetRumble/Editor/Build/ReleaseSettings.cs) refuses a project define that turns on development, debug or test code, and the Debug configuration of IL2CPP.
 [Repository checks](../tools/repository-checks.md) explains the static checks that keep development code out of the game files.
 
-**Test cases.** 003-02, 003-16, 003-17 and 003-18, on PC.
+**Test cases.** 003-02, 003-16, 003-17 and 003-18.
 003-20 (streaming install) does not apply.
 
 ## XR-013: Linking Microsoft Accounts with Publisher Accounts
@@ -128,7 +130,7 @@ Before a sign-in that can make a PlayFab account, the game reads the user's age 
 It lets PlayFab make an account silently only for a teen or an adult ([`PlatformAgeGroup.cs`](../Assets/NetRumble/Platform/Identity/PlatformAgeGroup.cs)).
 A child, or a user whose age group is unknown, signs in only to an account that already exists. With no such account, online play is unavailable for that player.
 
-**Test cases.** 013-01, on PC.
+**Test cases.** 013-01.
 
 ## XR-014: Player Data and Personal Information
 
@@ -141,7 +143,7 @@ The game shows other players by gamertag only, never by XBOX user ID or PlayFab 
 It asks the player for no personal data.
 The PlayFab adapter never logs tokens, session tickets or passwords ([`KitLog.cs`](../Assets/NetRumble/Adapters/PlayFab/Runtime/KitLog.cs)).
 
-**Test cases.** 014-01 and 014-02, on PC.
+**Test cases.** 014-01 and 014-02.
 
 ## XR-015: Managing Player Communication
 
@@ -156,7 +158,7 @@ Chat with a player stays off until those checks answer.
 The game checks the player's communication privilege when chat starts ([`XboxPrivileges.cs`](../Assets/NetRumble/Adapters/Xbox/XboxPrivileges.cs)).
 The player can mute another player from the player actions popup ([`PlayerActionsScreen.cs`](../Assets/NetRumble/Screens/Online/PlayerActionsScreen.cs)).
 
-**Test cases.** 015-01, 015-02 and 015-03, on PC.
+**Test cases.** 015-01, 015-02 and 015-03.
 
 ## XR-018: User-Generated Content
 
@@ -170,7 +172,7 @@ Voice chat captions go through the same check ([`PlayFabCaptions.cs`](../Assets/
 Report Player sends a report to XBOX services ([`XboxPlayerReports.cs`](../Assets/NetRumble/Adapters/Xbox/XboxPlayerReports.cs)).
 When no report can go, the game opens the player's profile card, which has the platform's own report.
 
-**Test cases.** 018-01, on PC.
+**Test cases.** 018-01.
 
 ## XR-022: Official Naming Standards
 
@@ -182,7 +184,7 @@ When no report can go, the game opens the player's profile card, which has the p
 All the text that the player sees is in one file, [`EnglishText.cs`](../Assets/NetRumble/Text/EnglishText.cs), keyed by [`TextId.cs`](../Assets/NetRumble/Text/TextId.cs).
 So you can review all the game's words in one place.
 
-**Test cases.** 022-01, on PC.
+**Test cases.** 022-01.
 
 ## XR-037: Dependencies on Content Packages
 
@@ -192,7 +194,7 @@ So you can review all the game's words in one place.
 
 **What the code does.** Nothing. The game has no extra content packages.
 
-**Test cases.** 037-01, 037-02, 037-03 and 037-04 do not apply, on PC.
+**Test cases.** 037-01, 037-02, 037-03 and 037-04 do not apply.
 
 ## XR-045: XBOX Network and Account Privileges
 
@@ -205,7 +207,7 @@ Each online entry checks the multiplayer privilege first ([`PrivilegeStep.cs`](.
 When the check says no and the system can fix it, the game opens the system's window, and then checks again ([`XboxPrivileges.cs`](../Assets/NetRumble/Adapters/Xbox/XboxPrivileges.cs)).
 When the answer is still no, the game shows a message for the reason, such as a missing subscription or a family setting ([`EnglishText.cs`](../Assets/NetRumble/Text/EnglishText.cs)).
 
-**Test cases.** 045-01 and 045-02, on PC.
+**Test cases.** 045-01 and 045-02.
 
 ## XR-046: Display Name and Gamerpic
 
@@ -217,7 +219,7 @@ When the answer is still no, the game shows a message for the reason, such as a 
 The game reads gamertags from the XBOX profile service ([`XboxProfiles.cs`](../Assets/NetRumble/Adapters/Xbox/XboxProfiles.cs)) and gamerpics from the platform ([`XboxGamerPictures.cs`](../Assets/NetRumble/Adapters/Xbox/XboxGamerPictures.cs)).
 Lists of players show both ([`PlayerPictureView.cs`](../Assets/NetRumble/Screens/Focus/PlayerPictureView.cs)).
 
-**Test cases.** 046-01, on PC.
+**Test cases.** 046-01.
 
 ## XR-047: User-Profile Access
 
@@ -230,7 +232,7 @@ View Profile opens the system's profile card ([`XboxProfileCards.cs`](../Assets/
 It is in the player actions popup of a match or lobby ([`PlayerActionsScreen.cs`](../Assets/NetRumble/Screens/Online/PlayerActionsScreen.cs)), and in the friend list ([`FriendProfilesScreen.cs`](../Assets/NetRumble/Screens/Online/FriendProfilesScreen.cs)).
 It shows only for a player whose XBOX user ID the services confirmed.
 
-**Test cases.** 047-01, on PC.
+**Test cases.** 047-01.
 
 ## XR-048: Profile Settings Usage
 
@@ -243,7 +245,7 @@ At each sign-in, the game gives the player's gamertag to PlayFab as the display 
 So leaderboards and lobbies show the gamertag of the last sign-in.
 When the gamertag changes during play, the game's own name changes ([`OnlineAccount.Changes.cs`](../Assets/NetRumble/Adapters/PlayFab/OnlineAccount.Changes.cs)).
 
-**Test cases.** 048-01, on PC.
+**Test cases.** 048-01.
 
 ## XR-052: User State and Title-Save Location
 
@@ -256,7 +258,7 @@ The game saves its data in the XBOX save folder that the GDK gives the signed-in
 The saves hold the options, the achievement counters and the match history ([`ProfilePayload.cs`](../Assets/NetRumble/Game/Profile/ProfilePayload.cs)).
 The sign-in reads the saves before the main menu shows.
 
-**Test cases.** 052-05 and 052-06, on PC.
+**Test cases.** 052-05 and 052-06.
 052-01 and 052-02 cover the advanced user model, so they do not apply.
 
 ## XR-055: Achievements and Gamerscore
@@ -270,7 +272,7 @@ The sign-in reads the saves before the main menu shows.
 It uses the Achievements Manager once that has synced the player ([`XboxAchievementsManager.cs`](../Assets/NetRumble/Adapters/Xbox/XboxAchievementsManager.cs)), and the plain call `XblAchievementsUpdateAchievementAsync` before that.
 [`AchievementReports.cs`](../Assets/NetRumble/Adapters/Xbox/AchievementReports.cs) and [`CachedAchievement.cs`](../Assets/NetRumble/Adapters/Xbox/CachedAchievement.cs) keep what the service already holds, so the game sends only a change.
 
-**Test cases.** 055-01, on PC.
+**Test cases.** 055-01.
 
 ## XR-057: Unlocking Achievements
 
@@ -284,7 +286,7 @@ Only gameplay events move the counters.
 The counters live in that player's saves ([`AchievementStore.cs`](../Assets/NetRumble/Game/Profile/AchievementStore.cs)).
 The game sells nothing.
 
-**Test cases.** 057-01, on PC.
+**Test cases.** 057-01.
 
 ## XR-064: Joinable Game Sessions and Online Play
 
@@ -302,7 +304,7 @@ An invitation that the player accepted in the system's window joins with no ques
 A failed or full join shows a message from [`EnglishText.cs`](../Assets/NetRumble/Text/EnglishText.cs).
 [Walkthroughs](walkthroughs.md) traces the invitation flow.
 
-**Test cases.** 064-01, 064-02, 064-03 and 064-04, on PC.
+**Test cases.** 064-01, 064-02, 064-03 and 064-04.
 
 ## XR-067: Maintaining Recently Played With Interactions
 
@@ -315,7 +317,7 @@ A failed or full join shows a message from [`EnglishText.cs`](../Assets/NetRumbl
 It sends them in one batch two seconds after the first player, so a match whose players all arrive at its start costs one send.
 [`XboxActivity.cs`](../Assets/NetRumble/Adapters/Xbox/XboxActivity.cs) makes the platform call.
 
-**Test cases.** 067-01, on PC.
+**Test cases.** 067-01.
 
 ## XR-070: Friends Lists
 
@@ -328,7 +330,7 @@ It sends them in one batch two seconds after the first player, so a match whose 
 It lists the XBOX friends whose match the player can join now, from their multiplayer activities ([`FriendJoins.cs`](../Assets/NetRumble/Core/Online/FriendJoins.cs)).
 The game keeps no friend list of its own.
 
-**Test cases.** 070-01, on PC.
+**Test cases.** 070-01.
 
 ## XR-074: Loss of Connectivity to XBOX and Partner Services
 
@@ -346,7 +348,7 @@ One class drains what an online session leaves behind ([`MultiplayerCleanup.cs`]
 When it must, it restarts only the multiplayer services, Party and the PlayFab Multiplayer library ([`PlayFabMultiplayerRestart.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabMultiplayerRestart.cs)).
 So online play can work again without restarting the game.
 
-**Test cases.** 074-01, 074-02, 074-03 and 074-04, on PC.
+**Test cases.** 074-01, 074-02, 074-03 and 074-04.
 074-07 and 074-08 do not apply.
 
 ## XR-112: Establishing a User and Controller During Initial Activation and Resume
@@ -360,7 +362,7 @@ Under the simplified user model, the game adds the user who started it, with no 
 The main menu shows that user's gamertag.
 [`ControllerPairing.cs`](../Assets/NetRumble/Adapters/Xbox/ControllerPairing.cs) reads the controllers that the system pairs with that user.
 
-**Test cases.** 112-04, on PC.
+**Test cases.** 112-04.
 112-02, 112-03, 112-05, 112-06 and 112-08 cover the advanced user model, so they do not apply.
 
 ## XR-115: Addition and Removal of Users or Controllers During Gameplay
@@ -373,9 +375,9 @@ The main menu shows that user's gamertag.
 [`ControllerWatch.cs`](../Assets/NetRumble/Startup/ControllerWatch.cs) watches the signed-in player's controller.
 When it goes, a notice shows over every screen ([`ControllerNotice.cs`](../Assets/NetRumble/Screens/ControllerNotice.cs)).
 When the player's XBOX account signs out, [`AccountReactions.cs`](../Assets/NetRumble/Startup/AccountReactions.cs) saves, ends play and returns to sign-in.
-The platform can close the game first ([known issues](known-issues.md)).
+On PC the platform can close the game first ([known issues](known-issues.md)).
 
-**Test cases.** 115-02, on PC.
+**Test cases.** 115-02.
 115-03 covers the advanced user model, so it does not apply.
 
 ## XR-117: Beta and Game Preview
@@ -386,7 +388,15 @@ The platform can close the game first ([known issues](known-issues.md)).
 
 **What the code does.** Nothing. The game is not a beta or a Game Preview.
 
-**Test cases.** 117-01 does not apply, on PC.
+**Test cases.** 117-01 does not apply.
+
+## XR-130: XBOX Series X|S Generation
+
+<https://learn.microsoft.com/en-us/gaming/gdk/docs/store/policies/console/console-certification-requirements-and-tests#xr-130-xbox-series-xs-generation>
+
+**What the code does.** Series X and Series S use the same game modes, account-owned saves and PlayFab multiplayer pools. [Console test case 4.10](manual-test-plan.md#tier-4-console) checks those expectations across the two devices.
+
+**Test cases.** 130-02 (save roaming), 130-03 (online segmentation) and 130-04 (featured game modes) apply to Series X|S.
 
 ## XR-132: Service Access Limitations
 

@@ -25,7 +25,7 @@ This is a teaching sample, so clear code is a feature, and we review it as one.
 - **Keep the PlayFab glue in the PlayFab adapter.** Code that calls the PlayFab SDK goes in [`Assets/NetRumble/Adapters/PlayFab`](Assets/NetRumble/Adapters/PlayFab). The game rules reach it only through the small interfaces in [`Assets/NetRumble/Platform`](Assets/NetRumble/Platform).
 - **Use the PlayFab SDK's public C# API only.** Declare no native calls, use no internal SDK members, and use no reflection to reach them. When the SDK has a defect, report it to [PlayFab/PlayFabSDK_Unity](https://github.com/PlayFab/PlayFabSDK_Unity), and add it to [Known issues](docs/known-issues.md).
 - **Make no garbage on hot paths** in the PlayFab adapter. Mark each hot-path method with `[HotPath]`. The allocation gate in [`tools/build.ps1`](tools/build.ps1) checks them.
-- **Keep platform checks in the right layer.** [Compile defines](docs/architecture.md#compile-defines) explains how the PC paths compile. Use the existing platform abstractions rather than adding platform checks to game rules.
+- **Keep platform checks in the right layer.** [Platform defines](docs/platform-defines.md) describes the compile guards and runtime checks for PC and console. Keep platform-specific APIs out of shared game rules.
 - **Keep development code in the development assemblies.** Game files reach it through small hooks, with no `DEVELOPMENT_BUILD` block ([Development code](docs/architecture.md#development-code)).
 - **Build the UI with uGUI** and the TextMeshPro that is part of `com.unity.ugui`.
 - **Use no hard-coded install paths.** The project must open from any clone folder, and with any Unity or GDK install folder.
@@ -42,11 +42,11 @@ This is a teaching sample, so clear code is a feature, and we review it as one.
 2. **Run the repository checks.** For documentation, run `pwsh -File tools\check-docs.ps1 -Base origin/main`. For code, run `tools\build.ps1`.
    [Repository checks](tools/repository-checks.md) and [the checks of each change](docs/building.md#check-each-change) say what each check does.
 
-3. **Test your change by hand.** Play the path that your change touches, in the Editor or in a PC player ([Build and run](docs/building.md)).
+3. **Test your change by hand.** Play the affected path in the [Editor or PC player](docs/building.md). For console-specific changes, use the [authorized console test tier](docs/manual-test-plan.md#tier-4-console) if you have access.
    For a platform feature, [XBOX Requirements and where the code is](docs/xr-compliance.md) maps requirements to their implementations. The [manual test plan](docs/manual-test-plan.md) gives the steps to test them.
-   A change to the network code needs a match with two players on two PCs.
+   A change to the network code needs two players on separate devices; a PC and a Series X|S development kit can play together.
 
-4. **Say what you tested.** In the pull request, name the paths that you played, and whether you used the Editor or a PC player.
+4. **Say what you tested.** Name the paths you played and the platforms you used. If a console-specific change was not tested on a devkit, say so.
 
 ## Reporting bugs and requesting features
 

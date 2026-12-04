@@ -24,7 +24,7 @@ The repository root is the Unity project of NetRumble for Unity ([README](../REA
    - Use no hard-coded install paths.
    - The PlayFab SDK comes from the copy in `Packages/microsoft.playfab.sdk`, which `tools/release-dependencies.json` records by its Git tree ID. `Packages/manifest.json` does not name the SDK, and the checks refuse a Git URL for it.
    - The public repository must not depend on an unreleased package. [`tools/check-release-deps.ps1`](../tools/check-release-deps.ps1) checks it ([the release dependency check](../docs/sdk-maintenance.md#the-release-dependency-check)).
-   - A PC player uses Mono by default, and a release player uses IL2CPP. Code must work under both.
+   - A PC player uses Mono by default. Windows release builds and XBOX Series X|S players use IL2CPP. Code must work under both; follow [Platform defines](../docs/platform-defines.md) when behavior differs.
 6. **Keep this repository public.** This repository holds only the public game, its docs and the tools that build and check it.
    Keep plans, specs and records out of it. Link only to pages that a public reader can open.
    Each file describes only the current state: what the game does, how to build, run and use it, and the known limits with what to do.
@@ -38,7 +38,7 @@ These documents and tools are in this repository:
 |---|---|
 | [`README.md`](../README.md) | What NetRumble holds, how to play Practice, and how to build it |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | What makes a good change, and the checks before a pull request |
-| [`docs/`](../docs/README.md) | The public docs, starting with the index: the architecture, how to build and run, the configuration, the PlayFab features, troubleshooting and the XBOX Requirements |
+| [`docs/`](../docs/README.md) | Start at the index for architecture, PC builds, [Series X\|S support and access](../docs/console.md), configuration, PlayFab, troubleshooting and XBOX Requirements. Describe player-visible console behavior here; link to the authorized channels for NDA SDK and plug-in procedures. |
 | [`tools/repository-checks.md`](../tools/repository-checks.md) | Documentation links, Unity `.meta` files and local build checks |
 | [`tools/alloc-gate/`](../tools/alloc-gate/README.md) | The static allocation gate: it fails a build when a `[HotPath]` method can reach garbage that the allow list does not permit. It lists each hot-path call into the SDK's C# code as an SDK call, and it does not fail it. It also fetches Microsoft.Unity.Analyzers. |
 | [`tools/ilscan/`](../tools/ilscan/README.md) | The IL scanner library of the gate |
@@ -95,7 +95,8 @@ XBOX-Unity-NetRumble/                   the repository root and the Unity projec
     unity-build/                        the Editorless build
     alloc-gate/                         the static allocation gate
     ilscan/                             the IL scanner library of the gate
-    package/, release-check/            the PC package and its release checks
+    package/, release-check/            PC and Series X|S packaging and release checks
+    console-overlay/                    local dependencies for authorized console developers
     gdk-setup/                          the check of the GDK edition and libraries of a PC (warnings only)
     check-release-deps.ps1              the check that the game depends only on released software
     shared/                             helpers that several tools share

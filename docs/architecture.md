@@ -114,11 +114,13 @@ Assembly definition files (`.asmdef`) split it into assemblies, so each part can
 | Folder | Assembly | What it holds |
 |---|---|---|
 | `Platform` | `NetRumble.Platform` | The service interfaces and the shared value types |
+| `Platform/Device` | `NetRumble.Platform.Device` | Reports whether the running player is on console without a console SDK dependency in game rules |
 | `Core` | `NetRumble.Core` | The match rules and the simulation |
 | `Text` | `NetRumble.Text` | The string table and the text IDs |
 | `Game` | `NetRumble.Game` | Rendering, input, effects, audio, the profile and the achievement counters |
 | `Screens` | `NetRumble.Screens` | Every screen, the UI root and the screen stack |
 | `Startup` | `NetRumble.Startup` | The start-up, the wiring, the frame loop and the lifecycle |
+| `Console` | `NetRumble.Console` | Adapts the Series X\|S player's lifecycle events to the shared game lifecycle |
 | `Adapters/Xbox` | `NetRumble.Adapters.Xbox` | XBOX services over Unity's GDK package |
 | `Adapters/PlayFab` | `NetRumble.Adapters.PlayFab` | PlayFab services over the PlayFab SDK |
 | `Adapters/PlayFab/Editor` | `NetRumble.Adapters.PlayFab.Editor` | The PlayFab adapter's Editor code |
@@ -142,7 +144,7 @@ The assembly files enforce these rules:
 
 ## Compile defines
 
-These four compile defines control the main PC build paths.
+These four defines control the shared and Windows build paths. See [Platform defines](platform-defines.md) for console assemblies and runtime checks.
 The goal is code that reads the same in every build, with few `#if` blocks.
 
 | Define | What it means here |
@@ -231,6 +233,7 @@ Code builds the screens. They are not scene prefabs.
 
 [`GameLifecycle`](../Assets/NetRumble/Startup/GameLifecycle.cs) owns the constrain, the suspend and the resume.
 [`PcLifecycle`](../Assets/NetRumble/Startup/PcLifecycle.cs) gives it the window's focus and the PC's Sleep.
+[`ConsoleLifecycle`](../Assets/NetRumble/Console/ConsoleLifecycle.cs) supplies the console's constrain, suspend and resume events to the same flow.
 
 | Event | What happens, in order |
 |---|---|

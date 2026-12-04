@@ -10,7 +10,7 @@ body:
         Please read [Known issues](https://github.com/microsoft/XBOX-Unity-NetRumble/blob/main/docs/known-issues.md)
         first. It lists the problems we already know about.
 
-        If your problem is not there, please carry on. One issue per problem.
+        If your problem is not there, please carry on. One issue per problem. Describe the behavior without posting licensed console SDK files, restricted logs or account details.
 
   - type: input
     id: summary
@@ -25,8 +25,19 @@ body:
     id: windows_version
     attributes:
       label: Windows version
-      description: For XBOX on PC, find your Windows version under Settings > System > About.
+      description: For PC reports only. Find this under Settings > System > About.
       placeholder: "Windows 11 24H2"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Your platform
+      options:
+        - Windows PC
+        - XBOX Series X
+        - XBOX Series S
     validations:
       required: true
 
@@ -38,6 +49,7 @@ body:
       options:
         - In Play mode in the Unity Editor
         - A PC player build
+        - A console player build
     validations:
       required: true
 
@@ -55,7 +67,7 @@ body:
     attributes:
       label: GDK version
       description: The Microsoft Game Development Kit (GDK) edition that is installed, and the version of the com.unity.microsoft.gdk package.
-      placeholder: "GDK 2604, com.unity.microsoft.gdk 1.7.0"
+      placeholder: "GDK 260400, com.unity.microsoft.gdk 1.7.0"
     validations:
       required: false
 
@@ -74,12 +86,13 @@ body:
   - type: dropdown
     id: host_platform
     attributes:
-      label: Who was hosting
-      description: Needed for any multiplayer problem.
+      label: Which platform was hosting
+      description: Include the guest platform in the reproduction steps if it differed from the host.
       options:
         - Not applicable (single player or Practice)
-        - I was the host
-        - Another player was the host
+        - Windows PC
+        - XBOX Series X
+        - XBOX Series S
         - Not sure
     validations:
       required: true

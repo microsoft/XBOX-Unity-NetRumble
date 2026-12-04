@@ -28,7 +28,7 @@ namespace NetRumble.Editor.Build
     /// EDITOR ONLY. The build settings of Unity's console module. <c>NetRumble.Editor.Console</c>
     /// registers them for XBOX Series X|S, and <c>NetRumble.Editor.Console.XboxOne</c> for XBOX One.
     /// Only an Editor with that console's target active compiles each one,
-    /// so this assembly names no define of the console module (docs/architecture.md#compile-defines).
+    /// so this assembly names no define of the console module (docs/platform-defines.md).
     /// </summary>
     internal static class ConsoleModule
     {

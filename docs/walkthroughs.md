@@ -61,7 +61,7 @@ The [glossary](glossary.md) explains the XBOX, Microsoft Game Development Kit (G
 ## Lifecycle, suspend, and resume behavior
 
 - **Prerequisites:** A running session in Practice or in online play.
-- **Action:** Make the game constrain and suspend, for example with Sleep on the PC, or with **F9** in the Editor or a development player, then resume.
+- **Action:** Put the PC to Sleep or suspend the title on a Series X|S development kit, then resume. On PC, **F9** in the Editor or a development player simulates a full suspend rather than Windows Sleep.
 - **Source / API:** [`GameBootstrap.cs`](../Assets/NetRumble/Startup/GameBootstrap.cs) orders the frame updates and the shutdown. [`GameLifecycle.cs`](../Assets/NetRumble/Startup/GameLifecycle.cs) runs the suspend and resume steps. [`PlayFabRuntimeHost.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabRuntimeHost.cs) tells the PlayFab adapter about the suspend. [`OnlineAccount.cs`](../Assets/NetRumble/Adapters/PlayFab/OnlineAccount.cs) handles the saves and the user after a suspend.
-- **Observable outcome:** The **F9** suspend ends every match, even Practice, and after the resume the main menu shows "Match Ended" ([`SuspendTestKey.cs`](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs)). Sleep on the PC ends online play, but a Practice match pauses and goes on after the wake.
+- **Observable outcome:** A console suspend or the [F9 simulation](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs) ends every match, even Practice. On resume, saves reload and the main menu shows "Match Ended". PC Sleep ends online play but pauses Practice; waking the PC continues that Practice match.
 - **Unavailable or failure:** The resume still depends on the account and the services. A resumed game is not ready for online play until the online entry checks pass again.

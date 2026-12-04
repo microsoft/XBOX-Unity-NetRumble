@@ -4,7 +4,7 @@
 
 This page takes you from a fresh clone to a running game.
 You open the project in the Unity Editor, set up the PC for XBOX sign-in, play Practice and online, and then build and run a PC player.
-Every step on this page uses the Unity Editor and the Windows desktop.
+The steps below are for Windows. To build for XBOX Series X|S, start with [Console development](console.md): the public PC packages do not include the NDA SDK or Unity console plug-ins.
 
 - [What you need](#what-you-need)
 - [Open the project](#open-the-project)
@@ -19,6 +19,7 @@ Every step on this page uses the Unity Editor and the Windows desktop.
 - [The build record](#the-build-record)
 - [Check each change](#check-each-change)
 - [Make a package](#make-a-package)
+- [Build for console](#build-for-console)
 
 ## What you need
 
@@ -62,7 +63,7 @@ The project still works with that warning.
 
 ### The GDK edition
 
-The project builds with one GDK edition: 260400.
+The project pins GDK edition 260400 for both targets. The PC steps below use the public GDK; [the console build](console.md#the-gdk-edition) needs that edition with XBOX Extensions.
 [`Assets/Plugins/GDK/GdkEdition.json`](../Assets/Plugins/GDK/GdkEdition.json) names it, and Git tracks that file.
 A PC that makes a validated [package](#make-a-package) must have edition 260400 with its PC parts.
 
@@ -208,7 +209,7 @@ The sign-in screen names each step: the XBOX account, PlayFab, and then your sav
 Then the main menu shows your gamertag, and online play and Leaderboards work.
 [Platform services](platform-services.md) explains each step of the sign-in.
 
-One PC is one XBOX player, so a second player needs a second PC ([Multiplayer](multiplayer.md)).
+One PC is one XBOX player. A second player can join from another PC or an [authorized XBOX Series X|S development kit](console.md), using a different test account in the same sandbox ([Multiplayer](multiplayer.md)).
 When the runtime cannot start, the Console says why, and the sign-in fails, so no play mode starts.
 When the Console asks you to restart the Editor, restart it.
 
@@ -431,7 +432,7 @@ The method writes the record and the manifest only when the whole build succeeds
 
 ## The build record
 
-Each batch build method writes the build record `netrumble-build.json` next to the executable ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)).
+The batch build methods write `netrumble-build.json` next to the PC executable or in the console player's output folder ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)).
 It says which method built the player, from which commit, and with which build GUID.
 It holds no path of your PC and no identity.
 
@@ -493,6 +494,10 @@ Let the Editor import a new file of these types first.
 
 It writes `Logs/shader-check.txt`.
 The Editor exits with 0 when each variant compiles with no error and no warning, and with 1 otherwise.
+
+## Build for console
+
+The sample also targets XBOX Series X|S. See [Console development](console.md) for program enrollment, Unity middleware approval, the reference GDK edition and devkit testing. The Windows build and packaging commands on this page do not produce a console player.
 
 ## Make a package
 

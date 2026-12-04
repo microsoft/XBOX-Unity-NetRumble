@@ -189,7 +189,7 @@ A chosen player who is lost before the match runs ends the Quick Match. A player
 After the first match, the session is an ordinary hosted session.
 The host opens the next round, and each other player waits for the host's return.
 The round takes only invited players. It starts once 2 to 4 current players are ready.
-The loss of the host ends the Quick Match. A new owner of the play lobby ends it too, except while a match runs. A running match plays out while the host of each player's network is still the proven host, and the owner check counts again back in the lobby.
+The loss of the host ends the Quick Match. A new owner of the play lobby ends it too, except while a match runs. A console can [stop receiving lobby updates](known-issues.md#a-console-can-stop-getting-lobby-updates) even while Party is connected. A running match plays out while the network host is unchanged; the game checks lobby ownership again between rounds.
 
 **Guest** (`QuickMatchFlow.Guest.cs`, [`OwnerStateFollower.cs`](../Assets/NetRumble/Core/Matchmaking/OwnerStateFollower.cs)).
 A guest comes into a group that it already joined, with that group's network.

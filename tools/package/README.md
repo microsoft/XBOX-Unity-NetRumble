@@ -4,11 +4,15 @@
 
 The tool dot-sources these steps from `PackageSteps.ps1`: `makepkg`, the release check, the layout and its filter, the input checks of the output folder and of the key, the validator log and the file records.
 
-Windows PowerShell 5.1 and PowerShell 7 parse `New-PcPackage.ps1` with no error. It needs the .NET SDK and the Unity install of the Editorless build, because it runs the release check and the package file check of [`tools/release-check`](../release-check/README.md) and the Editorless build of [`tools/unity-build`](../unity-build/README.md).
+`New-PcPackage.ps1` runs on Windows PowerShell 5.1 or PowerShell 7. It needs the .NET SDK and the Unity install used by the [Editorless build](../unity-build/README.md) and [release checks](../release-check/README.md).
+
+## The console package tool
+
+[`New-ConsolePackage.ps1`](New-ConsolePackage.ps1) packages a Series X|S release player and runs the [console release checks](../release-check/README.md#the-console-profile). It is not part of the Windows build. For the required GDK edition and Unity plug-ins, see [Console development](../../docs/console.md). Use the packaging and deployment documentation provided with your authorized console SDK; the commands below are for PC.
 
 ## What it does
 
-The tool takes the output folder of the release build method `NetRumble.Editor.Build.ReleaseBuild.Run` ([Build a release player](../../docs/building.md#build-a-release-player)). That folder holds the build manifest `release-build.json` and the player in its folder `player`. A step runs only when every step before it passed.
+The PC tool takes the output folder of the release build method `NetRumble.Editor.Build.ReleaseBuild.Run` ([Build a release player](../../docs/building.md#build-a-release-player)). That folder holds the build manifest `release-build.json` and the player in its folder `player`. A step runs only when every step before it passed.
 
 | # | Step | What can stop it |
 |---|---|---|
