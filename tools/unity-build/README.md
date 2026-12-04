@@ -368,7 +368,7 @@ The rules follow the Unity Manual and `UnityEditor.dll` 6000.3.25f1 (`CustomScri
 - IL post-processor assemblies (`Unity.*.CodeGen`, `Unity.*.Compiler` and similar) also reference `Unity.CompilationPipeline.Common.dll`.
 - `allowUnsafeCode` adds `/unsafe+`.
 - Assemblies in immutable packages (registry, built-in and tarball packages) compile with `-warn:0`, so their warnings never show ([Package types][upm-concepts]).
-- The PlayFab adapter assemblies never get `-warn:0`, whatever their package source. This differs from Unity on purpose. A customer game often installs the PlayFab adapter from an immutable source, such as a Git URL or a tarball. Its compiler and analyzer warnings must still fail the profile. `playFabAdapterAssemblies` in [`profiles.json`](profiles.json) names these assemblies.
+- The PlayFab adapter assemblies never get `-warn:0`, whatever their package source. This differs from Unity on purpose: their compiler and analyzer warnings must fail the profile from every source. `playFabAdapterAssemblies` in [`profiles.json`](profiles.json) names these assemblies.
 
 ## Compiler options
 
