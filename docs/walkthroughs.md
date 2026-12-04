@@ -1,12 +1,14 @@
 # Platform walkthroughs (Unity + XBOX + PlayFab)
 
-These walkthroughs are **instructions and expected observations**, not recorded test passes.
+[Documentation index](README.md)
+
+Each walkthrough lists the steps and what you should see.
 Record real runs with the [manual test plan](manual-test-plan.md#recording-a-run).
 
 Source paths are relative to this repository.
 When this page names a game class, that class is a sample wrapper.
 When it names `Unity.XGamingRuntime` or PlayFab SDK APIs, those are the platform and SDK boundaries that the wrapper calls.
-The [glossary](glossary.md) explains the XBOX, GDK and PlayFab terms.
+The [glossary](glossary.md) explains the XBOX, Microsoft Game Development Kit (GDK) and PlayFab terms.
 
 ## XBOX sign-in and PlayFab identity exchange
 
@@ -14,7 +16,7 @@ The [glossary](glossary.md) explains the XBOX, GDK and PlayFab terms.
 - **Action:** Open [`Start.unity`](../Assets/NetRumble/Scenes/Start.unity), press **Play**, then press any key or button. A player build waits for the same key.
 - **Source / API:** [`SignInServices.cs`](../Assets/NetRumble/Startup/SignInServices.cs) builds the route. [`TitleCheck.cs`](../Assets/NetRumble/Adapters/Xbox/TitleCheck.cs) checks the title and the sandbox. [`XboxUsers.cs`](../Assets/NetRumble/Adapters/Xbox/XboxUsers.cs) adds the default user with `XUserAddAsync`. [`OnlineAccount.cs`](../Assets/NetRumble/Adapters/PlayFab/OnlineAccount.cs) runs the sign-in chain. [`PlayerSignIn.cs`](../Assets/NetRumble/Adapters/PlayFab/SignIn/PlayerSignIn.cs) signs in to PlayFab with `PFServiceConfig.AuthenticationLoginWithXUserAsync` in [`SignInCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/SignIn/SignInCalls.cs). [`AcquireUserScreen.cs`](../Assets/NetRumble/Screens/Menus/AcquireUserScreen.cs) shows each stage.
 - **Observable outcome:** The sign-in screen names each stage: "Signing in to XBOX", "Signing in to PlayFab", "Publishing your gamertag to PlayFab" and "Syncing your saved data" ([`EnglishText.cs`](../Assets/NetRumble/Text/EnglishText.cs)). Then the main menu opens with the player's gamertag.
-- **Unavailable or failure:** In a wrong sandbox, the sign-in stops before any service call. When PlayFab cannot be reached, the sign-in goes on without PlayFab, and online play waits for it. A slow stage says that it "is taking longer than expected". With the simplified user model, a sign-out in the Xbox app while the game runs closes the game ([known issues](known-issues.md)).
+- **Unavailable or failure:** In a wrong sandbox, the sign-in stops before any service call. When PlayFab cannot be reached, the sign-in goes on without PlayFab, and online play waits for it. A slow stage says that it "is taking longer than expected". With the simplified user model, a sign-out in the XBOX app while the game runs closes the game ([known issues](known-issues.md)).
 
 ## Host Match and Join Match by code
 
@@ -52,14 +54,14 @@ The [glossary](glossary.md) explains the XBOX, GDK and PlayFab terms.
 
 - **Prerequisites:** A signed-in PlayFab session, and the leaderboard `GlobalScore` on the title ([leaderboards](leaderboards.md)).
 - **Action:** Choose **Leaderboards** to read the top rows. Finish an online match with a score to post it.
-- **Source / API:** [`GameLeaderboards.cs`](../Assets/NetRumble/Startup/GameLeaderboards.cs) wires the PlayFab feature or its stand-in. [`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs) reads the top 10 rows of `GlobalScore`, at most once each 30 seconds, and checks the rows' Xbox IDs. [`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs) posts a score only when it is higher than the player's best. The calls go through [`LeaderboardCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/LeaderboardCalls.cs).
+- **Source / API:** [`GameLeaderboards.cs`](../Assets/NetRumble/Startup/GameLeaderboards.cs) wires the PlayFab feature or its stand-in. [`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs) reads the top 10 rows of `GlobalScore`, at most once each 30 seconds, and checks the rows' XBOX user IDs. [`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs) posts a score only when it is higher than the player's best. The calls go through [`LeaderboardCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/LeaderboardCalls.cs).
 - **Observable outcome:** The screen says "Loading…", then shows one row for each player with the rank, the name and the score. **Refresh** stays off for 30 seconds after each read. After an online match, the screen says where the last score submission is. Practice posts no score.
 - **Unavailable or failure:** The offline state, no PlayFab sign-in, or a title that denies the client API stop a post, and each has its own outcome.
 
 ## Lifecycle, suspend, and resume behavior
 
 - **Prerequisites:** A running session in Practice or in online play.
-- **Action:** Make the game constrain and suspend, for example with Sleep on a PC or a suspend on a console, then resume.
+- **Action:** Put the PC to Sleep or suspend the title on a Series X|S development kit, then resume. On PC, **F9** in the Editor or a development player simulates a full suspend rather than Windows Sleep.
 - **Source / API:** [`GameBootstrap.cs`](../Assets/NetRumble/Startup/GameBootstrap.cs) orders the frame updates and the shutdown. [`GameLifecycle.cs`](../Assets/NetRumble/Startup/GameLifecycle.cs) runs the suspend and resume steps. [`PlayFabRuntimeHost.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabRuntimeHost.cs) tells the PlayFab adapter about the suspend. [`OnlineAccount.cs`](../Assets/NetRumble/Adapters/PlayFab/OnlineAccount.cs) handles the saves and the user after a suspend.
-- **Observable outcome:** A console suspend ends every match, Practice too, and after the resume the game starts again from the main menu or the sign-in screen. Sleep on a PC ends online play, but a Practice match pauses and goes on after the wake.
+- **Observable outcome:** A console suspend or the [F9 simulation](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs) ends every match, even Practice. On resume, saves reload and the main menu shows "Match Ended". PC Sleep ends online play but pauses Practice; waking the PC continues that Practice match.
 - **Unavailable or failure:** The resume still depends on the account and the services. A resumed game is not ready for online play until the online entry checks pass again.

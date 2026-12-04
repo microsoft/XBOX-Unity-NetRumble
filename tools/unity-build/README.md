@@ -70,7 +70,7 @@ A profile passes when all these points are true:
 
 - Every assembly that the profile must compile compiles with zero errors.
 - No assembly has a setup problem, such as two assembly definitions with one name.
-- No PlayFab adapter assembly has a warning, analyzer warnings and XML documentation warnings included. `playFabAdapterAssemblies` in [`profiles.json`](profiles.json) names these assemblies: their names start with `NetRumble.Adapters.PlayFab`. This holds from every package source, also an immutable one. See [Assembly rules](#assembly-rules) and [Compiler options](#compiler-options).
+- No PlayFab adapter assembly has a warning, analyzer warnings and XML documentation warnings included. `playFabAdapterAssemblies` in [`profiles.json`](profiles.json) names these assemblies: their names start with `NetRumble.Adapters.PlayFab`. This holds for every package source, even an immutable one. See [Assembly rules](#assembly-rules) and [Compiler options](#compiler-options).
 - No assembly of the warning rule has a warning. `warningRule` in [`profiles.json`](profiles.json) names these assemblies by the starts of their names: today `NetRumble.`, NetRumble's own assemblies. They compile without the analyzers and without `-doc`. The failure reasons name each such warning, up to ten, with its file relative to the project root.
 
 The report lists the warnings of the warning rule and the third-party warnings separately. Third-party warnings do not fail a profile.
@@ -142,7 +142,7 @@ Packages and projects name some of the files that the tool writes. The tool guar
 
 | Profile | What it builds | Engine reference assemblies | Class library | Optimize |
 |---|---|---|---|---|
-| `gdk-player` | The Windows x64 GDK player, release build, IL2CPP | `PlaybackEngines/windowsstandalonesupport/Variations/il2cpp/Managed` | `MonoBleedingEdge/lib/mono/unityaot-win32` | Yes |
+| `gdk-player` | The Windows x64 player for the Microsoft Game Development Kit (GDK), release build, IL2CPP | `PlaybackEngines/windowsstandalonesupport/Variations/il2cpp/Managed` | `MonoBleedingEdge/lib/mono/unityaot-win32` | Yes |
 | `gdk-player-dev` | The same player as a development build | The same as `gdk-player` | The same as `gdk-player` | Yes |
 | `editor` | The Windows Editor with the GDK Standalone target active | `Managed/UnityEngine` | None | No |
 | `win64-player-dev` | The Windows x64 IL2CPP development player with "Build for GDK" off and no Input System. Not in `all`. | The same as `gdk-player` | The same as `gdk-player` | Yes |
@@ -159,10 +159,8 @@ The tool skips `Assets/Samples` in every profile, because an imported copy can b
 `build.ps1` runs no allocation gate on a profile with `packageSamples`: the gate checks the same PlayFab adapter in the player profile without the samples.
 
 The player profiles compile assemblies for the asmdef platform `WindowsStandalone64`.
-They compile as IL2CPP players. A PC development player uses Mono by default, but the release player and the console players always use IL2CPP, the stricter backend.
-No profile compiles an XBOX console player yet, so the console code of NetRumble compiles in no profile. The `editor` profile compiles NetRumble's build methods. It skips `NetRumble.Editor.Console` and `NetRumble.Editor.Console.XboxOne`, because their define constraints need `UNITY_GAMECORE` ([platform defines](../../docs/platform-defines.md#code-that-only-a-console-can-compile)).
-A console profile needs what a console compile with Unity 6000.3.24f1 and its module for XBOX Series X|S uses: the asmdef platform `GameCoreScarlett`; the engine assemblies of `PlaybackEngines/GameCoreScarlettSupport/Managed`; the API level `netstandard2.1`; the class library `MonoBleedingEdge/lib/mono/unityaot-win32`, as for Windows; and the console's own defines `UNITY_GAMECORE`, `UNITY_GAMECORE_SCARLETT`, `UNITY_GAMECORE_XBOXSERIES`, `UNITY_GAMECORE_API`, `PLATFORM_GAMECORE`, `PLATFORM_GAMECORE_SCARLETT`, `PLATFORM_GAMECORE_XBOXSERIES`, `PLATFORM_FAMILY_WINDOWSGAMES` and `PLATFORM_SUPPORTS_GXDK`, with `MICROSOFT_GDK_SUPPORT` and no `UNITY_STANDALONE` define. The console packages of the [console overlay](../console-overlay/README.md) are not on PCs without console access, so a console profile needs them too.
-The `editor` profile compiles assemblies for the platform `Editor`, and it also compiles Editor-only assemblies.
+They compile as IL2CPP players. A PC development player uses Mono by default, but the release player always uses IL2CPP, the stricter backend.
+The `editor` profile compiles assemblies for the platform `Editor`, including the Editor-only assemblies and NetRumble's build methods.
 A player compiles against the engine assemblies of the player variation, not against the Editor's.
 Their APIs differ. For example, the IL2CPP `UnityEngine.CoreModule.dll` has no `AtomicSafetyHandle` constructor for `NativeArray<T>.ReadOnly`.
 `Editor\Unity.dll` names the folder `Variations/il2cpp`.
@@ -196,7 +194,7 @@ These three profiles have every define of the Editor sets, with three exceptions
 |---|---|---|---|
 | `windows-standalone` | `UNITY_STANDALONE_WIN`, `UNITY_STANDALONE`, `PLATFORM_STANDALONE_WIN`, `PLATFORM_STANDALONE` | All | [Unity scripting symbol reference][symbols] for the `UNITY_` symbols. The `PLATFORM_` symbols are in the define table of `Editor\Unity.dll`. |
 | `arch-64` | `UNITY_64`, `PLATFORM_ARCH_64` | All | [Unity scripting symbol reference][symbols]; the define table of `Editor\Unity.dll` |
-| `backend-il2cpp` | `ENABLE_IL2CPP` | Players | [Unity scripting symbol reference][symbols]. The release player and the console players use IL2CPP. |
+| `backend-il2cpp` | `ENABLE_IL2CPP` | Players | [Unity scripting symbol reference][symbols]. The release player uses IL2CPP. |
 | `backend-mono` | `ENABLE_MONO` | `editor` | [Unity scripting symbol reference][symbols]. The Editor runs scripts on Mono. |
 | `api-netstandard-2.1` | `NET_STANDARD_2_0`, `NET_STANDARD`, `NET_STANDARD_2_1`, `NETSTANDARD`, `NETSTANDARD2_1` | All | [Unity scripting symbol reference][symbols]; [.NET profile support][profiles-doc] |
 | `api-netframework-4.8` | `NET_4_6`, `NET_UNITY_4_8` | Editor-only assemblies in `editor` | [Unity scripting symbol reference][symbols]; the define table of `Editor\Unity.dll` |
@@ -219,19 +217,16 @@ The tool never defines `UNITY_INCLUDE_TESTS` in a player, and it never defines t
 
 ## Package resolution rules
 
-The tool follows Unity's documented rules. Where the documentation is silent, it follows the Package Manager server of Unity 6000.3.25f1.
-That server is `Editor\Data\Resources\PackageManager\Server\UnityPackageManager.exe`, and its JavaScript modules hold the rules.
+The tool resolves packages by the rules of the [Unity Package Manager manual][upm-manual], such as [Package dependency and resolution][upm-deps].
+Where the manual is silent, it follows the Package Manager server of Unity 6000.3.25f1, `Editor\Data\Resources\PackageManager\Server\UnityPackageManager.exe`.
 
-1. The `dependencies` of `Packages/manifest.json` are the direct dependencies. The `dependencies` of each `package.json` are indirect dependencies ([Package dependency and resolution][upm-deps]).
-2. Every folder directly under `Packages` with a `package.json` is an embedded package. It replaces a manifest entry with the same name ([Embedded dependencies][upm-embed]; server module `resolve.js`).
-3. A `file:` path is relative to the `Packages` folder. It names a folder or a tarball ([Local folder or tarball paths][upm-local]).
-4. A built-in package always resolves to the version that the Editor ships, whatever version is asked for ([Built-in packages][builtin]; server module `packages/built-in.js`).
-5. Embedded, local, Git and built-in packages win over versions. Pinned direct dependencies win next. Direct versions come after them ([Package version conflict and resolution][upm-conflicts]). An embedded, local, Git or pinned package also satisfies every request for its name without a registry lookup, so it can stand for a package that the registry does not have (server module `dependencies/index.js`, `overridesCandidatesWithSameName`).
-6. An indirect request below the Editor's minimum version for that package uses the minimum version. The minimum versions are in `Editor\Data\Resources\PackageManager\Editor\manifest.json` (server module `dependencies/version-resolution.js`). For example, the PlayFab SDK asks for `com.unity.microsoft.gdk.discovery` 1.1.0, and the build uses 1.3.0.
-7. An indirect request lower than the project's own request for the same package does not take part (server module `dependencies/index.js`, `canBeVisited`).
-8. Each package gets the highest version that a selected package requests. A direct version rises when another package needs more ([Package version conflict and resolution][upm-conflicts]).
-9. A registry tarball must match the SHA-1 in `dist.shasum` of the registry metadata. The tool uses a tarball that the Editor bundles in `Editor\Data\Resources\PackageManager\Editor` when one exists, and checks it the same way.
-10. A Git URL in the project manifest is a Git dependency. A `package.json` cannot declare one. See [Git dependencies](#git-dependencies).
+The rules that matter for NetRumble:
+
+- Every folder directly under `Packages` with a `package.json` is an embedded package, such as NetRumble's PlayFab SDK copy in `Packages/microsoft.playfab.sdk`. An embedded package replaces a manifest entry with the same name, and it satisfies every request for its name without a registry lookup.
+- An indirect request below the Editor's minimum version for that package uses the minimum version. The minimum versions are in `Editor\Data\Resources\PackageManager\Editor\manifest.json`. For example, the PlayFab SDK asks for `com.unity.microsoft.gdk.discovery` 1.1.0, and the build uses 1.3.0.
+- Each package gets the highest version that a selected package requests.
+- A registry tarball must match the SHA-1 in `dist.shasum` of the registry metadata. The tool uses a tarball that the Editor bundles in `Editor\Data\Resources\PackageManager\Editor` when one exists, and checks it the same way.
+- Only the project manifest can declare a Git dependency. See [Git dependencies](#git-dependencies).
 
 Unclear points, and the deterministic choice the tool makes:
 
@@ -244,10 +239,12 @@ Unclear points, and the deterministic choice the tool makes:
 The tool gets Git dependencies as the Unity Package Manager does. So a project can install a package from a fixed commit and still use this build.
 The rules come from the [Unity Manual][upm-git]. Where the manual is silent, they come from these modules of the Package Manager server: `utilities/git.js`, `git-exec.js`, `packages/git.js`, `packages/index.js` and `utilities/custom-packlist.mts`.
 
+Example only: substitute your repository, package path and full commit hash.
+
 ```json
 {
   "dependencies": {
-    "com.example.package": "https://github.example.com/org/repo.git?path=/Packages/com.example.package#9e72f9d5a6a3dadc38d813d8399e1b0e86781a49"
+    "com.example.package": "https://github.com/example/repo.git?path=/Packages/com.example.package#<commit>"
   }
 }
 ```
@@ -260,7 +257,7 @@ The rules come from the [Unity Manual][upm-git]. Where the manual is silent, the
 | `git+https://`, `git+http://`, `git+ssh://` or `git+file://` and the rest of the URL | Always. Git gets the URL without `git+`. | Manual; `isGitUrl`, `splitGitPackageUrl` |
 | `https://`, `http://`, `ssh://` or `file://` and the rest of the URL | Only when the URL path ends with `.git` or `.git/` | Manual; `isGitUrl` |
 | `git@host:path`, the SCP-like form of SSH | Always. The user name must be `git`. | Manual; `isGitUrl` (`scpRegex`) |
-| `file:` without `//` | Never. It is a local path, also with `.git` at the end. | `packages/index.js`: Unity checks local paths first |
+| `file:` without `//` | Never. It is a local path, even with `.git` at the end. | `packages/index.js`: Unity checks local paths first |
 
 Every other `file:` value is a local path. Every other value must be a version.
 A `file://` value with user information stops the tool, because a local path cannot hold it. The tool also never turns such a value into a network path.
@@ -292,7 +289,7 @@ Git cannot ask anything, so no prompt blocks the build:
 - `GIT_TERMINAL_PROMPT=0`, as Unity sets it.
 - `GCM_INTERACTIVE=never`: Git Credential Manager opens no sign-in window.
 - `core.askPass` is empty, and the tool removes `GIT_ASKPASS` and `SSH_ASKPASS`. So Git and OpenSSH start no password program, such as the one of an editor's terminal.
-- Git runs without a console window, and its input is empty.
+- Git runs with no window, and its input is empty.
 
 So a private repository needs stored credentials or an SSH agent. Without them, the fetch stops with a Git error.
 
@@ -405,19 +402,16 @@ Other assemblies compile without `-doc`. The option does not change the compiled
 | `UnityBuild/Compilation/` | The compiler call and the build order |
 | `UnityBuild/Reports/` | The report model, the pass rule and the report writers |
 
-[symbols]: https://docs.unity3d.com/6000.3/Documentation/Manual/scripting-symbol-reference.html
-[profiles-doc]: https://docs.unity3d.com/6000.3/Documentation/Manual/dotnet-profile-support.html
-[includes]: https://docs.unity3d.com/6000.3/Documentation/Manual/assembly-definition-includes.html
-[upm-deps]: https://docs.unity3d.com/6000.3/Documentation/Manual/upm-dependencies.html
-[upm-embed]: https://docs.unity3d.com/6000.3/Documentation/Manual/upm-embed.html
-[upm-local]: https://docs.unity3d.com/6000.3/Documentation/Manual/upm-localpath.html
-[builtin]: https://docs.unity3d.com/6000.3/Documentation/Manual/pack-build.html
-[upm-conflicts]: https://docs.unity3d.com/6000.3/Documentation/Manual/upm-conflicts.html
-[upm-manifest]: https://docs.unity3d.com/6000.3/Documentation/Manual/upm-manifestPrj.html
-[upm-git]: https://docs.unity3d.com/6000.3/Documentation/Manual/upm-git.html
-[upm-concepts]: https://docs.unity3d.com/6000.3/Documentation/Manual/upm-concepts.html
-[asmdef-intro]: https://docs.unity3d.com/6000.3/Documentation/Manual/assembly-definitions-intro.html
-[special]: https://docs.unity3d.com/6000.3/Documentation/Manual/SpecialFolders.html
-[asmdef-inspector]: https://docs.unity3d.com/6000.3/Documentation/Manual/class-AssemblyDefinitionImporter.html
-[asmdef-refs]: https://docs.unity3d.com/6000.3/Documentation/Manual/assembly-definitions-referencing.html
-[plugin-inspector]: https://docs.unity3d.com/6000.3/Documentation/Manual/plug-in-inspector.html
+[symbols]: https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/conditional-compilation/scripting-symbol-reference
+[profiles-doc]: https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/overview-of-dot-net-in-unity/dotnet-profile-support
+[includes]: https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/includes
+[upm-manual]: https://docs.unity.com/en-us/engine/6000.3/manual/packages-list
+[upm-deps]: https://docs.unity.com/en-us/engine/6000.3/manual/packages-list/dependencies-lp/upm-dependencies
+[upm-manifest]: https://docs.unity.com/en-us/engine/6000.3/manual/packages-list/managing-packages-manifest/upm-manifest-prj
+[upm-git]: https://docs.unity.com/en-us/engine/6000.3/manual/packages-list/upm-git-dependencies/upm-git
+[upm-concepts]: https://docs.unity.com/en-us/engine/6000.3/manual/packages-list/packages/upm-concepts
+[asmdef-intro]: https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/assembly-definitions-intro
+[special]: https://docs.unity.com/en-us/engine/6000.3/manual/get-started/project-configuration/special-folders
+[asmdef-inspector]: https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/class-assembly-definition-importer
+[asmdef-refs]: https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/assembly-definitions-referencing
+[plugin-inspector]: https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/plug-ins/plug-in-inspector

@@ -1,5 +1,7 @@
 # Platform services
 
+[Documentation index](README.md)
+
 This page explains how NetRumble uses the XBOX platform and PlayFab outside a match.
 It covers the Gaming Runtime, the sign-in, the saves, account changes, privileges, achievements, presence, invitations and the life cycle of the game.
 
@@ -36,16 +38,16 @@ Read this first. It explains most of the code on this page.
 - **The game owns the XBOX side.** It starts the Gaming Runtime, adds the XBOX user, owns the user handle, and starts and cleans up XBOX services. The code is in [`Assets/NetRumble/Adapters/Xbox`](../Assets/NetRumble/Adapters/Xbox).
 - **The PlayFab adapter owns the PlayFab side.** The code in [`Assets/NetRumble/Adapters/PlayFab`](../Assets/NetRumble/Adapters/PlayFab) signs the player in to PlayFab and runs the lobbies, the matchmaking, Party and the leaderboards. Each feature has a folder with its state and a calls file that holds its SDK calls. The adapter never starts or stops the Gaming Runtime. See [PlayFab in NetRumble](playfab.md).
 - **Thin game services join the two.** The classes at the root of the PlayFab adapter, such as [`XboxIdentityBridge.cs`](../Assets/NetRumble/Adapters/PlayFab/XboxIdentityBridge.cs), lend the XBOX user to the features and turn their results into the game's types.
-- **The game rules see only small interfaces**, in [`Platform`](../Assets/NetRumble/Platform) and [`Core`](../Assets/NetRumble/Core). They never call the GDK or PlayFab.
+- **The game rules see only small interfaces**, in [`Platform`](../Assets/NetRumble/Platform) and [`Core`](../Assets/NetRumble/Core). They never call the Microsoft Game Development Kit (GDK) or PlayFab.
 
 Two more rules hold for each XBOX adapter:
 
 - It takes GDK results on the main thread, once a frame, because the GDK can call back on any thread.
-- No log line holds a gamertag, an Xbox user ID, a token, a connection string, a picture or a save path.
+- No log line holds a gamertag, an XBOX user ID, a token, a connection string, a picture or a save path.
 
 The GDK calls compile only when **Build for Microsoft GDK** is on in the build profile.
 In every other build, each XBOX adapter answers "unavailable".
-See [Platform defines](platform-defines.md).
+See [Compile defines](architecture.md#compile-defines).
 
 ---
 
@@ -63,13 +65,13 @@ When the game cannot read its title identity, it says: "NetRumble could not get 
 
 [`GamingRuntimeHost.cs`](../Assets/NetRumble/Adapters/Xbox/GamingRuntimeHost.cs) starts the Gaming Runtime before any other XBOX work.
 
-- It runs the callbacks of the GDK once a frame, in `DispatchCompletions`. So every GDK callback runs on the main thread.
+- It runs the GDK callbacks once a frame, in `DispatchCompletions`. So every GDK callback runs on the main thread.
 - Each GDK call takes a record with `BeginCall`, which ends when its callback has run. `Stop` stops the runtime only after every record has ended, so the runtime never stops under a call.
-- In the Editor, it locks the reload of scripts while a GDK call runs.
+- In the Editor, it locks script reloads while a GDK call runs.
 
 [`TitleCheck.cs`](../Assets/NetRumble/Adapters/Xbox/TitleCheck.cs) checks that the game runs as the right title, before any XBOX sign-in call.
 
-- `ReadGameConfig` reads [`MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc) once: the title ID, the service configuration ID (SCID), the sandbox `XDKS.1`, and `AdvancedUserModel`, which is `false`.
+- `ReadGameConfig` reads [`MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc) once: the title ID, the service configuration ID (SCID), the sandbox `XDKS.1`, and `AdvancedUserModel`, which is `false`. See [MicrosoftGame.config](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/game-config/microsoftgameconfig-overview) on Learn.
 - `Check` and `Compare` run at the start of each sign-in attempt. The statuses are `WrongSandbox`, `NoPackageIdentity`, `Unavailable` and `Failed`.
 - `ComparesSandbox` is true only in the Editor and in development builds. A release build compares the title only, because a certification lab runs the game in its own sandboxes.
 
@@ -94,8 +96,8 @@ It makes the player's services context (`XblContextCreateHandle`) and cleans up 
 
 ### What the player sees
 
-Every build, the Editor too, waits for any key or button: "Press any key or button to continue".
-Then it signs in the user of the Xbox app, with no account picker.
+Every build, even the Editor, waits for any key or button: "Press any key or button to continue".
+Then it signs in the user of the XBOX app, with no account picker.
 No build has another way to sign in.
 
 While the sign-in runs, the screen names its step, such as "Signing in to XBOX".
@@ -112,7 +114,7 @@ The platform starts the game for one signed-in user, and the game uses that user
 [`XboxUsers.cs`](../Assets/NetRumble/Adapters/Xbox/XboxUsers.cs) owns the XBOX user.
 
 - `AddDefaultUserAsync` calls `XUserAddAsync` with `AddDefaultUserSilently`. The game never adds a user with UI.
-- Then it reads the Xbox user ID, the classic gamertag (`XUserGetGamertag`) and the age group (`XUserGetAgeGroup`), and makes the game's `PlatformUser`.
+- Then it reads the XBOX user ID, the classic gamertag (`XUserGetGamertag`) and the age group (`XUserGetAgeGroup`), and makes the game's `PlatformUser`.
 - It owns the handle until `RemoveUser` or `Dispose`. It raises `UserClosing` first, so each borrower can let go.
 - A failed add gives `NotSignedIn`, `NoPackageIdentity` or `Failed`. `Failed` includes `0x8015DC12`: the title is not allowed in the sandbox, or no signed-in user may use it.
 
@@ -123,8 +125,8 @@ The XBOX add has a time limit of 2 minutes (`XboxAddTimeLimit`).
 
 ### What to watch for
 
-- **The system can close the game when the sign-in starts.** With no user in the Xbox app, an account that needs attention, or the wrong sandbox, the system can close the game before the game can show anything. The log then stops at the XBOX sign-in step. See [Known issues](known-issues.md#the-game-closes-when-the-xbox-app-has-no-usable-user), and [Troubleshooting](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error) for the fix.
-- **The game does not pick the user.** To test another account, sign in to the Xbox app with it first.
+- **The system can close the game when the sign-in starts.** With no user in the XBOX app, an account that needs attention, or the wrong sandbox, the system can close the game before the game can show anything. The log then stops at the XBOX sign-in step. See [Known issues](known-issues.md#the-game-closes-when-the-xbox-app-has-no-usable-user), and [Troubleshooting](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error) for the fix.
+- **The game does not pick the user.** To test another account, sign in to the XBOX app with it first.
 - **A sign-out of the game keeps the XBOX user**, so the next attempt signs the same user in. The account removes the user only when the user has signed out of the system.
 
 ---
@@ -237,14 +239,15 @@ In a development build, `--practice` starts that sign-in, and then Practice, for
 
 ### What the player sees
 
-The settings, the match history and the achievement counters follow the player between devices.
+After sync, settings, match history and achievement counters follow the same signed-in account between Windows and XBOX Series X|S when both players use the same title and sandbox.
 A first run starts with defaults.
 The system can show its own sync window, or its conflict window when two devices disagree.
 When a save fails, the game says: "Your changes have not been saved. Try saving again before leaving this profile."
 
 ### How the code does it
 
-[`XboxGameSaves.cs`](../Assets/NetRumble/Adapters/Xbox/XboxGameSaves.cs) uses XGameSave files.
+[`XboxGameSaves.cs`](../Assets/NetRumble/Adapters/Xbox/XboxGameSaves.cs) stores the saves as XGameSave files.
+[Game Saves](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/game-save/game-saves-overview) on Learn explains the API and the system's sync and conflict windows.
 
 - `PrepareAsync` calls `XGameSaveFilesGetFolderWithUiAsync` with the SCID. The game cannot cancel this call.
 - The call uses a copy of the user handle (`XUserDuplicateHandle`), so the game can remove its own handle while the call runs.
@@ -339,7 +342,7 @@ The invitations, the activity and the presence each forget the old account.
 ### What to watch for
 
 - **Commit at `SigningOut`.** At `SignedOut` the account is gone, and a save can fail.
-- **On PC, the system can end the game first.** A sign-out in the Xbox app while the game runs can close the game before its reaction runs. See [Known issues](known-issues.md#the-game-closes-when-the-xbox-app-has-no-usable-user). Do not rely on the sign-out reaction to save progress. Write each change at once.
+- **On PC, the system can end the game first.** A sign-out in the XBOX app while the game runs can close the game before its reaction runs. See [Known issues](known-issues.md#the-game-closes-when-the-xbox-app-has-no-usable-user). Do not rely on the sign-out reaction to save progress. Write each change at once.
 
 ---
 
@@ -417,14 +420,14 @@ Ten achievements unlock in Practice and in online matches.
 It knows nothing of the platform.
 The counters come from the player's own device, so a host never reports for another player.
 
-[`XboxAchievementReporter.cs`](../Assets/NetRumble/Adapters/Xbox/XboxAchievementReporter.cs) sends each percent through the two paths that Microsoft documents:
+[`XboxAchievementReporter.cs`](../Assets/NetRumble/Adapters/Xbox/XboxAchievementReporter.cs) sends each percent in one of two ways. [Achievements](https://learn.microsoft.com/en-us/gaming/gdk/docs/services/player-data/achievements/live-achievements-nav) on Learn explains both.
 
 1. **The plain call**, `XblAchievementsUpdateAchievementAsync`, until the Achievements Manager has synced the player.
 2. **The Achievements Manager**, through [`XboxAchievementsManager.cs`](../Assets/NetRumble/Adapters/Xbox/XboxAchievementsManager.cs). Its first sync needs the internet, and the reporter waits at most 30 seconds for it. After the sync, the reporter reads the manager's cache first. It makes no call when the cache already holds the percent.
 
 What else the reporter does:
 
-- XBOX services keep the highest percent, so a report again changes nothing.
+- XBOX services keep the highest percent, so a repeated report changes nothing.
 - It reports each achievement above 0 again after the sync, and when the connection comes back.
 - It reports again, at the end of each match, each achievement whose last report failed.
 - It takes the player out of the manager before the handle closes (`XboxUsers.UserClosing`).
@@ -477,7 +480,7 @@ Friends see what the player does:
 - `XblMultiplayerActivitySetActivityAsync` sends the connection string, the join restriction, the player counts and a group ID. The group ID is a SHA-256 hash of the connection string, so every member sends the same value. A connection string has at most 511 characters.
 - `XGameUiShowMultiplayerActivityGameInviteAsync` opens the invite window.
 - `XblSocialGetSocialRelationshipsAsync` reads the people whom the player follows. One read of them and their activities serves Join Friend and the friends' profile cards.
-- `XblMultiplayerActivityUpdateRecentPlayers` and `XblMultiplayerActivityFlushRecentPlayersAsync` record the recent players. They use only Xbox user IDs that the services confirmed.
+- `XblMultiplayerActivityUpdateRecentPlayers` and `XblMultiplayerActivityFlushRecentPlayersAsync` record the recent players. They use only XBOX user IDs that the services confirmed.
 
 [`PlayerActivity.cs`](../Assets/NetRumble/Startup/PlayerActivity.cs) decides what to offer:
 
@@ -528,7 +531,7 @@ The actions of a player can offer **Mute Player**, **Report Player** and **View 
 - A sign-out, another account, a sign-in again and a change of privileges forget every picture.
 
 [`XboxProfiles.cs`](../Assets/NetRumble/Adapters/Xbox/XboxProfiles.cs) reads the names of other players in batches.
-It asks only for Xbox user IDs that the PlayFab adapter confirmed for players whom Party authenticated.
+It asks only for XBOX user IDs that the PlayFab adapter confirmed for players whom Party authenticated.
 So a made-up ID never shows a real gamertag.
 
 [`XboxProfileCards.cs`](../Assets/NetRumble/Adapters/Xbox/XboxProfileCards.cs) opens a card with `XGameUiShowPlayerProfileCardAsync`.
@@ -549,13 +552,12 @@ The screens are [`FriendListScreen.cs`](../Assets/NetRumble/Screens/Online/Frien
 
 ### What the player sees
 
-- **Constrained** (on PC, the window lost the focus; on a console, the guide or another app has the player's attention): the audio mutes, and Practice pauses. An online match goes on.
-- **Suspended** (by the platform on a console; by Sleep or Hibernate on PC): the game stops its work.
-- **After a console suspend:** every match has ended. The sign-in screen loads the saves again, and the main menu shows "Match Ended" when a match was left.
-- **After a PC Sleep:** the screens stay, and Practice goes on. An online match has ended.
+- **Constrained** (the PC window lost focus or the console Guide opened): audio mutes and Practice pauses. An online match continues.
+- **PC Sleep or Hibernate:** Practice resumes where it left off. An online match ends.
+- **XBOX Series X|S suspend:** both Practice and online matches end. On resume the game reloads saves; the menu shows "Match Ended" if the player was in a match.
 - **Connection lost:** the main menu shows "No connection - online play unavailable", then "Connection restored". A short drop does not end a match.
 - **Controller lost:** "Please reconnect your controller to continue." shows over every screen.
-- **Quit on PC:** the game finishes its work for up to 8 seconds, then quits. A second quit request quits at once.
+- **Quit:** the PC menu has a Quit option. On console the player leaves through the Guide instead.
 
 ### How the code does it
 
@@ -564,17 +566,17 @@ Parts join it with `OnConstrain`, `OnSuspend` and `OnResume`, and [`GameBootstra
 
 The events come from:
 
-- [`PcLifecycle.cs`](../Assets/NetRumble/Startup/PcLifecycle.cs) on PC, with [`FocusLifecycle.cs`](../Assets/NetRumble/Startup/FocusLifecycle.cs) for the focus and [`WindowsSleepNotices.cs`](../Assets/NetRumble/Startup/WindowsSleepNotices.cs) for Sleep and the wake. When no wake notice comes within 15 seconds of frames, the game resumes by itself.
-- [`ConsoleLifecycle.cs`](../Assets/NetRumble/Console/ConsoleLifecycle.cs) on a console, through [`ConsoleLifecycles.cs`](../Assets/NetRumble/Startup/ConsoleLifecycles.cs). See [Console](console.md#the-consoles-life-cycle).
-- **F9**, in development builds and the Editor. It suspends the game as a console does, and F9 again resumes it. The key is in [`SuspendTestKey.cs`](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs).
+- [`ConsoleLifecycle.cs`](../Assets/NetRumble/Console/ConsoleLifecycle.cs), which forwards console events to the shared lifecycle. See [Console development](console.md) for access to the console SDK and Unity plug-ins.
+- [`PcLifecycle.cs`](../Assets/NetRumble/Startup/PcLifecycle.cs), with [`FocusLifecycle.cs`](../Assets/NetRumble/Startup/FocusLifecycle.cs) for the focus and [`WindowsSleepNotices.cs`](../Assets/NetRumble/Startup/WindowsSleepNotices.cs) for Sleep and the wake. When no wake notice comes within 15 seconds of frames, the game resumes by itself.
+- **F9**, in development builds and the Editor. Unity's GDK package gives no suspend event on PC, so F9 runs a full suspend, and F9 again resumes it. After the resume, every match has ended, the sign-in screen loads the saves again, and the main menu shows "Match Ended" when a match was left. The key is in [`SuspendTestKey.cs`](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs).
 
 A suspend runs its steps at once, with no waits, because the platform can end a suspended game.
 The steps are in [`LifecycleSteps.cs`](../Assets/NetRumble/Startup/LifecycleSteps.cs):
 
 1. **Commit the saves.**
-2. **End the matches:** the online sessions, an invitation look-up, the activity writes and the play. After a PC Sleep, Practice only pauses.
+2. **End the matches:** the online sessions, an invitation look-up, the activity writes and the play. After Sleep, Practice only pauses.
 3. **Suspend the PlayFab adapter.** Each of its parts drops its online sessions.
-4. **End the sign-in.** `OnlineAccount.Suspend` releases the saves and ends an attempt that runs. The PlayFab sign-in and the XBOX user stay. After a PC Sleep, `OnlineAccount.Sleep` keeps the saves bound.
+4. **End the sign-in.** `OnlineAccount.Suspend` releases the saves and ends a running attempt. The PlayFab sign-in and the XBOX user stay. After Sleep, `OnlineAccount.Sleep` keeps the saves bound.
 5. **Stop the audio.**
 
 The resume runs in the first update after the PlayFab adapter's first pump:
@@ -591,15 +593,13 @@ It says "offline" only when the platform is sure.
 Otherwise the player may try, and the online call reports its own failure.
 The Party network ends a session only after some seconds of sure offline.
 
-[`QuitDrain.cs`](../Assets/NetRumble/Startup/QuitDrain.cs) runs the PC quit in stages, within one deadline of 8 seconds:
+[`QuitDrain.cs`](../Assets/NetRumble/Startup/QuitDrain.cs) runs the quit in stages, within one deadline of 8 seconds:
 
 1. Stop the audio.
 2. Commit the saves.
 3. End the online work.
 4. Retire the activity.
 5. End the chat and leave Party.
-
-A console has no quit, because the platform owns leaving the game.
 
 [`ControllerWatch.cs`](../Assets/NetRumble/Startup/ControllerWatch.cs) follows the controllers of the XBOX user, and [`ControllerNotice.cs`](../Assets/NetRumble/Screens/ControllerNotice.cs) shows the notice.
 
@@ -609,4 +609,4 @@ A console has no quit, because the platform owns leaving the game.
 - **Rebuild after a suspend.** The network sessions are gone, so start again from the sign-in.
 - **A constrain is not a suspend.** A constrained game still runs, so only offline play pauses.
 - **Fail open on connectivity.** A wrong "offline" blocks a player who could play.
-- **Test both paths.** F9 tests the console path on PC. A real Sleep tests the PC path.
+- **Test both paths.** F9 tests the full suspend. A real Sleep tests the Sleep path.

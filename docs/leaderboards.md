@@ -1,5 +1,7 @@
 # Leaderboards
 
+[Documentation index](README.md)
+
 This page explains the GlobalScore leaderboard of NetRumble for Unity. It covers what the game posts, when it posts, what it reads, and the title settings that you need.
 
 ## At a glance
@@ -43,15 +45,17 @@ The final score of the local player is the number that goes to the leaderboard.
 
 ## Title settings
 
-Set these in PlayFab Game Manager for your title. See [configuration.md](configuration.md) for the whole title setup.
+Create the leaderboard in [PlayFab Game Manager](https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/gamemanager/quickstart) with these values. [PlayFab Leaderboards](https://learn.microsoft.com/en-us/xbox/playfab/community/leaderboards/) on Learn explains each setting, and [configuration.md](configuration.md) covers the whole title setup.
 
-- **Name:** `GlobalScore` ([`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs))
-- **Kind:** standalone, not fed by a statistic
-- **Columns:** one column named `Score`
-- **Entity type:** `title_player_account`
-- **Sort order:** descending
-- **Reset:** manual
-- **Size limit:** 1000 rows
+| Setting | Value |
+|---|---|
+| Name | `GlobalScore` ([`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs)) |
+| Kind | Standalone, not fed by a statistic |
+| Columns | One column named `Score` |
+| Entity type | `title_player_account` |
+| Sort order | Descending |
+| Reset | Manual |
+| Size limit | 1000 rows |
 
 You also need one API setting:
 
@@ -72,7 +76,7 @@ The game makes these PlayFab calls: `GetLeaderboard`, `GetLeaderboardAroundEntit
 
 ### The best-score guard
 
-`GlobalScore` keeps the **last** value that a player posts, also a lower one. So the game guards the best score itself ([`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs)):
+`GlobalScore` keeps the **last** value that a player posts, even a lower one. So the game guards the best score itself ([`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs)):
 
 1. A score that is not higher than the best score that the game already knows needs no call. The game does not post it.
 2. For any other score, the game reads the player's own row, with one row around it (`GetLeaderboardAroundEntity`). It keeps the greater of that row's score and the known best.
@@ -137,7 +141,7 @@ Open **Leaderboards** from the main menu ([`LeaderboardsScreen.cs`](../Assets/Ne
 - An empty board: "No leaderboard entries to display."
 - A build without leaderboards: "This feature is not available in this build."
 
-The screen reads when it opens and when the player presses **Refresh**. Refresh stays turned off until the game may read again. Back always works, also during a read. A failed read shows the message of its status, and Refresh only when that message offers to try again.
+The screen reads when it opens and when the player presses **Refresh**. Refresh stays turned off until the game may read again. Back always works, even during a read. A failed read shows the message of its status, and Refresh only when that message offers to try again.
 
 Each row takes the focus, so a controller can move through the list and scroll it.
 
@@ -168,3 +172,4 @@ This sample depends on the copy of the PlayFab SDK in `Packages/microsoft.playfa
 - [configuration.md](configuration.md): the PlayFab title and its settings.
 - [platform-services.md](platform-services.md): sign-in and XBOX profiles.
 - [troubleshooting.md](troubleshooting.md): what to check when posts fail.
+- [PlayFab Leaderboards](https://learn.microsoft.com/en-us/xbox/playfab/community/leaderboards/) on Learn: the leaderboard service.

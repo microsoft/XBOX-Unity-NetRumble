@@ -1,5 +1,7 @@
 # Matchmaking
 
+[Documentation index](README.md)
+
 This page explains Quick Match. Quick Match puts a group of 1 to 4 players into a match of 2 to 4 players. It uses PlayFab matchmaking for the search, PlayFab lobbies for the groups, and a PlayFab Party network for the match.
 
 Read [multiplayer.md](multiplayer.md) first. It explains the lobbies, the Party network, the message protocol and the hosted session that Quick Match builds on.
@@ -34,7 +36,7 @@ The flow is in Core and talks only to interfaces: `ILobbies`, `IPartyNetworks` a
 
 ## The queue
 
-The game names its queue in one place, [`OnlinePlay.cs`](../Assets/NetRumble/Startup/OnlinePlay.cs). Create the queue in PlayFab Game Manager, under the title's matchmaking queues.
+The game names its queue in one place, [`OnlinePlay.cs`](../Assets/NetRumble/Startup/OnlinePlay.cs). Create the queue in [PlayFab Game Manager](https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/gamemanager/quickstart), under the title's matchmaking queues. [Matchmaking queues](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/matchmaking/config-queues) on Learn explains each queue setting.
 
 The queue `unitynr_q` has these values:
 
@@ -66,7 +68,7 @@ The game's ticket service, `PlayFabMatchTickets`, uses the feature class [`Playe
 - **2 or 3 players:** the owner creates the ticket, with the other members in `members_to_match_with`. The owner posts the ticket's ID in the group lobby, and each guest joins the ticket by its ID.
 - **4 players:** no ticket. The queue refuses a full ticket, so the group starts a private match ([The flow](#the-flow)).
 
-The ticket's time-out is the whole seconds that are left of the search, so every member's ticket ends with the same search.
+The ticket's time-out is the whole seconds left in the search, so every member's ticket ends with the same search.
 
 A **cancel is binding**. When the game cancels, or the search time runs out, the ticket never becomes "matched", even when PlayFab finds a match in the same moment. `PlayerMatchmaking` then asks PlayFab to cancel the ticket and waits for the answer.
 
@@ -129,7 +131,7 @@ Important behavior:
 - Any stop is binding: a cancel, the end of the search time, a change of the roster or a service failure. The group goes back to an open, unready gathering.
 - If the move fails after a match is found, the Quick Match ends. It does not try to recover part of the way.
 - The consent is new for each attempt ([`GroupConsent.cs`](../Assets/NetRumble/Core/Matchmaking/GroupConsent.cs)). So every member must press Ready again after the group changes.
-- In Quick Match, a new owner of a lobby ends the Quick Match, except while a match runs. See [The console workarounds](#the-console-workarounds).
+- In Quick Match, a new owner of a lobby ends the Quick Match, except while a match runs.
 
 ## The rules of the flow
 
@@ -174,7 +176,7 @@ The player joins a found match at the next tick, through the matched ticket, wit
 Until the join answers, a cancel, a leave or a retire gives the join back.
 Then the move has one time limit from the confirmed join. The player posts its marks and leaves the old group's network.
 The owner of the match's lobby makes the match's network and publishes it. Each other player joins it and waits for its admission.
-Each player keeps its old group lobby, unread, until the Quick Match ends ([The console workarounds](#the-console-workarounds)).
+Each player keeps its old group lobby, unread, until the Quick Match ends. Then the shared cleanup leaves it.
 
 **First start** (`QuickMatchFlow.PlaySession.cs`, [`FirstStart.cs`](../Assets/NetRumble/Core/Matchmaking/FirstStart.cs)).
 The host of a matched lobby admits the players who arrive. It chooses the 2 to 4 who are present and done with their old groups. It does not wait for a fourth.
@@ -187,7 +189,7 @@ A chosen player who is lost before the match runs ends the Quick Match. A player
 After the first match, the session is an ordinary hosted session.
 The host opens the next round, and each other player waits for the host's return.
 The round takes only invited players. It starts once 2 to 4 current players are ready.
-The loss of the host ends the Quick Match. A new owner of the play lobby ends it too, except while a match runs.
+The loss of the host ends the Quick Match. A new owner of the play lobby ends it too, except while a match runs. A console can [stop receiving lobby updates](known-issues.md#a-console-can-stop-getting-lobby-updates) even while Party is connected. A running match plays out while the network host is unchanged; the game checks lobby ownership again between rounds.
 
 **Guest** (`QuickMatchFlow.Guest.cs`, [`OwnerStateFollower.cs`](../Assets/NetRumble/Core/Matchmaking/OwnerStateFollower.cs)).
 A guest comes into a group that it already joined, with that group's network.
@@ -195,14 +197,6 @@ It follows the owner's state, and it asks for that state when it does not know i
 It takes the owner's messages only while the host of its network is proven to be the owner of the group lobby.
 It ends the group when the lobby shows another owner.
 When its wait for the owner's state has passed, nothing that comes later syncs it.
-
-## The console workarounds
-
-Two problems of PlayFab lobbies on XBOX consoles shape the flow. Their cause is not known. See [known-issues.md](known-issues.md).
-
-**A lobby leave during the move.** On XBOX consoles, a lobby leave during the move into a match can stop every lobby notification of the player who leaves. The other players then see that player as not connected, and the match does not start. So each player keeps its old group lobby, unread, until the Quick Match ends. Then the shared cleanup leaves it ([`QuickMatchFlow.Move.cs`](../Assets/NetRumble/Core/Matchmaking/QuickMatchFlow.Move.cs)).
-
-**Lost lobby updates during a match.** On XBOX consoles, a member's lobby notifications can stop with no event. When that member owns the lobby, the lobby service makes another member the owner, while the host still runs the match over Party. So a running match ignores a change of the owner. The match plays out while the host of each player's network is still the proven host. Back in the lobby, the owner check counts again ([`QuickMatchFlow.PlayInputs.cs`](../Assets/NetRumble/Core/Matchmaking/QuickMatchFlow.PlayInputs.cs)).
 
 ## Lobby and member properties
 
@@ -289,3 +283,4 @@ If the game cannot start matchmaking, the player sees "Cannot Start Matchmaking"
 - [platform-services.md](platform-services.md): invitations, privileges and presence.
 - [configuration.md](configuration.md): the title settings and the queues.
 - [known-issues.md](known-issues.md).
+- [Matchmaking queues](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/matchmaking/config-queues) on Learn: the queue settings.

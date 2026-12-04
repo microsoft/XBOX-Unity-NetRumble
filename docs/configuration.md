@@ -1,25 +1,40 @@
 # Configuration: GDK, PlayFab and sandbox setup
 
-NetRumble for Unity talks to three services: the XBOX network through the Microsoft GDK, PlayFab, and the sandbox of the device.
-Each service knows the game by its own identifiers.
-This page tells you where each identifier lives, what the game expects each service to hold, and how the Editor catches a mistake.
+[Documentation index](README.md)
 
-The repository ships ready to run with the sample's own titles.
-Godot NetRumble uses the same titles, so both samples share one XBOX title, one PlayFab title and one sandbox.
-To run the game with **your own** titles, change the files in [What you change for your own title](#what-you-change-for-your-own-title).
-Then set up the services that [PlayFab title settings](#playfab-title-settings) and [Partner Center settings](#partner-center-settings) describe.
-[Use your own title](#use-your-own-title) gives the steps in order.
+NetRumble connects to XBOX services through the Microsoft Game Development Kit (GDK) and uses PlayFab for online play.
+Unity NetRumble ships with its own XBOX and PlayFab titles. The PC sandbox selects the XBOX services environment. This guide maps the title IDs and settings to their files and shows how to verify them in the Editor.
+
+**Already have a test account in `XDKS.1`?** Follow the [quick path for the sample titles](#quick-path-for-the-sample-titles).
+**No access to that sandbox?** Follow [Use your own title](#use-your-own-title) to configure your XBOX title, PlayFab title and test accounts in your own sandbox. The [XBOX Developer Program](https://developer.microsoft.com/en-us/games/partner) is the starting point for publishing, not a way to sign in to the sample's sandbox.
 
 For the build steps, see [Build and run](building.md).
 For how the code reads these settings, see [Architecture](architecture.md) and [PlayFab in NetRumble](playfab.md).
+
+On this page:
+
+- [Quick path for the sample titles](#quick-path-for-the-sample-titles)
+- [Requirements](#requirements)
+- [Before you start](#before-you-start)
+- [What you change for your own title](#what-you-change-for-your-own-title)
+- [The game configuration](#the-game-configuration)
+- [The GDK settings](#the-gdk-settings)
+- [The PlayFab settings asset](#the-playfab-settings-asset)
+- [PlayFab title settings](#playfab-title-settings)
+- [Lobby search properties](#lobby-search-properties)
+- [Partner Center settings](#partner-center-settings)
+- [Use your own title](#use-your-own-title)
+- [How the Editor catches mistakes](#how-the-editor-catches-mistakes)
+- [Configuration checklist](#configuration-checklist)
+- [Set the sandbox](#set-the-sandbox)
 
 ## Quick path for the sample titles
 
 If you only want to run this repository as it is:
 
-1. Install Unity, the Microsoft GDK and Git ([Requirements](#requirements)).
+1. Install Unity, the GDK and Git ([Requirements](#requirements)).
 2. Set the sandbox of the PC to `XDKS.1` ([Set the sandbox](#set-the-sandbox)).
-3. Sign in to the Xbox app with a test account of `XDKS.1`.
+3. Sign in to the XBOX app with a test account of `XDKS.1`.
 4. Open the project, press **Play**, and press any key.
 
 You need a test account of the sample's sandbox for step 3.
@@ -30,23 +45,21 @@ Every build signs in an XBOX user before any play, so Practice needs it too ([Wh
 - Windows 10 or 11, 64-bit.
 - The Unity Editor that [`ProjectSettings/ProjectVersion.txt`](../ProjectSettings/ProjectVersion.txt) names: 6000.3.25f1, with Windows Build Support.
   A PC player uses Mono by default. Add Windows Build Support (IL2CPP) and the Visual Studio C++ tools only for an IL2CPP player.
-- The Microsoft GDK, edition 260400 (April 2026).
-  Do not install an edition without a GRDK registry key, such as GDK 2610 in its default layout: GDK Discovery 1.3.0 throws with it ([Known issues](known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key)).
-  Install GDK 2610 with its legacy layout instead.
+- The [GDK edition pinned by the project](../Assets/Plugins/GDK/GdkEdition.json): 260400 (April 2026). If you also have GDK 2610 installed, see the [GDK Discovery compatibility note](known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key).
 - Git on the PATH, to clone the repository.
 - Unity Hub, running and signed in, for a build from the command line. The Editor takes its license from it.
 
 [`Packages/manifest.json`](../Packages/manifest.json) pins each package, such as Unity's GDK packages: `com.unity.microsoft.gdk`, `com.unity.microsoft.gdk.tools` and `com.unity.microsoft.gdk.discovery`.
 The manifest does not name the PlayFab SDK for Unity (`microsoft.playfab.sdk`), because the repository holds its own copy in [`Packages/microsoft.playfab.sdk`](../Packages/microsoft.playfab.sdk).
-The [Build and run](building.md#open-the-project) gives the first steps after a clone.
+[Build and run](building.md#open-the-project) gives the first steps after a clone.
 
 ## Before you start
 
 Online play needs three setups outside this repository:
 
-1. The Microsoft GDK on the PC, for the Gaming Runtime, the GDK tools and XBOX sign-in: [Microsoft GDK releases](https://github.com/microsoft/GDK/releases).
-2. A PlayFab title, for lobbies, matchmaking, Party, chat and the leaderboard: [PlayFab Game Manager](https://learn.microsoft.com/en-us/gaming/playfab/live-service-management/gamemanager/quickstart).
-3. An XBOX title and its sandbox in Partner Center, for sign-in, saves, achievements, presence and invitations: [ID@Xbox](https://www.xbox.com/en-US/developers/id).
+1. The GDK on the PC, for the Gaming Runtime, the GDK tools and XBOX sign-in: [Microsoft GDK releases](https://github.com/microsoft/GDK/releases).
+2. A PlayFab title, for lobbies, matchmaking, Party, chat and the leaderboard: [PlayFab Game Manager](https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/gamemanager/quickstart).
+3. An XBOX title and its sandbox in Partner Center, for sign-in, saves, achievements, presence and invitations: join the [XBOX Developer Program](https://developer.microsoft.com/en-us/games/partner).
 
 The project holds only the PlayFab **title ID**.
 Never put a PlayFab secret key in the repository.
@@ -61,7 +74,7 @@ The settings asset has no field for one ([`KitSettings.cs`](../Assets/NetRumble/
 | Your own titles, set up as this page says | The full flow with your titles. |
 
 No build has an offline sign-in, and no start-up argument skips the XBOX sign-in ([`SignInServices.cs`](../Assets/NetRumble/Startup/SignInServices.cs)).
-So in every build, every mode of play needs a signed-in XBOX player whose saves have loaded.
+So in every build, every play mode needs a signed-in XBOX player whose saves have loaded.
 Practice, the match history and the options need only that player and the saves, so they work when PlayFab cannot be reached.
 Online play needs PlayFab.
 
@@ -87,32 +100,32 @@ The Gaming Runtime reads it when the game starts, so it decides which title the 
 
 | Field | Sample value | What it means |
 |---|---|---|
-| `Identity` `Name` | `41336MicrosoftATG.GodotNetRumble` | The package identity from Partner Center. It is Godot NetRumble's identity. |
+| `Identity` `Name` | `41336MicrosoftATG.UnityNetRumble` | The package identity from Partner Center. |
 | `Identity` `Publisher` | `CN=A4954634-DF4B-47C7-AB70-D3215D246AF1` | The publisher of that identity. |
 | `Identity` `Version` | `1.0.0.0` | The package version: four numbers, and the last one is 0. |
-| `StoreId` | `9P7KW6GFS17X` | The Store ID of the product. |
-| `MSAAppId` | `84983aff-dc3c-4cbb-8e88-aa51c4b0f5d9` | The Microsoft account app ID of the title. |
-| `TitleId` | `7C84AA93` | The XBOX title ID: 8 hexadecimal digits. |
-| `Scid` (extended attribute) | `00000000-0000-0000-0000-00007c84aa93` | The service configuration ID. Saves use it to find the title's storage. |
+| `StoreId` | `9MW5FD4TJCZD` | The Store ID of the product. |
+| `MSAAppId` | `000000004DA76708` | The Microsoft account app ID of the title. |
+| `TitleId` | `62EFE1CD` | The XBOX title ID: 8 hexadecimal digits. |
+| `Scid` (extended attribute) | `00000000-0000-0000-0000-000062efe1cd` | The service configuration ID. Saves use it to find the title's storage. |
 | `SandboxIds` (extended attribute) | `XDKS.1` | The sandboxes of the title, with commas between them. |
 | `AdvancedUserModel` | `false` | The simplified user model. |
-| `ShellVisuals` | `NetRumble for Unity`, and the images in the same folder | The name and the images that Windows and the console show. |
+| `ShellVisuals` | `NetRumble for Unity`, `Xbox ATG`, and the images in the same folder | The game name, publisher and images shown by Windows and the console. `PublisherDisplayName` must match the publisher display name in Partner Center. |
 
 The images are the default shell visuals of Unity's GDK tools. They are placeholders: replace them for your own game.
 
 ### The simplified user model
 
 `AdvancedUserModel` is `false`, so the game uses the simplified user model.
-The game has one XBOX user: the user of the Xbox app.
+The game has one XBOX user: the user of the XBOX app.
 It adds that user with no account picker ([`XboxUsers.cs`](../Assets/NetRumble/Adapters/Xbox/XboxUsers.cs)).
 This model needs `configVersion="1"` on the `Game` element, a `TitleId` and an `MSAAppId`.
 
-When no user is signed in to the Xbox app, or the account needs attention, the system can close the game.
+When no user is signed in to the XBOX app, or the account needs attention, the system can close the game.
 It does so before the game can show an error.
 [Troubleshooting](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error) gives the fix.
 
 One process has one user, so two copies of the game on one PC cannot sign in as two XBOX players.
-To test two players, use two PCs, or a PC and a console.
+To test two players, use separate devices and accounts in the same sandbox. A Windows player and an [XBOX Series X|S player](console.md) can join the same match.
 
 ### `MultiplayerProtocol`
 
@@ -150,19 +163,18 @@ A mismatch stops the sign-in with a message, before the platform can close the g
 
 ## The GDK settings
 
-[`GDKSettings.asset`](../Assets/GDKSettings.asset) holds one entry for each GDK platform:
+[`GDKSettings.asset`](../Assets/GDKSettings.asset) configures two targets:
 
 | Setting | Windows | XBOX Series X\|S |
 |---|---|---|
 | Build for Microsoft GDK | On | On |
-| Game configuration | `Assets/GameConfig/MicrosoftGameConfig.mgc` | The same file |
+| Game configuration | `Assets/GameConfig/MicrosoftGameConfig.mgc` | Same file |
 | Shell Visuals Mode | Copy Only | Disabled |
 | Create package | Off | Off |
 | Sideload package | Off | Off |
 
 **Build for Microsoft GDK** makes Unity's GDK tools add the `MICROSOFT_GDK_SUPPORT` define, because **Create scripting define** is on.
-The game's XBOX code compiles only with that define ([Platform defines](platform-defines.md)).
-The console entry is used only for a console build ([Console](console.md)).
+The game's XBOX code compiles only with that define ([Platform defines](platform-defines.md)). The Series X|S settings do not install the SDK or enable a console build by themselves; see [console prerequisites](console.md#who-can-build-for-console).
 
 Create package and Sideload package are off, so a PC build is a loose folder, not an installed package.
 To run it with its identity, register the folder ([Register the PC player](building.md#register-the-pc-player)).
@@ -187,7 +199,7 @@ To make a new one, use **Assets > Create > The PlayFab adapter > Settings**.
 
 | Field | Sample value | What it means |
 |---|---|---|
-| Title Id | `186CDB` | Your PlayFab title ID: 1 to 63 ASCII letters and digits. Never a secret key. |
+| Title Id | `17C9B6` | Your PlayFab title ID: 1 to 63 ASCII letters and digits. Never a secret key. |
 | Log Level | Warning | How much the adapter writes to the log: Off, Error, Warning, Info or Verbose. |
 | Enabled Features | See the next table | Which features the adapter may start. |
 | Operation Capacity | 32 | The size of the pool of operations. |
@@ -218,11 +230,11 @@ A feature that is off refuses to start, and its calls return an error.
 
 ## PlayFab title settings
 
-The game expects these settings on the PlayFab title. Set them in Game Manager.
+Set these on the PlayFab title in [Game Manager](https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/gamemanager/quickstart).
 
 | Setting | Where in Game Manager | Value |
 |---|---|---|
-| The Xbox add-on | **Add-ons > Xbox Live** | Installed for your Partner Center product, with your XBOX title ID |
+| The XBOX add-on | **Add-ons** | Installed for your Partner Center product, with your XBOX title ID |
 | Lobby | **Multiplayer > Lobby** | On |
 | Party | **Multiplayer > Party** | On |
 | Matchmaking queue | **Multiplayer > Matchmaking** | [The queue](#the-matchmaking-queue) |
@@ -251,18 +263,15 @@ Quick Match uses `unitynr_q` in every build:
 }
 ```
 
-This queue makes a match of two, three or four players as soon as matching tickets exist.
-It has no rules, no teams and no servers. The match runs on a Party network between the players.
+The queue has no rules, no teams and no servers. The match runs on a Party network between the players.
 A ticket searches for at most 600 seconds.
 A group of four is already a full match, so it starts a private match and makes no ticket.
 
-A second queue, `unitynr_q4`, has 4 to 4 players and is otherwise the same.
-The game never chooses it. It is for tests of four players.
-Leave it out of your own title unless you run those tests.
+A second queue, `unitynr_q4`, needs exactly 4 players and is otherwise the same.
+The game never chooses it. It is for tests of four players, so leave it out of your own title unless you run those tests.
 
-Godot NetRumble uses its own queue on the shared title, so the two samples never match each other.
-See [Configuring matchmaking queues](https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/matchmaking/config-queues) and [Matchmaking](matchmaking.md).
 When the game has no queue, Quick Match says "Matchmaking is unavailable: no matchmaking queue is configured."
+See [Matchmaking](matchmaking.md) and [PlayFab matchmaking queues](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/matchmaking/config-queues).
 
 ### The leaderboard
 
@@ -282,20 +291,19 @@ The game reads the top 10 rows, best first, at most once every 30 seconds.
 Only a finished online match posts a score. Practice never posts one.
 The board keeps the last score written, so the game posts a score only when it beats the player's best ([`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs)).
 
-The game writes with `UpdateLeaderboardEntries`, a client call.
-PlayFab refuses it unless the title lets clients call it in **Title settings > API Features**.
-Without that, the call fails with `0x89235472`, and the adapter reports `ClientAccessDenied`.
-See [Leaderboards](leaderboards.md).
+The game writes with the client call `UpdateLeaderboardEntries`, so allow it in **Title settings > API Features**.
+Otherwise the call fails with `0x89235472`, and the adapter reports `ClientAccessDenied`.
+See [Leaderboards](leaderboards.md) and [PlayFab Leaderboards](https://learn.microsoft.com/en-us/xbox/playfab/community/leaderboards/).
 
 ### Party and chat
 
-The Party network and chat need no setting beyond **Party** on.
+The Party network and chat need no setting beyond **Party** on ([PlayFab Party](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/networking/)).
 Captions are an option: **Options > Accessibility > Voice Chat Transcription** has the values **Platform Default**, **On** and **Off** ([`OptionsRows.cs`](../Assets/NetRumble/Screens/Options/OptionsRows.cs)).
 The default is **Platform Default**. The game cannot read the platform's setting, so that value turns captions on ([`ProfileDefaults.cs`](../Assets/NetRumble/Core/Types/ProfileDefaults.cs)).
 
 ## Lobby search properties
 
-PlayFab indexes only its reserved search keys, so the game puts each search property in one of them.
+PlayFab indexes only its reserved search keys, so the game puts each search property in one of them ([PlayFab Lobby](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/lobby/)).
 [`LobbySearch.cs`](../Assets/NetRumble/Core/Net/LobbySearch.cs) defines them. They need no setting on the title.
 
 | Key | What it holds |
@@ -304,7 +312,7 @@ PlayFab indexes only its reserved search keys, so the game puts each search prop
 | `string_key2` | The game mode, `DEATHMATCH`. |
 | `string_key3` | The protocol version, so that two builds that cannot play together refuse early. |
 | `string_key4` | The kind of a Quick Match lobby: `matchmaking_staging`, `arranged` or `private_group`. A hosted match has no kind. |
-| `string_key5` | The game ID, `netrumble-unity`, so that the game skips Godot NetRumble's lobbies on the shared title. |
+| `string_key5` | The game ID, `netrumble-unity`, so that the game skips the lobbies of other games on the same PlayFab title. |
 | `string_key6` | The build ID, for the log of a refusal. |
 
 [`NetProtocol.cs`](../Assets/NetRumble/Core/Net/NetProtocol.cs) holds the game ID and the protocol version.
@@ -316,6 +324,7 @@ The game checks each lobby before its network connects. A lobby of another game 
 
 These settings belong to the XBOX title in Partner Center.
 They must match the IDs in the code, or the calls fail.
+[XBOX services configuration IDs](https://learn.microsoft.com/en-us/gaming/gdk/docs/services/fundamentals/portal-config/live-service-config-ids-mp) explains the title's IDs and where Partner Center shows them.
 
 ### Achievements
 
@@ -342,7 +351,7 @@ See [Platform services](platform-services.md).
 ### Rich presence
 
 [`XboxPresence.cs`](../Assets/NetRumble/Adapters/Xbox/XboxPresence.cs) sets one of three rich presence strings.
-Create them in Partner Center with these IDs. An ID holds only letters, digits and underscores.
+Create them in Partner Center with these IDs.
 
 | ID | Text | When |
 |---|---|---|
@@ -368,12 +377,11 @@ The game opens its storage with the SCID of the game configuration.
 | Files | `profile.json`, `history.json` (the newest 50 matches), `stats.json` and `profile-migration.json` |
 
 Each file has a second copy, a sequence number and a SHA-256 hash, so a failed write keeps the last good save.
-Godot NetRumble uses another folder, so the two samples do not share saves on the shared title.
 See [Game save debugging](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/game-save/game-saves-debugging).
 
 ### Test accounts and privileges
 
-Create test accounts in Partner Center. A test account signs in only in its own sandbox.
+Create test accounts in Partner Center, in the title's sandbox ([Sandboxes](https://learn.microsoft.com/en-us/gaming/gdk/docs/services/fundamentals/sandboxes/live-setup-sandbox)).
 
 The game checks XBOX privileges before it uses a feature, with `XUserCheckPrivilege`.
 It checks typed text with the XBOX text check ([`XboxStringVerifier.cs`](../Assets/NetRumble/Adapters/Xbox/XboxStringVerifier.cs)).
@@ -381,18 +389,18 @@ These checks need no setting in Partner Center.
 
 ## Use your own title
 
-Do these steps in order.
+Use these steps when you don't have an authorized account for the sample sandbox or want to use your own titles.
 
 1. In Partner Center, make the product and its XBOX title. Note its title ID, SCID, MSA app ID, Store ID, package identity and sandbox.
 2. In Partner Center, add the [achievements](#achievements) and the [rich presence strings](#rich-presence), turn on [Title Storage](#saves), and publish them to your sandbox.
 3. Make test accounts in that sandbox.
-4. In Game Manager, make a PlayFab title, install the Xbox add-on for your product, and set it up as [PlayFab title settings](#playfab-title-settings) says.
+4. In Game Manager, make a PlayFab title, install the XBOX add-on for your product, and set it up as [PlayFab title settings](#playfab-title-settings) says.
 5. In Unity, select `MicrosoftGameConfig.mgc`. In its Inspector, set your identity, Store ID, MSA app ID, title ID, SCID and sandbox. Press **Apply**.
 6. If you change the **Product Name**, change the `Executable` of `MultiplayerProtocol` to match.
 7. Replace the shell images in `Assets/GameConfig` with your own, under the same names.
 8. Select `PlayFabAdapterSettings.asset`, and set **Title Id** to your PlayFab title ID.
 9. If your names differ, change the queue name in `OnlinePlay.cs`, the board name in `PlayFabLeaderboards.cs`, the presence IDs in `XboxPresence.cs` and the achievement IDs in `AchievementId.cs`.
-10. Set the PC to your sandbox, and sign in to the Xbox app with a test account ([Set the sandbox](#set-the-sandbox)).
+10. Set the PC to your sandbox, and sign in to the XBOX app with a test account ([Set the sandbox](#set-the-sandbox)).
 11. Restart the Editor, then press **Play** and press any key.
 12. Build a player. The [build check](#the-build-check) stops the build if a value is missing or does not match.
 
@@ -410,7 +418,7 @@ At sign-in, [`TitleCheck.cs`](../Assets/NetRumble/Adapters/Xbox/TitleCheck.cs) c
 
 ### The build check
 
-[`ConfigurationBuildCheck.cs`](../Assets/NetRumble/Editor/Build/ConfigurationBuildCheck.cs) runs before each player build for the Microsoft GDK.
+[`ConfigurationBuildCheck.cs`](../Assets/NetRumble/Editor/Build/ConfigurationBuildCheck.cs) runs before each GDK player build.
 It runs before the GDK tools prepare the build, so a stopped build leaves none of their files.
 It changes no file.
 
@@ -433,18 +441,18 @@ The development and release build methods add their own checks ([Build and run](
 
 | Item | Where | Sample value |
 |---|---|---|
-| XBOX title ID | `.mgc` `TitleId` | `7C84AA93` |
-| SCID | `.mgc` extended attribute `Scid` | `00000000-0000-0000-0000-00007c84aa93` |
-| MSA app ID | `.mgc` `MSAAppId` | `84983aff-dc3c-4cbb-8e88-aa51c4b0f5d9` |
-| Store ID | `.mgc` `StoreId` | `9P7KW6GFS17X` |
-| Package identity | `.mgc` `Identity` | `41336MicrosoftATG.GodotNetRumble` |
+| XBOX title ID | `.mgc` `TitleId` | `62EFE1CD` |
+| SCID | `.mgc` extended attribute `Scid` | `00000000-0000-0000-0000-000062efe1cd` |
+| MSA app ID | `.mgc` `MSAAppId` | `000000004DA76708` |
+| Store ID | `.mgc` `StoreId` | `9MW5FD4TJCZD` |
+| Package identity | `.mgc` `Identity` | `41336MicrosoftATG.UnityNetRumble` |
 | Sandbox | `.mgc` extended attribute `SandboxIds`, and the PC | `XDKS.1` |
 | User model | `.mgc` `AdvancedUserModel` | `false` |
 | Invitation protocol | `.mgc` `MultiplayerProtocol` | `XBOX-Unity-NetRumble.exe` |
 | Build for Microsoft GDK | `GDKSettings.asset` | On for Windows and XBOX Series X\|S |
 | Shell Visuals Mode | `GDKSettings.asset` | Copy Only for Windows |
-| PlayFab title ID | `PlayFabAdapterSettings.asset` | `186CDB` |
-| Xbox add-on | Game Manager | Installed for your XBOX title |
+| PlayFab title ID | `PlayFabAdapterSettings.asset` | `17C9B6` |
+| XBOX add-on | Game Manager | Installed for your XBOX title |
 | Lobby and Party | Game Manager | On |
 | Quick Match queue | Game Manager | `unitynr_q` |
 | Leaderboard | Game Manager | `GlobalScore` |
@@ -458,26 +466,26 @@ The development and release build methods add their own checks ([Build and run](
 
 The sandbox of the PC decides which version of the XBOX services the game reaches.
 A test account signs in only in its own sandbox, so the PC, the game configuration and the account must agree.
+The unmodified sample uses `XDKS.1`. For your own title, substitute the ID of your authorized sandbox in the command below.
 
-Open PowerShell **as administrator**, then run:
+In a GDK command prompt opened **as administrator**, run:
 
-```powershell
-& "C:\Program Files (x86)\Microsoft GDK\bin\XblPCSandbox.exe" /set XDKS.1
+```cmd
+XblPCSandbox /set XDKS.1
+XblPCSandbox /get
 ```
 
-Run the tool with `/get` to see the current sandbox.
-In a GDK command prompt, the tool is on the PATH, so `XblPCSandbox /set XDKS.1` is enough.
-The setting applies to the whole PC, so every game on it uses that sandbox.
-After a change, sign out of the Xbox app, and sign in again with a test account of that sandbox.
-See [the PC sandbox switcher](https://learn.microsoft.com/en-us/gaming/gdk/docs/tools/tools-services/live-pc-sandbox-switcher).
+The second command should print the sandbox you selected. Sign out of the XBOX app and sign in with a test account for that sandbox.
+The setting affects the whole PC. When you're done, `XblPCSandbox /set RETAIL` restores the retail environment.
+See [PC Sandbox Switcher](https://learn.microsoft.com/en-us/gaming/gdk/docs/tools/tools-services/live-pc-sandbox-switcher) and [Sandboxes](https://learn.microsoft.com/en-us/gaming/gdk/docs/services/fundamentals/sandboxes/live-setup-sandbox).
 
 ## Reference links
 
 - [Microsoft GDK releases](https://github.com/microsoft/GDK/releases)
 - [Microsoft GDK documentation](https://learn.microsoft.com/en-us/gaming/gdk/)
-- [PlayFab documentation](https://learn.microsoft.com/en-us/gaming/playfab/)
-- [Configuring matchmaking queues](https://learn.microsoft.com/en-us/gaming/playfab/multiplayer/matchmaking/config-queues)
-- [Setting up sandboxes](https://learn.microsoft.com/en-us/gaming/gdk/docs/services/fundamentals/sandboxes/live-setting-up-sandboxes)
-- [PC sandbox switcher](https://learn.microsoft.com/en-us/gaming/gdk/docs/tools/tools-services/live-pc-sandbox-switcher)
-- [ID@Xbox](https://www.xbox.com/en-US/developers/id)
+- [PlayFab documentation](https://learn.microsoft.com/en-us/xbox/playfab/)
+- [PlayFab matchmaking queues](https://learn.microsoft.com/en-us/xbox/playfab/multiplayer/matchmaking/config-queues)
+- [Sandboxes](https://learn.microsoft.com/en-us/gaming/gdk/docs/services/fundamentals/sandboxes/live-setup-sandbox)
+- [PC Sandbox Switcher](https://learn.microsoft.com/en-us/gaming/gdk/docs/tools/tools-services/live-pc-sandbox-switcher)
+- [XBOX Developer Program](https://developer.microsoft.com/en-us/games/partner)
 - [PlayFab in NetRumble](playfab.md)

@@ -20,7 +20,7 @@ It reads assemblies and portable PDBs with `System.Reflection.Metadata`, which i
 
 ## How the gate uses it
 
-- The gate scans several assemblies, NetRumble's PlayFab adapter. It builds the call graph only from its hot-path entry points. It also follows calls into the class library that IL2CPP compiles. The gate's README describes that walk and its limits.
+- The gate scans the assemblies of NetRumble's PlayFab adapter. It builds the call graph only from their hot-path entry points. It also follows calls into the class library that IL2CPP compiles. The gate's README describes that walk and its limits.
 
 ## Async methods and iterators
 

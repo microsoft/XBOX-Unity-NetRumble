@@ -3,15 +3,17 @@
 > **You do not need this page to run, build or learn from the sample.**
 > It is for contributors who change the code, the docs or the tools.
 
-There are two kinds of checks:
+There are three kinds of checks:
 
-- **The CI check.** It needs no Unity Editor, no SDK and no secrets. CI runs it on every push to `main`, on every pull request, and when you start the workflow by hand ([`ci.yml`](../.github/workflows/ci.yml)).
+- **CI checks Unity `.meta` files.** It runs on pushes to `main`, pull requests and manual workflow runs ([`ci.yml`](../.github/workflows/ci.yml)).
+- **The documentation check runs locally.** Like the `.meta` check, it needs no Unity Editor, SDK or secrets.
 - **The build checks.** They compile the project with your Unity install, so they run only on your PC ([`build.ps1`](build.ps1)).
 
-Run the CI check before you push:
+Run the metadata and documentation checks before you push:
 
 ```powershell
 .\tools\unity-meta\Update-UnityMeta.ps1 -Check
+.\tools\check-docs.ps1 -Base origin/main
 ```
 
 Run the build checks for a change to the code:
@@ -25,6 +27,12 @@ Test your change by hand with the [manual test plan](../docs/manual-test-plan.md
 [CONTRIBUTING](../CONTRIBUTING.md) lists the rules for a contribution.
 
 ---
+
+## Documentation links
+
+[`tools/check-docs.ps1`](check-docs.ps1) uses PowerShell 7 and Git. It checks local Markdown links, images and heading anchors, including links inside issue forms. Each first-party Markdown page must be reachable by following links from the root README. The vendored PlayFab SDK pages are outside this check.
+
+When preparing a pull request, use `-Base origin/main` to check tracked text files for references to Markdown pages removed by the change. Omit `-Base` to check the current tree without a comparison. The check is offline: open changed external links separately and confirm they reach the intended public page or section.
 
 ## The CI check: `unity-meta/Update-UnityMeta.ps1`
 
@@ -44,26 +52,25 @@ The check also fails on a `.meta` file with no asset, a `.meta` file with no val
 The script never changes or deletes an existing `.meta` file.
 When you delete or move an asset, delete or move its `.meta` file with it.
 
-The CI job runs this check on `windows-latest` with PowerShell 7 ([`ci.yml`](../.github/workflows/ci.yml)).
-It is the only CI job.
+The Unity `.meta` job runs this check on `windows-latest` with PowerShell 7 ([`ci.yml`](../.github/workflows/ci.yml)).
 The build checks need a Unity install, so CI does not run them.
 
 ## The build checks: `build.ps1`
 
-[`build.ps1`](build.ps1) is the one command for every static check of the code.
+[`build.ps1`](build.ps1) runs every static check of the code in one command.
 It runs the steps below in this order.
 A step runs only when every step before it passed.
-The GDK setup step only warns, so the steps after it run whatever its result.
+Step 6, the setup check of the Microsoft Game Development Kit (GDK), only warns, so the steps after it run whatever its result is.
 The summary at the end marks each step that did not run as "skipped".
 
 | # | Step | What it checks |
 |---|---|---|
-| 1 | Platform defines | No C# file in `Assets` names `UNITY_GAMECORE`. Code tells a console from a PC at run time, and only the assembly definitions of the console assemblies name that define ([Platform defines](../docs/platform-defines.md)). |
+| 1 | Platform defines | Rejects direct use of the console module's define in C# under `Assets`. [Platform defines](../docs/platform-defines.md) explains when to use a runtime check or a target-specific assembly instead. |
 | 2 | Development code | A C# file outside the development and Editor assemblies may name `DEVELOPMENT_BUILD` only when [`dev-code-allow-list.txt`](dev-code-allow-list.txt) lists it. The step also fails when the list names a file that no longer names the define. New development code goes into a development assembly, not into the list. |
-| 3 | Line length | No line of C# in `Assets/NetRumble` is longer than 120 characters. A line that starts with an interpolated or verbatim string is exempt, because splitting that string makes garbage. An `#if` or `#elif` line is exempt, because C# cannot break a directive. |
-| 4 | PlayFab SDK pin | The PlayFab SDK comes from the copy in `Packages/microsoft.playfab.sdk`. Its Git tree ID at `HEAD` is the one that [`release-dependencies.json`](release-dependencies.json) records, the folder has no change that no commit has, and `Packages/manifest.json` does not name the SDK. [`shared/SdkPin.ps1`](shared/SdkPin.ps1) holds this rule ([PlayFab SDK maintenance](../docs/sdk-maintenance.md)). |
+| 3 | Line length | No line of C# in `Assets/NetRumble` is longer than 120 characters. A line that starts with an interpolated or verbatim string is exempt, because splitting that string breaks it. An `#if` or `#elif` line is exempt, because C# cannot break a directive. |
+| 4 | PlayFab SDK pin | The PlayFab SDK comes from the copy in `Packages/microsoft.playfab.sdk`. Its Git tree ID at `HEAD` is the one that [`release-dependencies.json`](release-dependencies.json) records, the folder has no uncommitted change, and `Packages/manifest.json` does not name the SDK. [`shared/SdkPin.ps1`](shared/SdkPin.ps1) holds this rule ([PlayFab SDK maintenance](../docs/sdk-maintenance.md)). |
 | 5 | GDK Discovery | No local copy in `Packages/com.unity.microsoft.gdk.discovery` overrides the version from the Unity registry. |
-| 6 | GDK setup | [`gdk-setup/Test-GdkSetup.ps1`](gdk-setup/Test-GdkSetup.ps1) checks that this PC builds with the GDK edition of the project: `Assets/Plugins/GDK/GdkEdition.json` names the committed edition, that edition is installed, and the GDK libraries in `Assets/Plugins` are the files of that edition. This step only warns. Its result is `WARN`, never `FAIL`, and the next steps run. Each warning lists the steps to fix it ([The GDK edition](../docs/building.md#the-gdk-edition)). |
+| 6 | GDK setup | [`gdk-setup/Test-GdkSetup.ps1`](gdk-setup/Test-GdkSetup.ps1) checks that this PC builds with the project's GDK edition: `Assets/Plugins/GDK/GdkEdition.json` names the committed edition, that edition is installed, and the GDK libraries in `Assets/Plugins` are the files of that edition. This step only warns. Its result is `WARN`, never `FAIL`, and the next steps run. Each warning lists the steps to fix it ([The GDK edition](../docs/building.md#the-gdk-edition)). |
 | 7 | Unity analyzers | [`alloc-gate/analyzers/Get-UnityAnalyzers.ps1`](alloc-gate/analyzers/Get-UnityAnalyzers.ps1) gets Microsoft.Unity.Analyzers once, and checks its pinned SHA-256. |
 | 8 | Editorless build | [`unity-build/Invoke-UnityBuild.ps1`](unity-build/Invoke-UnityBuild.ps1) compiles the project's script assemblies with the Roslyn compiler of your Unity install, without the Editor. It builds each profile of [`profiles.json`](unity-build/profiles.json) that is part of "all": the GDK player, the GDK development player and the Editor. The PlayFab adapter compiles with Microsoft.Unity.Analyzers, and an analyzer warning fails the build. |
 | 9 | Release check | [`release-check/Invoke-ReleaseCheck.ps1`](release-check/Invoke-ReleaseCheck.ps1) `-Command code` checks that the development assemblies keep their define constraint, that the release profile skips them, and that no release assembly holds a development type. With `-Base`, it also checks that no type that was development code at the base reaches a release assembly. |
@@ -113,3 +120,14 @@ Steps 2 and 9 of `build.ps1` check this rule.
 [`check-release-deps.ps1`](check-release-deps.ps1) is not part of `build.ps1`.
 It checks that every package of the project comes from a public release or from the repository.
 [PlayFab SDK maintenance](../docs/sdk-maintenance.md#the-release-dependency-check) explains it.
+
+## Tool pages
+
+Each tool that the build checks use has its own page:
+
+- [unity-build](unity-build/README.md): the Editorless build, which compiles the project's script assemblies without the Unity Editor.
+- [package](package/README.md): PC packages and the separate Series X|S release packaging tool.
+- [console overlay](console-overlay/README.md): local console dependencies for developers with approved access.
+- [release-check](release-check/README.md): checks the package files and the release rules of the code.
+- [alloc-gate](alloc-gate/README.md): the allocation gate, which finds managed allocations in hot paths.
+- [ilscan](ilscan/README.md): the IL scanning library that the allocation gate uses.

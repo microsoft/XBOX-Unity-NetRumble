@@ -24,8 +24,8 @@ production game. In particular:
   the host's authenticated PlayFab entity is the lobby owner. The sample has no host migration:
   when the host leaves, the match ends for every player.
   A compromised host is outside the threat model.
-- Every build has only XBOX sign-in, also the Editor and development builds. Keep that rule when
-  you reuse this code.
+- Every build signs in only with XBOX, even the Editor and development builds. There is no
+  offline or custom sign-in. Keep that rule when you reuse this code.
 - The repository holds no secret key. The PlayFab settings asset never holds one.
 
 Do not treat the sample's choices as a substitute for a security review of your own title.
