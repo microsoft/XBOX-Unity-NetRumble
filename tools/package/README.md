@@ -6,6 +6,8 @@ The tool dot-sources these steps from `PackageSteps.ps1`: `makepkg`, the release
 
 `New-PcPackage.ps1` runs on Windows PowerShell 5.1 or PowerShell 7. It needs the .NET SDK and the Unity install used by the [Editorless build](../unity-build/README.md) and [release checks](../release-check/README.md).
 
+Both package tools use the project's Unity Editor version from the Unity Hub folder by default. If you installed it elsewhere, pass `-UnityDataDir` with the path to its `Editor\Data` folder so the release checks use that install.
+
 ## The console package tool
 
 [`New-ConsolePackage.ps1`](New-ConsolePackage.ps1) packages a Series X|S release player and runs the [console release checks](../release-check/README.md#the-console-profile). It is not part of the Windows build. For the required GDK edition and Unity plug-ins, see [Console development](../../docs/console.md). Use the packaging and deployment documentation provided with your authorized console SDK; the commands below are for PC.
@@ -58,6 +60,8 @@ pwsh -NoProfile -File tools\package\New-PcPackage.ps1 -BuildFolder <build folder
 Exit codes: 0 when the package is made and the validator says Success; 1 when a check or a `makepkg` step fails; 2 for a configuration or environment error.
 
 ## The key
+
+The GDK recommends a stable key for packages you submit. A well-known test key is for local testing and does not protect the upload.
 
 The stable key is an LEKB file that you make once with `makepkg genkey` ([makepkg][makepkg]). Anyone who has both the key file and the package can decrypt the package, so the tool guards the key:
 

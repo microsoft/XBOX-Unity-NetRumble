@@ -48,7 +48,7 @@ You can follow XBOX sign-in, saves, achievements, presence, invitations, PlayFab
 It is a working reference, **not a certified title**.
 
 NetRumble for Unity is the Unity version of [XBOX Godot NetRumble](https://github.com/microsoft/XBOX-Godot-NetRumble).
-Both games have the same rules and online flows, and they use the same XBOX and PlayFab titles.
+Both games follow the same rules and online flows, but use separate XBOX and PlayFab titles. Windows and Series X|S players can play the Unity version together; Unity and Godot players cannot join the same match.
 
 The game's PlayFab code is in [`Assets/NetRumble/Adapters/PlayFab`](Assets/NetRumble/Adapters/PlayFab), with one folder for each feature.
 Each feature keeps its PlayFab SDK calls in a calls file, such as [`LobbyCalls.cs`](Assets/NetRumble/Adapters/PlayFab/Lobby/LobbyCalls.cs), so you can find a call and reuse it in your game.

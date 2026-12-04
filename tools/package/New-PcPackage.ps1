@@ -54,6 +54,10 @@
     validated edition is the edition of Assets/Plugins/GDK/GdkEdition.json in the commit. With this option, that file may
     be the only change of the working trees of the build and of this repository (docs/building.md, "The GDK edition").
 
+.PARAMETER UnityDataDir
+    The Editor\Data folder of the Unity install for the Editorless build of the release check. The default is the Unity
+    Hub folder of the project's Unity version.
+
 .PARAMETER UpdateVersion
     Make an update package of the same build for a test, such as test case 003-16: the version of the package, four
     numbers from 0 to 65535 with a last number of 0, higher than the version of the build. Only with -TestKey: a package
@@ -82,6 +86,8 @@ param(
     [string]$MakePkg = '',
 
     [string]$GdkEdition = '',
+
+    [string]$UnityDataDir = '',
 
     [string]$UpdateVersion = ''
 )
@@ -411,7 +417,7 @@ function Invoke-Package {
     }
 
     Write-Step 'Release check of the code and of the build'
-    $releaseExit = Invoke-ReleaseChecks $paths
+    $releaseExit = Invoke-ReleaseChecks $paths -UnityDataDir $UnityDataDir
     if ($releaseExit -ne $ExitPass) {
         Write-Host '  The release check did not pass, so nothing is packed.'
         return $releaseExit

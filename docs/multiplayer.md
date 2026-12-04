@@ -4,7 +4,7 @@
 
 This page explains how NetRumble for Unity plays online. It covers the network model, the message protocol, Host Match and Join Match, the PlayFab Party network, and chat. Quick Match has its own page: [matchmaking.md](matchmaking.md).
 
-NetRumble for Unity is the Unity version of XBOX Godot NetRumble. It shares that game's rules, titles and flows. It does not play with Godot NetRumble, though. Each game has its own message format, its own game ID and its own version numbers ([`NetProtocol.cs`](../Assets/NetRumble/Core/Net/NetProtocol.cs)).
+NetRumble for Unity is the Unity version of XBOX Godot NetRumble. It shares that game's rules and flows, but it has its own XBOX and PlayFab titles. It does not play with Godot NetRumble. Each game has its own message format, its own game ID and its own version numbers ([`NetProtocol.cs`](../Assets/NetRumble/Core/Net/NetProtocol.cs)).
 
 - [At a glance](#at-a-glance)
 - [How the code is layered](#how-the-code-is-layered)

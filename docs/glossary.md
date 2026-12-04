@@ -46,7 +46,7 @@ You do not need to read this page from start to end. Skim it once, then come bac
 | **age group** | The account's age bracket, which the GDK reads at sign-in. The sample lets PlayFab create an account silently only for a teen or an adult ([`PlatformAgeGroup.cs`](../Assets/NetRumble/Platform/Identity/PlatformAgeGroup.cs)). |
 | **privilege** | A permission that the XBOX services give an account, such as "may play online" or "may talk to others". A game must check it, not assume it. The sample checks it with `XUserCheckPrivilege` in [`XboxPrivileges.cs`](../Assets/NetRumble/Adapters/Xbox/XboxPrivileges.cs). |
 | **mute and block** | Privacy choices of a player. The XBOX services decide who can talk to whom, and the game follows that decision for voice and text. |
-| **PlayFab title** | One game in PlayFab. It has a short title ID, such as `186CDB`, and holds the game's lobbies, queues, leaderboards and accounts. It is not the same as the XBOX title. |
+| **PlayFab title** | One game in PlayFab. It has a short title ID, such as `17C9B6`, and holds the game's lobbies, queues, leaderboards and accounts. It is not the same as the XBOX title. |
 | **PlayFab entity** | A PlayFab identity: an entity ID plus an entity type. A player has a **title player account** entity (`title_player_account`). Lobbies, Party and the leaderboard name players by it. |
 
 ## Multiplayer and communication
@@ -94,7 +94,7 @@ You do not need to read this page from start to end. Skim it once, then come bac
 |---|---|
 | **`MicrosoftGame.config`** | The GDK file that names the game: its identity, title ID, Store ID, MSA app ID, sandbox and user model. The Gaming Runtime reads it when the game starts. See [MicrosoftGame.config](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/game-config/microsoftgameconfig-overview). |
 | **`.mgc` file** | How Unity's GDK package keeps `MicrosoftGame.config` in the project. The sample's file is [`Assets/GameConfig/MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc). Each GDK build writes it next to the game as `MicrosoftGame.config`. |
-| **Title ID** | The XBOX identifier of the game: 8 hexadecimal digits, such as `7C84AA93`. It is not the PlayFab title ID. |
+| **Title ID** | The XBOX identifier of the game: 8 hexadecimal digits, such as `62EFE1CD`. It is not the PlayFab title ID. |
 | **SCID** | Service configuration ID: the identifier of the title's XBOX service settings. |
 | **MSA app ID** | The identifier of the title's Microsoft account app. It goes with the title ID at sign-in. |
 | **Store ID** | The Microsoft Store identifier of the product. |

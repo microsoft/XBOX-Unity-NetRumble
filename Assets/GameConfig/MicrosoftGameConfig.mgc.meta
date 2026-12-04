@@ -8,13 +8,13 @@ ScriptedImporter:
   assetBundleName: 
   assetBundleVariant: 
   script: {fileID: 11500000, guid: 3e8e5a87a551bfc45aa0ac07bcf83cf4, type: 3}
-  titleId: 7C84AA93
-  sCID: 00000000-0000-0000-0000-00007c84aa93
-  mSAAppId: 84983aff-dc3c-4cbb-8e88-aa51c4b0f5d9
-  identityName: 41336MicrosoftATG.GodotNetRumble
+  titleId: 62EFE1CD
+  sCID: 00000000-0000-0000-0000-000062efe1cd
+  mSAAppId: 000000004DA76708
+  identityName: 41336MicrosoftATG.UnityNetRumble
   identityPublisher: CN=A4954634-DF4B-47C7-AB70-D3215D246AF1
   identityVersion: 1.0.0.0
-  storeId: 9P7KW6GFS17X
+  storeId: 9MW5FD4TJCZD
   languagePairResources:
     keys:
     - en_US

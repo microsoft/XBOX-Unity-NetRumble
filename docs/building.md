@@ -389,8 +389,6 @@ To remove the registration, run `wdapp unregister` with the package name that `w
 Registration needs the shell images and `Resources.pri` next to the `.exe`.
 The [build](#what-the-build-makes) copies them.
 
-The game configuration uses the package identity of XBOX Godot NetRumble (`41336MicrosoftATG.GodotNetRumble`), so only one of the two games can be installed or registered at a time ([Known issues](known-issues.md)).
-
 ## Build a release player
 
 [`ReleaseBuild.cs`](../Assets/NetRumble/Editor/Build/ReleaseBuild.cs) builds the player of a PC package.
@@ -524,8 +522,12 @@ The script refuses a build of another GDK edition than the validated one.
 To package such a build on purpose, add `-GdkEdition` with the edition of the build, for example `-GdkEdition 260402`.
 Then `Assets/Plugins/GDK/GdkEdition.json` may be the only change of the working tree ([The GDK edition](#the-gdk-edition)).
 
-`-TestKey` signs the package with a test key, so you can install it on your own PC with `wdapp install`.
-For a package that you submit, use `-KeyFile` with your own stable key from `makepkg genkey`.
+The release check builds the code with the Unity install in the Unity Hub folder.
+If Unity is installed in another folder, add `-UnityDataDir` with its `Editor\Data` folder.
+
+`-TestKey` signs the package with makepkg's well-known test key, so you can install it on your own PC with `wdapp install`.
+Every devkit and development PC knows that key, so the package and its upload are not protected.
+For a package that you submit, the GDK recommends a stable key: add `-KeyFile` with your own key from `makepkg genkey`.
 Keep the key file outside the repository, the build folder and the output folder. The script refuses it there.
 Exit codes: 0 when the package is made and the validator says Success, 1 when a check or a `makepkg` step fails, 2 for a setup problem.
 [`tools/package`](../tools/package/README.md) explains the script.

@@ -228,7 +228,7 @@ Its script is [`KitSettings.cs`](../Assets/NetRumble/Adapters/PlayFab/Runtime/Ki
 
 | Field | Value in the sample | What it does |
 |---|---|---|
-| Title ID | `186CDB` | The PlayFab title |
+| Title ID | `17C9B6` | The PlayFab title |
 | Log level | 2 (`Warning`) | How much the adapter logs: failures, and problems that it could handle |
 | Enabled features | 253 | The features that the adapter starts (see below) |
 | Operation capacity | 32 | The pool size of the live operations of a feature that has no settings of its own, such as the sign-in |
