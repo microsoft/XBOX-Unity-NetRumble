@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/netrumble-banner-dark.png">
+    <img alt="NetRumble, a Unity 6 multiplayer sample for Microsoft GDK and PlayFab" src="docs/images/netrumble-banner-light.png" width="620">
+  </picture>
+</p>
+
 # XBOX Unity NetRumble
 
 [![Latest release][badge-release]][link-release]
@@ -26,6 +33,8 @@ Fly your ship, dodge the asteroids, pick up weapons and power-ups, and score poi
 > **To play, you need a test account in the title's sandbox, even for Practice in the Editor.**
 > If you already have access to `XDKS.1`, use the sample as configured. Otherwise, [configure your own XBOX and PlayFab titles](docs/configuration.md#use-your-own-title) and use a test account in your own sandbox.
 > Console tooling access does not grant access to `XDKS.1`. Without a test account you can still read the code, build the Windows player and run the repository checks.
+
+<img width="1920" height="1080" alt="XBOX Unity NetRumble sample banner, showing the NET.RUMBLE start screen signing in to XBOX" src="docs/images/unity_netrumble_hero.png" />
 
 ## Quick start
 
