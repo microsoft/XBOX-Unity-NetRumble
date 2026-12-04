@@ -6,13 +6,13 @@ The repository root is the Unity project of NetRumble for Unity ([README](../REA
 
 ## Project rules
 
-1. **Write all documentation in plain English.** Use short sentences, active voice, common words and one idea per sentence.
+1. **Write all documentation in plain English.** Use short sentences, active voice, common words and one idea per sentence. Follow the [documentation conventions in CONTRIBUTING](../CONTRIBUTING.md#what-makes-a-good-change-here) for product names, external references and audience.
 2. **Write code that other developers can read and copy.** This applies to NetRumble and its PlayFab adapter.
    Keep each line of C# in `Assets/NetRumble` to 120 characters or fewer. Split a large class into partial files by phase or concern.
 3. **Put PlayFab glue in NetRumble's PlayFab adapter.** The adapter is in `Assets/NetRumble/Adapters/PlayFab`, with one folder for each feature.
    - The adapter uses the SDK's public C# API. It declares no native calls, uses no internal SDK members, and uses no reflection to reach them.
    - The adapter's own code makes no garbage on hot paths. Do not work around the SDK's garbage in the adapter. Report an SDK defect to [PlayFab/PlayFabSDK_Unity](https://github.com/PlayFab/PlayFabSDK_Unity), and add it to [Known issues](../docs/known-issues.md).
-   - For Party, the adapter calls the SDK's public lower-level Party layer, `PartyCSharpSDK.SDK`, not the Party component `PlayFabMultiplayerManager`. It does the Xbox chat jobs itself, as Godot NetRumble and MonoGame NetRumble do: chat permissions from Xbox privacy through Unity's GDK package, voice devices with the player's Xbox ID, and checked Xbox ID claims.
+   - For Party, the adapter calls the SDK's public lower-level Party layer, `PartyCSharpSDK.SDK`, not the Party component `PlayFabMultiplayerManager`. It does the XBOX chat jobs itself, as Godot NetRumble and MonoGame NetRumble do: chat permissions from XBOX privacy through Unity's Microsoft Game Development Kit (GDK) package, voice devices with the player's XBOX user ID, and checked XBOX user ID claims.
 4. **Keep the layers apart.**
    - The rest of NetRumble keeps only its own rules, network messages, screens and content.
    - NetRumble's game rules reach online services only through small interfaces in `Assets/NetRumble/Platform`, and the adapters behind them stay thin.
@@ -24,7 +24,7 @@ The repository root is the Unity project of NetRumble for Unity ([README](../REA
    - Use no hard-coded install paths.
    - The PlayFab SDK comes from the copy in `Packages/microsoft.playfab.sdk`, which `tools/release-dependencies.json` records by its Git tree ID. `Packages/manifest.json` does not name the SDK, and the checks refuse a Git URL for it.
    - The public repository must not depend on an unreleased package. [`tools/check-release-deps.ps1`](../tools/check-release-deps.ps1) checks it ([the release dependency check](../docs/sdk-maintenance.md#the-release-dependency-check)).
-   - The PC player uses Mono, and the consoles use IL2CPP. Code must work under both.
+   - A PC player uses Mono by default. Windows release builds and XBOX Series X|S players use IL2CPP. Code must work under both; follow [Platform defines](../docs/platform-defines.md) when behavior differs.
 6. **Keep this repository public.** This repository holds only the public game, its docs and the tools that build and check it.
    Keep plans, specs and records out of it. Link only to pages that a public reader can open.
    Each file describes only the current state: what the game does, how to build, run and use it, and the known limits with what to do.
@@ -38,8 +38,8 @@ These documents and tools are in this repository:
 |---|---|
 | [`README.md`](../README.md) | What NetRumble holds, how to play Practice, and how to build it |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | What makes a good change, and the checks before a pull request |
-| [`docs/`](../docs/architecture.md) | The public docs: the architecture, how to build and run, the configuration, the console, the PlayFab features, troubleshooting and the XBOX Requirements |
-| [`tools/repository-checks.md`](../tools/repository-checks.md) | The CI check and the build checks of each change |
+| [`docs/`](../docs/README.md) | Start at the index for architecture, PC builds, [Series X\|S support and access](../docs/console.md), configuration, PlayFab, troubleshooting and XBOX Requirements. Describe player-visible console behavior here; link to the authorized channels for NDA SDK and plug-in procedures. |
+| [`tools/repository-checks.md`](../tools/repository-checks.md) | Documentation links, Unity `.meta` files and local build checks |
 | [`tools/alloc-gate/`](../tools/alloc-gate/README.md) | The static allocation gate: it fails a build when a `[HotPath]` method can reach garbage that the allow list does not permit. It lists each hot-path call into the SDK's C# code as an SDK call, and it does not fail it. It also fetches Microsoft.Unity.Analyzers. |
 | [`tools/ilscan/`](../tools/ilscan/README.md) | The IL scanner library of the gate |
 
@@ -54,13 +54,13 @@ This table names the parts only, so each version lives in one place.
 | Editor | Unity 6.3 LTS | `ProjectSettings/ProjectVersion.txt` |
 | PlayFab | The PlayFab SDK for Unity (`microsoft.playfab.sdk`), as the project's own copy of the official release 4.0.0 of `PlayFab/PlayFabSDK_Unity`, byte for byte ([SDK maintenance](../docs/sdk-maintenance.md)). | `tools/release-dependencies.json` (the source commit and the Git tree ID of the copy) |
 | XBOX features | `com.unity.microsoft.gdk` and `com.unity.microsoft.gdk.tools` | `Packages/manifest.json` |
-| GDK | The Microsoft GDK | `Assets/Plugins/GDK/GdkEdition.json` ([the GDK edition](../docs/building.md#the-gdk-edition)) |
+| GDK | The Microsoft Game Development Kit (GDK) | `Assets/Plugins/GDK/GdkEdition.json` ([the GDK edition](../docs/building.md#the-gdk-edition)) |
 | Netcode | `com.unity.netcode.gameobjects` | `Packages/manifest.json` |
 | Input | `com.unity.inputsystem` | `Packages/manifest.json` |
 | UI for NetRumble | `com.unity.ugui`, with the TextMeshPro inside it | `Packages/manifest.json` |
 | Several players in one Editor | `com.unity.multiplayer.playmode` | `Packages/manifest.json` |
 | Unity built-in modules | The `com.unity.modules.*` entries | `Packages/manifest.json` |
-| Build | `tools/build.ps1`: the one command for every static check. It checks that no C# file names the console define ([platform defines](../docs/platform-defines.md)), checks that game files name `DEVELOPMENT_BUILD` only when `tools/dev-code-allow-list.txt` lists them, checks that no line of C# in `Assets/NetRumble` is longer than 120 characters, checks the PlayFab SDK pin and GDK Discovery, runs the Editorless build (`tools/unity-build`) of NetRumble with Microsoft.Unity.Analyzers on the PlayFab adapter, runs the release check of the code against `origin/main`, runs the allocation gate on the GDK player and GDK development player profiles, and runs the EditMode tests in a batch Unity Editor. The Editorless build builds three profiles: GDK player, GDK development player and Editor. | `tools/unity-build/profiles.json` (defines and engine assemblies) |
+| Build | `tools/build.ps1` runs the local code checks, the Editorless build, the release and allocation checks, and the EditMode tests. [Repository checks](../tools/repository-checks.md#the-build-checks-buildps1) describes the checks and exceptions. | `tools/unity-build/profiles.json` (defines and engine assemblies) |
 | Static analysis | `tools/alloc-gate` (the allocation gate) and Microsoft.Unity.Analyzers | `tools/alloc-gate/analyzers/Get-UnityAnalyzers.ps1` (the version and the SHA-256 of the analyzers) |
 
 ## Architecture
@@ -70,7 +70,7 @@ The repository root is the Unity project. Unity reads only `Assets`, `Packages` 
 ```text
 XBOX-Unity-NetRumble/                   the repository root and the Unity project
   .github/copilot-instructions.md       this hub
-  .github/workflows/ci.yml              the CI: checks the .meta files on each push to main and each pull request
+  .github/workflows/ci.yml              checks Unity .meta files
   .github/ISSUE_TEMPLATE/               the bug report form and the contact links
   README.md                             what NetRumble holds, how to play Practice, and how to build it
   LICENSE, CODE_OF_CONDUCT.md           the MIT license and the Microsoft code of conduct
@@ -85,17 +85,18 @@ XBOX-Unity-NetRumble/                   the repository root and the Unity projec
     manifest.json                       the package versions, for Unity and for the Editorless build
     microsoft.playfab.sdk/              the project's copy of the PlayFab SDK for Unity
   ProjectSettings/                      the Unity settings. ProjectVersion.txt pins the Editor version.
-  docs/                                 the public docs: architecture, building, configuration, console, the PlayFab
-                                        features, troubleshooting, known issues and the XBOX Requirements
+  docs/                                 the public docs: an index (docs/README.md), architecture, building, configuration,
+                                        the PlayFab features, troubleshooting, known issues and the XBOX Requirements
   tools/
-    build.ps1                           the one command for every static check
-    repository-checks.md                the CI check and the build checks
+    build.ps1                           local code and build checks
+    check-docs.ps1                      offline documentation link and navigation checks
+    repository-checks.md                CI and local build checks
     unity-meta/                         the .meta tool
     unity-build/                        the Editorless build
     alloc-gate/                         the static allocation gate
     ilscan/                             the IL scanner library of the gate
-    package/, release-check/            the PC and console packages and their release checks
-    console-overlay/                    the console build steps
+    package/, release-check/            PC and Series X|S packaging and release checks
+    console-overlay/                    local dependencies for authorized console developers
     gdk-setup/                          the check of the GDK edition and libraries of a PC (warnings only)
     check-release-deps.ps1              the check that the game depends only on released software
     shared/                             helpers that several tools share

@@ -1,5 +1,5 @@
 {
-  "about": "NetRumble's console overlay: what a console build adds to the project and the shared files never hold. tools/console-overlay/README.md explains each field.",
+  "about": "NetRumble's console overlay: what a console build adds to the project and the shared files never hold. See tools/console-overlay/README.md for access and compatibility.",
   "project": "NetRumble",
   "unityEditor": "6000.3.25f1",
   "packages": [

@@ -1,12 +1,25 @@
 # Troubleshooting
 
+[Documentation index](README.md)
+
 This page lists problems that people hit when they open, play, build or run NetRumble for Unity.
 Each entry gives the **symptom** you see, its likely **cause**, and the **fix**.
 The entries follow the order of your work: open the project, play in the Editor, build, start and sign in, and play online.
-A section near the end helps you when you build your own game on the GDK and PlayFab.
+A section near the end helps you when you build your own game on the Microsoft Game Development Kit (GDK) and PlayFab.
 
 Start with the logs. [Where to find the logs](#where-to-find-the-logs) says where they are and what to search for.
 For limits that have no fix in this sample, see [Known issues](known-issues.md).
+If Windows builds but the XBOX Series X|S target or packages are unavailable, check [console access and edition compatibility](console.md) before changing the shared Unity manifest. Public PC packages do not enable console development.
+
+On this page:
+
+- [Opening the project](#opening-the-project)
+- [Playing in the Editor](#playing-in-the-editor)
+- [Building](#building)
+- [Starting and signing in](#starting-and-signing-in)
+- [Online play](#online-play)
+- [Building your own game with these patterns](#building-your-own-game-with-these-patterns)
+- [Where to find the logs](#where-to-find-the-logs)
 
 ## Opening the project
 
@@ -44,30 +57,15 @@ To test an SDK change on purpose, see [PlayFab SDK maintenance](sdk-maintenance.
 ### Discovery throws a null reference when the Editor opens
 
 **Symptom.** The Console shows a `NullReferenceException` in `GdkRegistryData.GetGDKData`.
-Then the PlayFab SDK's Editor tool logs "Error getting GDK path", "No GDK installations found on this machine" and "GDK path is null or empty".
-A console build can also fail with "The required GDK for the platform extension Xbox Series X|S is not installed", even when that edition is installed.
+Then the PlayFab SDK's Editor tool logs "Error getting GDK path", "No GDK installations found on this machine" and "GDK path is null or empty", even though a GDK is installed.
 
-**Cause.** A GDK edition without a GRDK registry key is installed, such as GDK 2610 in its default layout.
-GDK 2610 in its default, simplified layout has `PCDev` and `XboxDev` keys in the registry and no `GRDK` key, with or without the XBOX extensions.
-GDK Discovery 1.3.0 then reads a registry key that is not there, and throws.
-Unity's console module has its own copy of Discovery with the same fault.
-The SDK's message does not mean that no GDK is installed.
-Pinning the edition in `Assets/Plugins/GDK/GdkEdition.json` does not help, because Unity's GDK package always reads the list of editions.
-
-**Fix.** Run [`tools/gdk-setup/Test-GdkSetup.ps1`](../tools/gdk-setup/Test-GdkSetup.ps1). It names each edition without a `GRDK` key.
-Opt into the legacy layout when installing GDK 2610. This adds the `GRDK` key.
-Microsoft removes that option in April 2027.
-Or uninstall that edition. Adding the XBOX extensions without the legacy layout does not help.
-A fixed Discovery package fixes the Editor and PC builds only.
-Console builds also need a Unity version whose console module has the fix.
-
-See [Known issues](known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key).
+**Fix.** Use the [GDK Discovery compatibility note](known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key) to identify the installed edition and choose a workaround.
 
 ### The NetRumble code does not compile with the GDK
 
 **Symptom.** XBOX features are missing in Play Mode, or the log says "This build was made without Unity's GDK support (MICROSOFT_GDK_SUPPORT)."
 
-**Cause.** The game's XBOX code compiles only with the define `MICROSOFT_GDK_SUPPORT` ([Platform defines](platform-defines.md)).
+**Cause.** The game's XBOX code compiles only with the define `MICROSOFT_GDK_SUPPORT` ([Compile defines](architecture.md#compile-defines)).
 Unity's GDK tools add it only when a GDK settings asset is active and **Build for Microsoft GDK** is on.
 A new project has no GDK settings asset.
 
@@ -91,7 +89,7 @@ A new project has no GDK settings asset.
 **Symptom.** The build log says "Building for GDK edition:" with an edition that you did not choose.
 Or `git status` shows `Assets/Plugins/GDK/GdkEdition.json` as changed, or the step "GDK setup" of `tools/build.ps1` shows `WARN`.
 
-**Cause.** `Assets/Plugins/GDK/GdkEdition.json` names the edition of the project, 260400, and Git tracks it.
+**Cause.** `Assets/Plugins/GDK/GdkEdition.json` names the project's GDK edition, 260400, and Git tracks it.
 When that edition is not installed, the PlayFab SDK changes the file to another installed edition.
 The SDK also copies a library only when it is missing, so a change of edition can leave libraries of the old edition.
 
@@ -117,8 +115,7 @@ The PlayFab SDK copies a library only when it is missing, so `libHttpClient.dll`
 The Console says that Play Mode has no active game configuration, because the active GDK settings name no Microsoft Game Config for the active build target.
 
 **Cause.** In the Editor, Unity's GDK package starts the Gaming Runtime with the game configuration of the **active build target**.
-The project has GDK settings for Windows and XBOX Series X|S only.
-When another platform is active, Play Mode has no game configuration.
+The project has [game configuration entries for Windows and XBOX Series X|S](configuration.md#the-gdk-settings). A target without an entry has no game configuration. For the public PC workflow, select Windows.
 
 **Fix.**
 
@@ -129,7 +126,7 @@ When another platform is active, Play Mode has no game configuration.
 In your own code, the same setup can make the start of the Gaming Runtime throw `ArgumentException`, because the path of the game configuration is empty.
 NetRumble checks for the configuration first, and reports a failed start ([`GamingRuntimeHost.cs`](../Assets/NetRumble/Adapters/Xbox/GamingRuntimeHost.cs)).
 
-Every play mode, Practice too, needs the XBOX sign-in, so you cannot play in the Editor until the Gaming Runtime starts.
+Every play mode, even Practice, needs the XBOX sign-in, so you cannot play in the Editor until the Gaming Runtime starts.
 
 ### Play Mode does not start after you stop it
 
@@ -157,7 +154,6 @@ Avoid script changes while a Play session signs in, syncs saves or plays online.
 ### A later session cannot start the XBOX services
 
 **Symptom.** The Console says that a runtime of the PlayFab adapter still holds this process, so this session does not start the Gaming Runtime.
-The message calls the adapter "NetRumble's PlayFab adapter", its old name.
 
 **Cause.** The PlayFab adapter of the last session can still wait for its native work after Play Mode stopped.
 The new session must not start the Gaming Runtime under it.
@@ -275,16 +271,6 @@ Unity's GDK tools copy them into the build folder only when **Shell Visuals Mode
 
 **Fix.** Keep only DLL files in these two folders of the package. The package tools of this project filter the layout this way (`Remove-DoNotShipGroups` in [`PackageSteps.ps1`](../tools/package/PackageSteps.ps1)).
 
-### A console shader build fails
-
-**Symptom.** A console build fails in the shader compiler.
-
-**Cause.** The shader compiler of Unity's console module finds its compiler through the environment variable `GameDKCoreLatest`.
-An install of GDK 2610 in its default layout sets that variable to its own folder, which has no `GXDK\bin\Scarlett\dxcompiler_xs.dll`.
-
-**Fix.** Set `GameDKCoreLatest` to the folder of the full GDK edition that the project tracks, for the Unity process only.
-See [Console](console.md).
-
 ## Starting and signing in
 
 ### The game closes right after sign-in, with no error
@@ -292,29 +278,28 @@ See [Console](console.md).
 **Symptom.** The sign-in starts, and the game closes at once. It shows no message.
 
 **Cause.** NetRumble uses the GDK's **simplified user model** (`AdvancedUserModel` is `false` in the game configuration).
-Under this model, the game adds the user of the Xbox app, with no account picker ([`XboxUsers.cs`](../Assets/NetRumble/Adapters/Xbox/XboxUsers.cs)).
+Under this model, the game adds the user of the XBOX app, with no account picker ([`XboxUsers.cs`](../Assets/NetRumble/Adapters/Xbox/XboxUsers.cs)).
 The system can close the game in these cases:
 
-- No user is signed in to the Xbox app.
+- No user is signed in to the XBOX app.
 - The account needs attention, such as a new agreement or a sign-in prompt.
-- The sandbox of the PC does not match the game's sandbox, or the Xbox app's account does not work in that sandbox.
+- The sandbox of the PC does not match the game's sandbox, or the XBOX app's account does not work in that sandbox.
 
 The system closes the game before the game can show an error.
 
 **Fix.**
 
-1. Open PowerShell as administrator.
-2. Set the PC to the game's sandbox. The game configuration names it in `SandboxIds`, which is `XDKS.1` here:
+1. Set the PC to the game's sandbox, `XDKS.1`, which `SandboxIds` names in the game configuration. In PowerShell opened as administrator, run:
 
    ```powershell
    & "C:\Program Files (x86)\Microsoft GDK\bin\XblPCSandbox.exe" /set XDKS.1
    ```
 
-   `/get` shows the current sandbox. Only a GDK command prompt has the tool on the PATH, so use the full path in a plain PowerShell window.
-3. Open the Xbox app. Sign out, then sign in again with a test account of that sandbox.
+2. Open the XBOX app. Sign out, then sign in again with a test account of that sandbox.
    Do this after every sandbox change.
-4. Start the game again.
+3. Start the game again.
 
+[Set the sandbox](configuration.md#set-the-sandbox) and [PC Sandbox Switcher](https://learn.microsoft.com/en-us/gaming/gdk/docs/tools/tools-services/live-pc-sandbox-switcher) have more.
 If the game still closes, read `Player.log` ([Where to find the logs](#where-to-find-the-logs)).
 The last `NR-OUTCOME account` lines show the step where the sign-in stopped.
 
@@ -326,7 +311,7 @@ The last `NR-OUTCOME account` lines show the step where the sign-in stopped.
 This check gives a clear message instead of a closed game.
 A release build checks the title only.
 
-**Fix.** Set the sandbox, and sign in to the Xbox app again, as in [the entry above](#the-game-closes-right-after-sign-in-with-no-error).
+**Fix.** Set the sandbox, and sign in to the XBOX app again, as in [the entry above](#the-game-closes-right-after-sign-in-with-no-error).
 
 ### The sign-in screen says that NetRumble could not get the identity of its title
 
@@ -394,8 +379,8 @@ In your own game, close the default task queue of the GDK package before the end
 
 | Code | Meaning | What to do |
 |---|---|---|
-| `0x89245102` | The account of the Xbox app needs attention (`E_GAMEUSER_RESOLVE_USER_ISSUE_REQUIRED`). | See [the game closes right after sign-in](#the-game-closes-right-after-sign-in-with-no-error). |
-| `0x8015DC12` | The title is not allowed in the device's sandbox, or no user who may use that sandbox is signed in. The code does not tell the two apart. | Check the sandbox, and the account of the Xbox app. |
+| `0x89245102` | The account of the XBOX app needs attention (`E_GAMEUSER_RESOLVE_USER_ISSUE_REQUIRED`). | See [the game closes right after sign-in](#the-game-closes-right-after-sign-in-with-no-error). |
+| `0x8015DC12` | The title is not allowed in the device's sandbox, or no user who may use that sandbox is signed in. The code does not tell the two apart. | Check the sandbox, and the account of the XBOX app. |
 | `0x89245112` | The MSA app ID is not valid for sign-in. | Check the MSA app ID against Partner Center. |
 | `0x89245113` | The MSA app ID is neither 16 characters nor a GUID. | Fix the MSA app ID. |
 | `0x89245114` | The MSA app ID and the title ID are not the pair of one product. | Check both against Partner Center. |

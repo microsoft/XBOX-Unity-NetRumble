@@ -15,7 +15,7 @@ Works in Windows PowerShell 5.1 and PowerShell 7.
 
 $OverlayTool = 'tools/console-overlay'
 # The console Editor adds a block for each console target to the .meta file of each texture with platform settings, and the textures
-# of NetRumble are PNG files (README, step 6). A wildcard of -like, from the root of the repository.
+# of NetRumble are PNG files. A wildcard of -like, from the root of the repository.
 $OverlayEditorChange = 'Assets/*.png.meta'
 # The overlay keeps its state under the project's out folder, which Git ignores (.gitignore).
 $OverlayStateRelative = 'out\console-overlay'

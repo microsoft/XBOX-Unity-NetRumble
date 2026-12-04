@@ -1,6 +1,8 @@
 # Manual test plan
 
-This plan checks that NetRumble uses the Microsoft GDK and PlayFab correctly.
+[Documentation index](README.md)
+
+This plan checks that NetRumble uses the Microsoft Game Development Kit (GDK) and PlayFab correctly.
 Run the parts that your change touches before you open a pull request.
 Most cases test the platform services: sign-in, saves, achievements, presence, invitations, lobbies, matchmaking, chat and leaderboards.
 The [secondary gameplay regression](#secondary-gameplay-regression) covers the game rules.
@@ -21,10 +23,10 @@ The [glossary](glossary.md) explains the XBOX, GDK and PlayFab terms.
 
 | Tier | Needs |
 |---|---|
-| 1: Local | Windows 10 or 11, 64-bit. The Microsoft GDK, edition 260400. Unity 6000.3.25f1, the version in [`ProjectVersion.txt`](../ProjectSettings/ProjectVersion.txt), with Windows Build Support. Git, to clone the repository. Cases 1.1 to 1.3 need no account. From case 1.4, the PC needs the sandbox `XDKS.1` and a test account of that sandbox, signed in to the Xbox app, because every build signs in an XBOX user before any play. |
+| 1: Local | Windows 10 or 11, 64-bit. The GDK, edition 260400. Unity 6000.3.25f1, the version in [`ProjectVersion.txt`](../ProjectSettings/ProjectVersion.txt), with Windows Build Support. Git, to clone the repository. Cases 1.1 to 1.3 need no account. From case 1.4, the PC needs the sandbox `XDKS.1` and a test account of that sandbox, signed in to the XBOX app, because every build signs in an XBOX user before any play. |
 | 2: XBOX services | Tier 1, with its sandbox and its test account. Use Play mode in the Editor, or a PC player. A second test account for the account cases. |
-| 3: Multiplayer | Two to four players on separate PCs or consoles, each with its own test account and ready saves. A microphone and speakers or a headset on at least two devices for voice. Two test accounts that are friends for the invitation and friend cases. |
-| 4: Console | Tier 2, plus development consoles in Developer Mode, the console Editor with the XBOX console modules, the console packages, and test accounts signed in on each console. An XBOX Series X and an XBOX Series S development console for the generation cases. |
+| 3: Multiplayer | Two to four PCs or Series X\|S development kits, each with its own test account and ready saves. A microphone and speakers or a headset on at least two devices for voice. Two test accounts that are friends for the invitation and friend cases. |
+| 4: Console | [Authorized console SDK, Unity plug-ins and a Series X\|S development kit](console.md#who-can-build-for-console). Use compatible builds and accounts in the same sandbox for cross-play. |
 
 One PC is one XBOX player, because the game uses the simplified user model (`AdvancedUserModel` is `false` in [`MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc)).
 So each online player needs a separate device.
@@ -42,8 +44,8 @@ They do not reach any service.
 .\tools\build.ps1
 ```
 
-[`tools/build.ps1`](../tools/build.ps1) runs every static check of the repository.
-It checks the platform defines, the development code, the line length, the PlayFab SDK pin and the release dependencies.
+[`tools/build.ps1`](../tools/build.ps1) runs the local build checks.
+It checks the platform defines, the development code, the line length and the PlayFab SDK pin.
 It builds the game without the Editor, with Microsoft.Unity.Analyzers, and it runs the allocation gate on the hot paths.
 [Repository checks](../tools/repository-checks.md) explains each check, what it needs, and its output.
 
@@ -66,7 +68,7 @@ Tier 2 checks each step of that sign-in.
 | 1.2 | Make another platform the active build target, press **Play**, and press any key | The sign-in fails. The Console says "Play Mode has no active game configuration." No play mode starts. |
 | 1.3 | Stop Play mode, then press **Play** again at once | Play mode can wait. The Console says "Play Mode does not start yet, because the Xbox Gaming Runtime of the last session cannot stop yet". Play starts after the runtime has stopped. |
 | 1.4 | Press **Play** | The sign-in screen says "Press any key or button to continue". It shows no other choice. |
-| 1.5 | Press any key | The game signs in the user of the Xbox app and loads the XBOX saves. Then the main menu shows the gamertag. |
+| 1.5 | Press any key | The game signs in the user of the XBOX app and loads the XBOX saves. Then the main menu shows the gamertag. |
 | 1.6 | Choose **Practice** | The lobby shows. You can pick a ship, its color and up to seven bots. **Space** or **X** gets you ready, and the match starts after a countdown. |
 | 1.7 | Play the Practice match to its end | The first player with 5 points wins. With no winner, the best score after 10 minutes wins ([`TuningLibrary.cs`](../Assets/NetRumble/Core/Tuning/TuningLibrary.cs)). The results show "Match Complete", and the lobby comes back. |
 | 1.8 | Open **Match History** and **Options** | Both open and work. |
@@ -78,8 +80,8 @@ Then restart the Editor before you go on.
 ## Tier 2: Identity and single-player services
 
 Set the PC to `XDKS.1` first.
-Open an administrator Gaming Command Prompt, run `XblPCSandbox /set XDKS.1`, and check it with `XblPCSandbox /get`.
-Then sign out of the Xbox app and sign in with a test account of that sandbox.
+Open an administrator Gaming Command Prompt, run `XblPCSandbox /set XDKS.1`, and check it with `XblPCSandbox /get` ([PC Sandbox Switcher](https://learn.microsoft.com/en-us/gaming/gdk/docs/tools/tools-services/live-pc-sandbox-switcher)).
+Then sign out of the XBOX app and sign in with a test account of that sandbox.
 
 Run each case in Play mode in the Editor.
 Repeat the cases about sign-in, focus, Sleep and Quit in a PC player.
@@ -91,27 +93,27 @@ Allow private networks when Windows Firewall asks on the first run from a new fo
 |---|---|---|
 | 2.1 | Press **Play**, and press any key on the sign-in screen | The screen shows each stage: "Starting the Microsoft GDK", "Signing in to XBOX", "Signing in to PlayFab", "Publishing your gamertag to PlayFab" and "Syncing your saved data". It then says "Signed in as {player}", and the main menu shows the gamertag. No account picker shows. |
 | 2.2 | Look at the main menu | It shows the gamertag and the line "build {build} · protocol {protocol}". |
-| 2.3 | Start a release PC player | The screen says "Press any key or button to continue". A key signs in the user of the Xbox app. The screen shows no other way to sign in. |
-| 2.4 | Set the PC to another sandbox, sign in to the Xbox app again, then sign in to the Editor or a development player | The game says "This device is not in the sandbox that NetRumble uses. Switch it to the XDKS.1 sandbox, then try again." Set the sandbox back to `XDKS.1` after this case. |
+| 2.3 | Start a release PC player | The screen says "Press any key or button to continue". A key signs in the user of the XBOX app. The screen shows no other way to sign in. |
+| 2.4 | Set the PC to another sandbox, sign in to the XBOX app again, then sign in to the Editor or a development player | The game says "This device is not in the sandbox that NetRumble uses. Switch it to the XDKS.1 sandbox, then try again." Set the sandbox back to `XDKS.1` after this case. |
 | 2.5 | Start the PC player outside its own folder, so it has no `MicrosoftGame.config` | The game says "NetRumble could not get the identity of its title, so it cannot sign you in." and does not sign in. |
 | 2.6 | A sign-in stage fails | The screen shows "Profile not ready" and the reason. **Retry** shows when a retry can help. **Back** works. |
 | 2.7 | Keep a stage waiting for more than 25 seconds, for example on a slow network | The screen says "{step} is taking longer than expected." and offers to keep waiting or go back. **Back** ends the attempt. |
 | 2.8 | Pull the network cable or turn off the network, then start the sign-in | The sign-in still ends with the XBOX user and the saved data. The main menu says "No connection - online play unavailable". **Practice**, **Match History** and **Options** work. |
 | 2.9 | Choose an online row while the device is offline | The game says "NetRumble cannot reach the network. Check your network connection, then try again." It does not wait. |
 | 2.10 | Connect the network again, then choose **Host Match** | The main menu says "Connection restored". The online choice runs the PlayFab sign-in first, and then the lobby opens. |
-| 2.11 | In a PC player, sign out of the Xbox app while the game runs | With the simplified user model, the game can close with no message of its own ([known issues](known-issues.md)). If the game still runs, the sign-in screen says "Your XBOX profile signed out. Sign in again to play." |
+| 2.11 | In a PC player, sign out of the XBOX app while the game runs | With the simplified user model, the game can close with no message of its own ([known issues](known-issues.md)). If the game still runs, the sign-in screen says "Your XBOX profile signed out. Sign in again to play." |
 | 2.12 | Change the test account's gamertag while the game runs | The main menu shows the new gamertag. A lobby or a match that runs keeps the old name ([known issues](known-issues.md)). PlayFab gets the new gamertag at the next sign-in. |
 | 2.13 | Sign in with an account that has no multiplayer privilege, for example no active XBOX subscription, and choose an online row | The system's window opens first when the system can fix it. Then the game shows the reason, such as "This profile needs an active XBOX subscription to play online." No lobby opens. |
 | 2.14 | Sign in with a child account, or an account of unknown age group, that has no PlayFab account yet | Online play is unavailable. Practice still works. |
 | 2.15 | Play Practice, and earn an achievement, such as **Shakedown Cruise** (finish a match) | The achievement unlocks for the signed-in player. |
-| 2.16 | Check rich presence in the Xbox app of a friend or of another device | It shows "Browsing the menus" on the menus, "In a Lobby" in a lobby, and "Playing a Game" in Practice or a running match ([`XboxPresence.cs`](../Assets/NetRumble/Adapters/Xbox/XboxPresence.cs)). |
+| 2.16 | Check rich presence in the XBOX app of a friend or of another device | It shows "Browsing the menus" on the menus, "In a Lobby" in a lobby, and "Playing a Game" in Practice or a running match ([`XboxPresence.cs`](../Assets/NetRumble/Adapters/Xbox/XboxPresence.cs)). |
 | 2.17 | Open **Leaderboards** | The screen shows "Loading…", then up to 10 rows with the rank, the player and the score. With no rows, it says "No leaderboard entries to display." |
 | 2.18 | Choose **Refresh** on **Leaderboards** twice in a row | The board is read again at most once every 30 seconds. **Back** always works. |
-| 2.19 | Choose a leaderboard row | **View Profile** shows only when PlayFab confirmed that the row's account owns its Xbox ID. It opens the system's profile card. Otherwise the game says "There is nothing to do for this player." |
+| 2.19 | Choose a leaderboard row | **View Profile** shows only when PlayFab confirmed that the row's account owns its XBOX user ID. It opens the system's profile card. Otherwise the game says "There is nothing to do for this player." |
 | 2.20 | Finish a Practice match, then open **Leaderboards** | Practice never posts a score. "Last score submission:" does not change. |
 | 2.21 | Click outside the game window during a Practice match | The sound mutes, and Practice pauses. It goes on when the window has the focus again. |
 | 2.22 | Put the PC to Sleep during a Practice match, then wake it | Practice pauses and goes on after the wake. |
-| 2.23 | Press **F9** in the Editor or a development player during a Practice match, then **F9** again | The first **F9** suspends the game as a console does, and the match ends ([`SuspendTestKey.cs`](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs)). After the resume, the main menu shows "Match Ended". |
+| 2.23 | Press **F9** in the Editor or a development player during a Practice match, then **F9** again | The first **F9** suspends the game, and the match ends ([`SuspendTestKey.cs`](../Assets/NetRumble/Development/Practice/SuspendTestKey.cs)). After the resume, the main menu shows "Match Ended". |
 | 2.24 | Unplug the gamepad that the player uses | "Controller Disconnected" and "Please reconnect your controller to continue." show over every screen. Nothing pauses. The notice goes when you plug the gamepad back in. |
 | 2.25 | Choose **Quit** in a PC player, then confirm "Exit NetRumble?" | The game commits the saves, finishes its work, then quits with exit code 0. |
 
@@ -128,7 +130,7 @@ These cases need one online match from [Tier 3](#tier-3-multiplayer).
 | 2.28 | Open **Leaderboards** right after the results | "Last score submission:" can show "Score {score} pending: checking your best score, or posting." until the post ends. |
 | 2.29 | A post fails, for example on a title that does not allow leaderboard writes from clients | The post fails with `0x89235472` ([`LeaderboardCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/LeaderboardCalls.cs)). **Leaderboards** says "Score {score} could not be posted." |
 
-## Account-owned saves: PC and console
+## Account-owned saves
 
 The game keeps its saves in the XBOX save folder of the signed-in user, in the subfolder `NetRumbleUnity` ([`XboxGameSaves.cs`](../Assets/NetRumble/Adapters/Xbox/XboxGameSaves.cs)).
 Each save has a second slot, so a failed write keeps the last good save ([`SaveEnvelope.cs`](../Assets/NetRumble/Adapters/Xbox/SaveEnvelope.cs)).
@@ -141,12 +143,11 @@ Each save has a second slot, so a failed write keeps the last good save ([`SaveE
 | Earn progress toward a counting achievement, such as **Rock Breaker**, then start the game again | The progress stays. It belongs to this account. |
 | Sign in with a second test account on the same PC | The second account sees its own options, history and progress, not those of the first account. |
 | A save write fails | The dialog "Could Not Save" says "Your changes have not been saved. Try saving again before leaving this profile." The last good save stays. |
-| Sign in with the same account on a second PC or a console, after the first device has synced | The second device shows the options, the match history and the achievement progress of the first device. Check them on the screen of the second device, not in a local file. |
-| Suspend on a console, then resume | The saves load again before the main menu shows. |
+| After the first device syncs, sign in with the same account on another PC or a Series X\|S development kit | The options, match history and achievement progress appear on the second device. Check them in the game, not in a local file. |
 
 ## Tier 3: Multiplayer
 
-Use two to four devices, each with its own test account in `XDKS.1`.
+Use two to four devices, each with its own test account in the same title sandbox (`XDKS.1` for the unmodified sample).
 
 ### Host Match and Join Match
 
@@ -179,10 +180,10 @@ Use two to four devices, each with its own test account in `XDKS.1`.
 | 3.20 | During a match, player B gets an invitation and does not accept it in the system's window | The game asks "Leave the current match and join your friend's match?". If player B agrees, the game leaves the match and joins. Otherwise player B stays. |
 | 3.21 | Player B accepts the invitation while the game shows the start screen | The screen says "Press any key or button to sign in and join your friend's match". A key signs in and joins. **Back** declines. |
 | 3.22 | Player B accepts an invitation after the lobby closed | The game says "That invitation expired. Ask your friend to invite you again." or "That match is no longer available to join." |
-| 3.23 | Player B joins player A from the Xbox app or the system's friend list | Player B joins while the lobby takes players. A lobby whose match has started offers no join. |
+| 3.23 | Player B joins player A from the XBOX app or the system's friend list | Player B joins while the lobby takes players. A lobby whose match has started offers no join. |
 | 3.24 | Player B chooses **Join Match > Join Friend** | "Looking for friends to join…" shows, then one row for each joinable friend. With no joinable friend, it says "None of your friends have a joinable match right now." **Refresh** reads again only after 30 seconds. |
-| 3.25 | Open the actions of another player in the lobby, the results or the game menu | **View Profile** opens the system's profile card. **Mute Player** shows while the XBOX rules allow voice. **Report Player** asks for a reason, then says "Report sent. Thanks for helping keep XBOX safe." **View Profile** and **Report Player** show only for a player whose Xbox ID the services confirmed. |
-| 3.26 | After a session, check the recent players in the Xbox app | Each other player of the session shows in the recent players. |
+| 3.25 | Open the actions of another player in the lobby, the results or the game menu | **View Profile** opens the system's profile card. **Mute Player** shows while the XBOX rules allow voice. **Report Player** asks for a reason, then says "Report sent. Thanks for helping keep XBOX safe." **View Profile** and **Report Player** show only for a player whose XBOX user ID the services confirmed. |
+| 3.26 | After a session, check the recent players in the XBOX app | Each other player of the session shows in the recent players. |
 
 ### Chat
 
@@ -225,27 +226,22 @@ A fast path is not a full multiplayer pass.
 
 ## Tier 4: Console
 
-Read [Console](console.md) first.
-Add the console packages to your copy with [`Enable-ConsoleOverlay.ps1`](../tools/console-overlay/Enable-ConsoleOverlay.ps1) and its `-PackagesFolder` parameter.
-Build from the console Editor with IL2CPP and the platform XBOX Series X|S.
-Make a Development Player for these cases, and a Master Player for the release cases.
-Sign a test account in on the development console first.
-Deploy the build with `xbapp deploy`, start it with `xbapp launch`, and stop it with `xbapp terminate`.
+Run these checks when you have [console development access](console.md). Use the deployment instructions supplied with the authorized SDK. Record which console and build you actually tested.
 
 | # | Check | Expected |
 |---|---|---|
-| 4.1 | Start the game on the development console | The user who started the game signs in with no account picker. The main menu shows the gamertag. |
-| 4.2 | Look for a Quit row on the main menu | A console has no Quit. The platform owns leaving the game. |
-| 4.3 | Press the XBOX button to open the Guide during Practice | The game is constrained. The sound mutes, and Practice freezes. Both come back when the Guide closes. |
-| 4.4 | Open the Guide during an online match | The sound mutes. The match goes on. |
-| 4.5 | Suspend the game during a match, then resume it | The suspend ends the match, online or Practice. After the resume, the saves load again, and the main menu shows "Match Ended". |
-| 4.6 | Change **Options**, leave **Options**, then quit the game from the Guide | The game closes with no hang. On the next start, the options come back. |
-| 4.7 | Turn off the controller during a match | "Controller Disconnected" shows over the screen. Nothing pauses. The notice goes when the controller is back. |
-| 4.8 | Sign the user out from the Guide while the game runs | The game saves, ends play and goes back to sign-in. |
-| 4.9 | Host a match on a console, and join it from a PC with the code | The match runs on both. Chat follows XBOX privacy on both. |
-| 4.10 | Run the same build on an XBOX Series X and an XBOX Series S development console | Both have the same modes. The saves load on both. Players of both consoles meet in one match. |
-| 4.11 | Accept an invitation on the console | The game routes it into the join flow, as in 3.19 to 3.22. |
-| 4.12 | Start a Master Player | There is no development key, such as **F9**. |
+| 4.1 | Start the game with a signed-in test user | No account picker; the menu shows that user's gamertag. |
+| 4.2 | Open the main menu | There is no Quit option; the player leaves through the Guide. |
+| 4.3 | Open and close the Guide during Practice | Audio mutes and Practice pauses, then both resume. |
+| 4.4 | Open the Guide during an online match | Audio mutes; the match continues. |
+| 4.5 | Suspend and resume during Practice and again during an online match | Both matches end. On resume, saves reload and the menu shows "Match Ended". |
+| 4.6 | Change and save an option, leave through the Guide, then relaunch | The option persists. |
+| 4.7 | Disconnect and reconnect the controller | A notice appears and clears; the match does not pause. |
+| 4.8 | Sign out during play | The session ends. On the next sign-in, progress belongs to the account that saved it. |
+| 4.9 | Host on console and join from a PC using the code | Both players enter the same match; chat respects account privacy settings. |
+| 4.10 | Compare Series X and Series S | Both offer the same modes, load the same user's synced saves and can join the same match. |
+| 4.11 | Accept a multiplayer invitation on console | The invitation enters the join flow covered in cases 3.19 to 3.22. |
+| 4.12 | Start a release player | Development-only controls such as F9 are unavailable. |
 
 ## Secondary gameplay regression
 
@@ -258,7 +254,7 @@ Record the network conditions. The game makes no promise about a slow network.
 | Practice layout and movement | The ships and the asteroids spawn. **W**, **A**, **S** and **D** or the left stick fly the ship. |
 | Aim and fire | The arrow keys or the right stick aim and fire. |
 | Mines | A mine drops, and its explosion matches on every device. |
-| Asteroids | Shots break asteroids on every device, also shots of a client. |
+| Asteroids | Shots break asteroids on every device, even shots of a client. |
 | Power-ups | A power-up changes the weapon or adds a buff. It goes away for every player, and only the player who took it gets it. |
 | Death and respawn | A destroyed ship explodes and comes back. The host and the clients agree on the ship's state. |
 | Bots | Bots fly and shoot. Practice with no bots up to seven bots stays playable. |
@@ -278,7 +274,7 @@ Write down these facts for each run:
 
 - The commit and any local change. A build writes them in its build record, `netrumble-build.json`: the commit, whether the tree was clean, and the source and commit of the PlayFab SDK ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)). The main menu shows "build {build} · protocol {protocol}".
 - The Unity version and the GDK edition.
-- The platform: Editor Play mode, PC player (registered or not), or console (Development or Master, Series X or Series S).
+- The platform: Editor Play mode, PC player (registered or not), XBOX Series X or XBOX Series S.
 - The sandbox, from `XblPCSandbox /get` on a PC.
 - The accounts, by role only, such as "account A" and "account B". Do not write real gamertags in a public record.
 - The devices, the audio devices and the network setup.

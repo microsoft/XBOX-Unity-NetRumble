@@ -1,9 +1,10 @@
 # Build and run NetRumble for Unity
 
+[Documentation index](README.md)
+
 This page takes you from a fresh clone to a running game.
 You open the project in the Unity Editor, set up the PC for XBOX sign-in, play Practice and online, and then build and run a PC player.
-Every step on this page uses the Unity Editor and the Windows desktop.
-[Console](console.md) covers XBOX Series X|S and XBOX One.
+The steps below are for Windows. To build for XBOX Series X|S, start with [Console development](console.md): the public PC packages do not include the NDA SDK or Unity console plug-ins.
 
 - [What you need](#what-you-need)
 - [Open the project](#open-the-project)
@@ -17,21 +18,21 @@ Every step on this page uses the Unity Editor and the Windows desktop.
 - [Build a release player](#build-a-release-player)
 - [The build record](#the-build-record)
 - [Check each change](#check-each-change)
-- [Build for console](#build-for-console)
 - [Make a package](#make-a-package)
+- [Build for console](#build-for-console)
 
 ## What you need
 
 | What | Why |
 |---|---|
-| Windows, 64-bit | The GDK and the PC player run on Windows only. |
-| The [Microsoft GDK](https://github.com/microsoft/GDK/releases), edition 260400 (April 2026), with the PC parts (the GRDK). | Unity's GDK packages and the PlayFab SDK copy their native libraries from the installed GDK. The project builds with this edition only ([The GDK edition](#the-gdk-edition)). Read [GDK editions without a GRDK registry key](#gdk-editions-without-a-grdk-registry-key) before you install GDK 2610 or a later edition. |
-| [Unity Hub](https://unity.com/download) and Unity **6000.3.25f1**, with Windows Build Support | [`ProjectSettings/ProjectVersion.txt`](../ProjectSettings/ProjectVersion.txt) names this version. See [Choose a Unity version](#choose-a-unity-version). |
+| Windows, 64-bit | The Microsoft Game Development Kit (GDK) and the PC player run on Windows only. |
+| The [GDK](https://github.com/microsoft/GDK/releases), edition 260400 (April 2026), with the PC parts (the GRDK). | Unity's GDK packages and the PlayFab SDK copy their native libraries from the installed GDK. The project builds with this edition only ([The GDK edition](#the-gdk-edition)). Read [GDK editions without a GRDK registry key](#gdk-editions-without-a-grdk-registry-key) before you install GDK 2610 or a later edition. |
+| [Unity Hub](https://docs.unity.com/en-us/hub) and Unity **6000.3.25f1** from the [Unity download archive](https://unity.com/releases/editor/archive), with Windows Build Support | [`ProjectSettings/ProjectVersion.txt`](../ProjectSettings/ProjectVersion.txt) names this version. See [Choose a Unity version](#choose-a-unity-version). |
 | Windows Build Support (IL2CPP) | For IL2CPP players, and for the [checks of each change](#check-each-change), which read its class libraries. A [release player](#build-a-release-player) is always an IL2CPP player. |
 | The Visual Studio C++ tools | Only for IL2CPP players. |
 | Git, on the `PATH` | To clone the repository, and for the [checks of each change](#check-each-change). The repository holds its own copy of the PlayFab SDK for Unity, so the Package Manager needs no Git. |
 | PowerShell 7 or Windows PowerShell 5.1, and the .NET 8 SDK, 8.0.400 or later | Only for the [checks of each change](#check-each-change). [`global.json`](../global.json) selects the SDK. |
-| A PC set to the sandbox `XDKS.1`, and an XBOX test account of that sandbox | Every build signs in an XBOX user before any play, also in the Editor and for Practice. The sign-in, online play, saves, achievements and leaderboards use the sample title in that sandbox. |
+| A PC and test account in the title's sandbox | Every build requires XBOX sign-in, even for Practice. Use `XDKS.1` if you have authorized access to the sample titles, or [configure your own titles and sandbox](configuration.md#use-your-own-title). |
 
 NetRumble for Unity is the Unity version of [XBOX Godot NetRumble](https://github.com/microsoft/XBOX-Godot-NetRumble).
 It uses the same XBOX title and the same game rules.
@@ -42,7 +43,6 @@ To use your own title, follow [Configuration](configuration.md).
 - Use Unity 6000.3.25f1, the version in [`ProjectVersion.txt`](../ProjectSettings/ProjectVersion.txt). Unity Hub offers it when you add the project.
 - The project supports Unity 6000.3.25f1 only. Another version can fail to build. When you open the project with another version, Unity asks to change the project's version.
 - The [checks of each change](#check-each-change) use the exact version of `ProjectVersion.txt`. They compile with the compiler of that install, and they run the unit tests with that Editor.
-- A console build needs an Editor with the XBOX console modules, and a GDK edition that those modules support. [Console](console.md) names the versions and the known limits of the console build.
 
 ## Open the project
 
@@ -63,9 +63,8 @@ The project still works with that warning.
 
 ### The GDK edition
 
-The project builds with one GDK edition: 260400.
+The project pins GDK edition 260400 for both targets. The PC steps below use the public GDK; [the console build](console.md#the-gdk-edition) needs that edition with XBOX Extensions.
 [`Assets/Plugins/GDK/GdkEdition.json`](../Assets/Plugins/GDK/GdkEdition.json) names it, and Git tracks that file.
-The console modules of Unity ask for the same edition ([Console](console.md#the-gdk-edition)).
 A PC that makes a validated [package](#make-a-package) must have edition 260400 with its PC parts.
 
 Three things can give you the libraries of another edition:
@@ -113,39 +112,7 @@ If something else goes wrong, see [Troubleshooting](troubleshooting.md).
 
 ### GDK editions without a GRDK registry key
 
-The manifest takes GDK Discovery (`com.unity.microsoft.gdk.discovery`) 1.3.0 from the Unity registry.
-Unity's GDK package uses it to find the installed GDK editions.
-Each edition has a registry key, `HKLM\SOFTWARE\WOW6432Node\Microsoft\GDK\<edition>`.
-Under it, editions 260400 and 260402 have a `GRDK` key.
-GDK 2610 (edition 261000) installs only the simplified layout by default.
-Then it has `PCDev` and `XboxDev` keys and no `GRDK` key, with or without the XBOX extensions.
-Opting into the legacy layout during installation adds the `GRDK` key.
-Discovery 1.3.0 reads the `GRDK` key with no check, so it throws a null reference in `GdkRegistryData.GetGDKData`.
-
-When this happens:
-
-- The PlayFab SDK logs "Error getting GDK path", "No GDK installations found on this machine" and "GDK path is null or empty".
-  Those messages do not mean that no GDK is installed.
-  The SDK copies no library, so `Assets/Plugins/GDK` has no `Party.dll`, and `Assets/Plugins/ConsoleGDK` stays empty.
-- Unity's console module has its own copy of Discovery, with the same fault.
-  It then says that the console edition is not installed, even when it is:
-  "The required GDK for the platform extension Xbox Series X|S is not installed".
-  So no console build works.
-
-Pinning the edition in `Assets/Plugins/GDK/GdkEdition.json` does not help, because Unity's GDK package always reads the list of installed editions.
-[`tools/gdk-setup/Test-GdkSetup.ps1`](../tools/gdk-setup/Test-GdkSetup.ps1) names each edition without a `GRDK` key.
-
-No released fix exists yet. Use one of these fixes:
-
-- Opt into the legacy layout when installing GDK 2610. This adds the `GRDK` key, so Discovery works.
-  Microsoft has deprecated the legacy layout and removes it from the installer in the April 2027 GDK
-  ([GDK header and library directory structure](https://learn.microsoft.com/gaming/gdk/docs/gdk-dev/pc-dev/overviews/gdk-new-layout)).
-- Or do not install such an edition on a PC that builds the game. If it is installed, uninstall it.
-  Adding the XBOX extensions without the legacy layout does not help.
-
-A fixed Discovery package fixes the Editor and PC builds only.
-The console module keeps its own copy of Discovery.
-So console builds also need a Unity version whose console module has the fix.
+If you also have GDK 2610 installed, check the [GDK Discovery compatibility note and workaround](known-issues.md#gdk-discovery-fails-with-a-gdk-edition-that-has-no-grdk-key) before opening the project.
 
 ### Test a change to the PlayFab SDK
 
@@ -169,22 +136,22 @@ When it cannot make Segoe UI, LiberationSans SDF draws the text, and the Editor 
 
 ## Set up the PC for XBOX sign-in
 
-The GDK reads the PC's sandbox and the user of the Xbox app when the game signs in.
+The GDK reads the PC's sandbox and the user of the XBOX app when the game signs in.
 Set both once, before you play in the Editor or in a player.
 
-1. **Set the sandbox.** Open a GDK command prompt as administrator (in the Start menu, under Microsoft GDK), and run `XblPCSandbox /set XDKS.1`. `XDKS.1` is the sandbox that `SandboxIds` names in [`MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc). Run `XblPCSandbox /retail` to go back to the retail sandbox.
-2. **Sign in to the Xbox app.** Open the Xbox app. Sign out, then sign in with a test account of that sandbox. Do this after each change of the sandbox.
+1. **Set the sandbox.** Follow [Set the sandbox](configuration.md#set-the-sandbox) using the `SandboxIds` value in [`MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc).
+2. **Sign in to the XBOX app.** Sign out, then sign in with a test account of that sandbox. Do this after each change of the sandbox.
 
 > [!IMPORTANT]
 > NetRumble uses the simplified user model of the GDK (`AdvancedUserModel` is `false` in the game configuration).
-> The game signs in the user of the Xbox app, and it asks the player nothing.
-> When no usable account is signed in to the Xbox app, the platform can close the game before it shows an error.
-> On PC, a sign-out in the Xbox app ends the game at once with `E_GAMEUSER_SIGNED_OUT`.
+> The game signs in the user of the XBOX app, and it asks the player nothing.
+> When no usable account is signed in to the XBOX app, the platform can close the game before it shows an error.
+> On PC, a sign-out in the XBOX app ends the game at once with `E_GAMEUSER_SIGNED_OUT`.
 > If the game closes right after the sign-in starts, do steps 1 and 2 again. [Troubleshooting](troubleshooting.md) has the details.
 
 ## Play in the Editor
 
-Every build, the Editor too, signs in an XBOX user and loads the XBOX saves before any play.
+Every build, even the Editor, signs in an XBOX user and loads the XBOX saves before any play.
 No build has an offline sign-in.
 So do the steps of [Set up the PC for XBOX sign-in](#set-up-the-pc-for-xbox-sign-in) first.
 
@@ -229,12 +196,12 @@ Options opens after sign-in.
 **Controls**, in Options, the main menu or the game menu, changes the bindings of a match ([`ControlRemapping.cs`](../Assets/NetRumble/Game/Input/ControlRemapping.cs)).
 The menu keys, F1 and the View button stay fixed, so you can always reach the menus.
 
-F9 suspends the game as a console would, and F9 again resumes it.
+F9 suspends the game, and F9 again resumes it.
 A suspend ends the match and releases the saves, and the resume loads them again.
 
 ## Play online in the Editor
 
-In Play mode, Unity's GDK package starts the Xbox Gaming Runtime with the game configuration that the GDK settings name for the active build target.
+In Play mode, Unity's GDK package starts the Gaming Runtime with the game configuration that the GDK settings name for the active build target.
 [`Assets/GDKSettings.asset`](../Assets/GDKSettings.asset) names [`MicrosoftGameConfig.mgc`](../Assets/GameConfig/MicrosoftGameConfig.mgc) for Windows.
 
 Sign in as in [Play in the Editor](#play-in-the-editor).
@@ -242,7 +209,7 @@ The sign-in screen names each step: the XBOX account, PlayFab, and then your sav
 Then the main menu shows your gamertag, and online play and Leaderboards work.
 [Platform services](platform-services.md) explains each step of the sign-in.
 
-One PC is one XBOX player, so a second player needs a second PC or a console ([Multiplayer](multiplayer.md)).
+One PC is one XBOX player. A second player can join from another PC or an [authorized XBOX Series X|S development kit](console.md), using a different test account in the same sandbox ([Multiplayer](multiplayer.md)).
 When the runtime cannot start, the Console says why, and the sign-in fails, so no play mode starts.
 When the Console asks you to restart the Editor, restart it.
 
@@ -257,9 +224,8 @@ Build a player when you want to:
 
 - Run the game as it ships, with `MicrosoftGame.config` next to the `.exe`.
 - Play on a second PC, so that two XBOX players can meet online.
-- Accept an invitation from the Xbox shell. Windows starts the [registered](#register-the-pc-player) game, not the Editor.
+- Accept an invitation from the XBOX shell. Windows starts the [registered](#register-the-pc-player) game, not the Editor.
 - Make a [package](#make-a-package).
-- Build for console. The console path always starts from a build.
 
 ## Build a PC player
 
@@ -316,7 +282,7 @@ The release build method does the same check.
 ### The build check
 
 Before Unity builds a GDK player, NetRumble's build check reads the XBOX game configuration and the PlayFab settings ([`ConfigurationBuildCheck.cs`](../Assets/NetRumble/Editor/Build/ConfigurationBuildCheck.cs)).
-It runs on every route: the Editor's **Build** button, the batch methods and the console builds.
+It runs on every route: the Editor's **Build** button and the batch methods.
 When a setting is wrong, the check stops the build, and the Console lists every problem.
 The check changes no file.
 
@@ -403,7 +369,7 @@ The player runs without registration, but some XBOX features need the identity o
 Without it, XBOX profiles and invitations may not work.
 Register the output folder so that:
 
-- Windows starts the game when you accept an invitation from the Xbox shell.
+- Windows starts the game when you accept an invitation from the XBOX shell.
 - The Start menu shows the game, with its images.
 
 Close the game. Then open a GDK command prompt, and run:
@@ -464,14 +430,14 @@ The method writes the record and the manifest only when the whole build succeeds
 
 ## The build record
 
-Each batch build method writes the build record `netrumble-build.json` next to the executable ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)).
+The batch build methods write `netrumble-build.json` next to the PC executable or in the console player's output folder ([`BuildRecord.cs`](../Assets/NetRumble/Editor/Build/BuildRecord.cs)).
 It says which method built the player, from which commit, and with which build GUID.
 It holds no path of your PC and no identity.
 
 | Field | Value |
 |---|---|
 | `tool` | The build method that made the player |
-| `schemaVersion` | The version of the fields: 4, or 5 for a console development build |
+| `schemaVersion` | The version of the fields: 4 |
 | `kind` | `development` or `release` |
 | `commit` | The full commit of `HEAD` when the build started, or empty when Git gave none |
 | `commitRead` | True when Git gave the commit and the state of the working tree |
@@ -482,7 +448,6 @@ It holds no path of your PC and no identity.
 | `builtUtc` | The time of the build, in UTC |
 | `playFabSdk` | The PlayFab SDK that Unity used: its source, the Git commit of a Git package, and the Git tree ID of the copy in `Packages/microsoft.playfab.sdk` as `hash` |
 
-A console record has more fields: the changed paths, the state of `.git/info/exclude`, and the packages that Unity resolved.
 A release build always has a commit, because it refuses to build without one.
 
 ## Check each change
@@ -492,14 +457,15 @@ Run them from the repository root before you commit.
 
 | Check | Command | What it does |
 |---|---|---|
-| Every static check | `pwsh -NoProfile -File tools/build.ps1` | Runs each check below, and more. Exit codes: 0 pass, 1 a check failed, 2 a setup problem. |
+| Local build checks | `pwsh -NoProfile -File tools/build.ps1` | Checks the code and runs the Editorless build. Exit codes: 0 pass, 1 a check failed, 2 a setup problem. |
+| Documentation | `pwsh -NoProfile -File tools\check-docs.ps1 -Base origin/main` | Checks local links, headings, images, reachability and references to removed pages. |
 | The Editorless build | `pwsh -NoProfile -File tools\unity-build\Invoke-UnityBuild.ps1 -OutputDir out\unity-build` | Compiles every assembly of the project with Unity's compiler, without the Editor. A warning in a `NetRumble.*` assembly fails it. The report is in `out\unity-build\report\build-report.md`. |
 | The `.meta` files | `pwsh -NoProfile -File tools\unity-meta\Update-UnityMeta.ps1 -Root Assets` | Makes the `.meta` file of each new script, assembly definition, folder, Markdown file and shader. Add `-Check` to compare with no change. |
 | The unit tests | **Window > General > Test Runner > EditMode > Run All** | Runs the NUnit tests of [`Assets/NetRumble/Tests/EditMode`](../Assets/NetRumble/Tests/EditMode). |
 
 [`tools/build.ps1`](../tools/build.ps1) runs these steps:
 
-- It checks that no C# file names the console define, that only allowed files name `DEVELOPMENT_BUILD`, and that no line of C# in `Assets/NetRumble` is longer than 120 characters.
+- It checks that only allowed files name `DEVELOPMENT_BUILD`, and that no line of C# in `Assets/NetRumble` is longer than 120 characters.
 - It checks that the copy of the PlayFab SDK is the one that `tools/release-dependencies.json` records, with no change that no commit has.
 - It runs the Editorless build with Microsoft.Unity.Analyzers on the PlayFab adapter.
 - It checks that the release build holds no development code.
@@ -529,19 +495,18 @@ The Editor exits with 0 when each variant compiles with no error and no warning,
 
 ## Build for console
 
-A console build needs a Unity Editor with the XBOX console modules, the console GDK and two console packages.
-Only licensed XBOX developers get them.
-[Console](console.md) explains the steps.
+The sample also targets XBOX Series X|S. See [Console development](console.md) for program enrollment, Unity middleware approval, the reference GDK edition and devkit testing. The Windows build and packaging commands on this page do not produce a console player.
 
 ## Make a package
 
 You do not need a package to run or test the sample.
 A registered loose build runs as the game.
 You need a package to install the game the way players get it.
+[Package a PC game](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/packaging/overviews/packaging-getting-started-for-pc) explains PC packages.
 
 The GDK settings of this project make no package: **Create Package** and **Sideload Package** are off.
 The [release build](#build-a-release-player) refuses to build when they are on.
-The script [`tools/package/New-PcPackage.ps1`](../tools/package/New-PcPackage.ps1) makes the package of a release build with `makepkg`, the packaging tool of the GDK.
+The script [`tools/package/New-PcPackage.ps1`](../tools/package/New-PcPackage.ps1) makes the package of a release build with [makepkg](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/packaging/deployment/makepkg).
 
 Run it from the repository, at the commit of the build, with a clean working tree:
 
@@ -550,7 +515,7 @@ pwsh -NoProfile -File tools\package\New-PcPackage.ps1 -BuildFolder <release buil
 ```
 
 The script checks the build, runs the release check, leaves out the folders that must not ship, and checks each file of the layout.
-Then it runs `makepkg validate` and `makepkg pack`, and it fails unless the Submission Validator says Success.
+Then it runs `makepkg validate` and `makepkg pack`, and it fails unless the [Submission Validator](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/packaging/subval/submissionvalidator) says Success.
 The package is in the folder `package` of the output folder.
 
 The script refuses a build of another GDK edition than the validated one.
@@ -565,3 +530,4 @@ Every devkit and development PC knows that key, so the package and its upload ar
 For a package that you submit, the GDK recommends a stable key: add `-KeyFile` with your own key from `makepkg genkey`.
 Keep the key file outside the repository, the build folder and the output folder. The script refuses it there.
 Exit codes: 0 when the package is made and the validator says Success, 1 when a check or a `makepkg` step fails, 2 for a setup problem.
+[`tools/package`](../tools/package/README.md) explains the script.
