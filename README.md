@@ -5,8 +5,6 @@
   </picture>
 </p>
 
-# XBOX Unity NetRumble
-
 [![Latest release][badge-release]][link-release]
 [![License: MIT][badge-license]][link-license]
 [![Unity 6000.3][badge-unity]][link-unity]
@@ -16,6 +14,8 @@
 [![Join us on Discord][badge-discord]][link-discord]
 [![PRs welcome][badge-prs]][link-prs]
 [![Join the XBOX Developer Program][badge-devprogram]][link-devprogram]
+
+# XBOX Unity NetRumble
 
 **A multiplayer game for XBOX on PC and XBOX Series X|S, built in Unity 6 with the Microsoft Game Development Kit (GDK) and PlayFab.**
 NetRumble is a top-down space shooter.
