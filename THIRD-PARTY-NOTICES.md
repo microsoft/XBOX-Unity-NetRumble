@@ -42,10 +42,11 @@ SOFTWARE.
 ## XBOX Godot NetRumble
 
 - Project: [XBOX Godot NetRumble](https://github.com/microsoft/XBOX-Godot-NetRumble)
-- Source commit: `6db9e8e22d333535aed0ab69d0e5cdb9613832da`
+- Source commit: `6db9e8e22d333535aed0ab69d0e5cdb9613832da`, and `7f81cbb8cb43805c039818a60f470d84fcfd4ecb` for the shell images
 - Use: the game values and rules in `Assets/NetRumble/Core/` follow this project: constants, tuning values, enumerations, the weapon and pickup tables, the network message set, the admission rules, the lobby keys and the texts that tell a player why a join failed. The save file names, the save results and their texts in `Assets/NetRumble/Platform/`, and the retained connection messages in `Assets/NetRumble/Text/EnglishText.cs`, follow it too. In the game layer in `Assets/NetRumble/Game/`, the input actions, the audio buses, the randomised fire sounds, the positional sound effects and the record and settings files follow it too. Where the look or the feel of the match in MonoGame differs, the game layer follows this project: the contrails, the effect scenes, the rocket smoke, the view flash, the shot colours, the draw order, the camera and the move and fire vectors. Some files are ported from its scripts and scenes, and their first line names the source. The lit body shader, `Assets/NetRumble/Game/Resources/NetRumble/Shaders/NetRumbleLitBody.shader`, is ported from its `assets/shaders/space_object.gdshader`, and `Assets/NetRumble/Game/Rendering/BodyLighting.cs` holds the values of its two lighting materials in `assets/materials/`.
 - Art and sounds: this project holds byte-identical copies of the textures and the sounds that come from XBOX MonoGame NetRumble, in its `assets/textures/Gameplay/` and `assets/audio/` folders (SHA-256 compared).
-- Values of the game configuration: `Assets/GameConfig/MicrosoftGameConfig.mgc` uses the package identity, the publisher, the title ID, the MSA app ID and the publisher display name of its `MicrosoftGame.config`, for the multiplayer tests on its titles. No logo is copied.
+- Values of the game configuration: `Assets/GameConfig/MicrosoftGameConfig.mgc` uses the package identity, the publisher, the title ID, the MSA app ID and the publisher display name of its `MicrosoftGame.config`, for the multiplayer tests on its titles.
+- Shell images: the five images of the shell visuals in `Assets/GameConfig/`, and their copies in `Assets/GameConfig/en-US/`, are copied unchanged from its `storelogos/` folder (SHA-256 compared). `StoreLogo.png` is its `StoreLogo.png`, `Square44x44Logo.png` is its `SmallLogo.png`, `Square150x150Logo.png` is its `Logo.png`, `Square480x480Logo.png` is its `LargeLogo.png`, and `SplashScreenImage.png` is its `SplashScreen.png`.
 - README art: `docs/images/netrumble-banner-dark.png` and `docs/images/netrumble-banner-light.png` are copied unchanged from its `docs/images/` folder (SHA-256 compared). `docs/images/unity_netrumble_hero.png` is its `docs/images/godot_netrumble_hero.png` with a new title. The screenshot in it shows the sign-in screen of this project.
 - License: MIT
 
@@ -107,7 +108,7 @@ SOFTWARE.
 ## Microsoft GDK Tools for Unity
 
 - Project: Unity's package `com.unity.microsoft.gdk.tools`, version 1.7.0
-- Use: the five Shell Visuals images in `Assets/GameConfig/` are copied unchanged from the `ProjectMetadata` folder of the package: `StoreLogo.png`, `Square44x44Logo.png`, `Square150x150Logo.png`, `Square480x480Logo.png` and `SplashScreenImage.png`. They are the placeholder images of the package. Its command "Generate Shell Visuals Resources" copies the same files into a project.
+- Use: `Assets/GameConfig/Resources.resw` is the template `Resources.resw` from the `ProjectMetadata` folder of the package, with `en-US` in place of its language placeholder. `Assets/GameConfig/en-US/Resources.resw` is a copy of it. The command "Generate Shell Visuals Resources" of the package makes these files. `Assets/GameConfig/Resources.pri` holds their strings.
 - License: Unity Companion License
 
 ```text

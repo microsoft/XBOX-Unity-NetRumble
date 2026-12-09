@@ -111,7 +111,8 @@ The Gaming Runtime reads it when the game starts, so it decides which title the 
 | `AdvancedUserModel` | `false` | The simplified user model. |
 | `ShellVisuals` | `NetRumble for Unity`, `Xbox ATG`, and the images in the same folder | The game name, publisher and images shown by Windows and the console. `PublisherDisplayName` must match the publisher display name in Partner Center. |
 
-The images are the default shell visuals of Unity's GDK tools. They are placeholders: replace them for your own game.
+The images show the NetRumble logo. Each image also has a copy in `Assets/GameConfig/en-US`, and `Resources.pri` points to those copies for English.
+Replace both copies of each image for your own game.
 
 ### The simplified user model
 
@@ -397,7 +398,7 @@ Use these steps when you don't have an authorized account for the sample sandbox
 4. In Game Manager, make a PlayFab title, install the XBOX add-on for your product, and set it up as [PlayFab title settings](#playfab-title-settings) says.
 5. In Unity, select `MicrosoftGameConfig.mgc`. In its Inspector, set your identity, Store ID, MSA app ID, title ID, SCID and sandbox. Press **Apply**.
 6. If you change the **Product Name**, change the `Executable` of `MultiplayerProtocol` to match.
-7. Replace the shell images in `Assets/GameConfig` with your own, under the same names.
+7. Replace the shell images in `Assets/GameConfig` and `Assets/GameConfig/en-US` with your own, under the same names.
 8. Select `PlayFabAdapterSettings.asset`, and set **Title Id** to your PlayFab title ID.
 9. If your names differ, change the queue name in `OnlinePlay.cs`, the board name in `PlayFabLeaderboards.cs`, the presence IDs in `XboxPresence.cs` and the achievement IDs in `AchievementId.cs`.
 10. Set the PC to your sandbox, and sign in to the XBOX app with a test account ([Set the sandbox](#set-the-sandbox)).

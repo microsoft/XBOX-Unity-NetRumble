@@ -18,7 +18,6 @@ For the garbage that the PlayFab SDK makes on hot paths, see [PlayFab SDK mainte
 | The game closes at once, with no message. | The simplified user model: the system ends the game when it has no usable XBOX app user. | [Set the sandbox and sign in again](troubleshooting.md#the-game-closes-right-after-sign-in-with-no-error). |
 | The main menu says "XBOX features may be limited". Or an XBOX profile card or invite window says "Something went wrong when loading this section". | The PC copy is not registered. | [Register it](building.md#register-the-pc-player), then start it from the Start menu. |
 | Windows Defender Firewall asks about the game. | Online play opens network ports. | Allow it on private networks. |
-| The XBOX app shows Unity's default logos for the game. | The shell images are placeholders. | [Replace them](#the-shell-images-are-placeholders) for your own game. |
 
 ## Platform and SDK
 
@@ -190,12 +189,6 @@ Unity then centres the window on that monitor, and the game does not move it bac
 Drag it again to where you want it.
 
 ## Your own game
-
-### The shell images are placeholders
-
-The images in `Assets/GameConfig` (`StoreLogo.png`, `Square44x44Logo.png`, `Square150x150Logo.png`, `Square480x480Logo.png` and `SplashScreenImage.png`) are the default images of Unity's GDK tools.
-The XBOX app and Windows show them for the game.
-Replace them with your own art before you ship a game based on this sample.
 
 ### Achievements that are not published fail
 
