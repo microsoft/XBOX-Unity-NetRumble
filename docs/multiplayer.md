@@ -503,7 +503,7 @@ Each online step has a time limit, so the player never waits forever. The values
 ## Learn more
 
 - [matchmaking.md](matchmaking.md): Quick Match.
-- [leaderboards.md](leaderboards.md): the GlobalScore leaderboard.
+- [leaderboards.md](leaderboards.md): the leaderboards.
 - [platform-services.md](platform-services.md): sign-in, privileges, invitations and presence.
 - [playfab.md](playfab.md): the PlayFab adapter, one section for each feature.
 - [configuration.md](configuration.md): the PlayFab title and the PlayFab settings asset.

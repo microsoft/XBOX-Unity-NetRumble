@@ -2,11 +2,12 @@
 
 [Documentation index](README.md)
 
-This page explains the GlobalScore leaderboard of NetRumble for Unity. It covers what the game posts, when it posts, what it reads, and the title settings that you need.
+This page explains the leaderboard of NetRumble for Unity. It covers what the game posts, when it posts, what it reads, and the title settings that you need.
 
 ## At a glance
 
-- One leaderboard: `GlobalScore`, with one column, `Score`.
+- One leaderboard for each XBOX sandbox, for example `GlobalScore_XDKS_1`, with one column, `Score`.
+- The sandbox of the device chooses the board of each read and each post.
 - It holds each player's best final score from online matches.
 - The game posts only after the results of an online match, and only when the new score beats the player's best.
 - Practice never posts.
@@ -20,6 +21,7 @@ This page explains the GlobalScore leaderboard of NetRumble for Unity. It covers
 - **The post at the match results:** [`ScorePostFeed.cs`](../Assets/NetRumble/Screens/Flow/ScorePostFeed.cs).
 - **The best-score guard and the post:** [`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs).
 - **The reads of the top 10:** [`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs).
+- **The board name of each sandbox:** [`ScoreBoardNames.cs`](../Assets/NetRumble/Adapters/PlayFab/ScoreBoardNames.cs).
 - **The checks of the rows' XBOX profiles:** [`RowProfileChecks.cs`](../Assets/NetRumble/Adapters/PlayFab/RowProfileChecks.cs).
 - **The feature class of the PlayFab adapter:** [`Leaderboards/PlayerLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/PlayerLeaderboards.cs). [`Leaderboards/LeaderboardCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/LeaderboardCalls.cs) holds every SDK call of the feature.
 - **The wiring and the stand-ins:** [`GameLeaderboards.cs`](../Assets/NetRumble/Startup/GameLeaderboards.cs).
@@ -45,11 +47,11 @@ The final score of the local player is the number that goes to the leaderboard.
 
 ## Title settings
 
-Create the leaderboard in [PlayFab Game Manager](https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/gamemanager/quickstart) with these values. [PlayFab Leaderboards](https://learn.microsoft.com/en-us/xbox/playfab/community/leaderboards/) on Learn explains each setting, and [configuration.md](configuration.md) covers the whole title setup.
+Create one leaderboard for each sandbox where the game runs, in [PlayFab Game Manager](https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/gamemanager/quickstart). For example, the unmodified sample needs `GlobalScore_XDKS_1` for development, `GlobalScore_CERT` for certification, and `GlobalScore_RETAIL` for players. Give each board these values. [PlayFab Leaderboards](https://learn.microsoft.com/en-us/xbox/playfab/community/leaderboards/) on Learn explains each setting, and [configuration.md](configuration.md) covers the whole title setup.
 
 | Setting | Value |
 |---|---|
-| Name | `GlobalScore` ([`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs)) |
+| Name | `GlobalScore_` and the sandbox ID ([The board name](#the-board-name)) |
 | Kind | Standalone, not fed by a statistic |
 | Columns | One column named `Score` |
 | Entity type | `title_player_account` |
@@ -65,6 +67,29 @@ You also need one API setting:
 
 The game makes these PlayFab calls: `GetLeaderboard`, `GetLeaderboardAroundEntity` and `UpdateLeaderboardEntries`.
 
+### The board name
+
+[`ScoreBoardNames.cs`](../Assets/NetRumble/Adapters/PlayFab/ScoreBoardNames.cs) makes the name of the board from the sandbox ID of the device:
+
+- The name starts with `GlobalScore_`.
+- The sandbox ID follows. Each character that is not an ASCII letter or digit becomes `_`.
+- The name has at most 128 characters.
+
+| Sandbox | Board |
+|---|---|
+| `XDKS.1` | `GlobalScore_XDKS_1` |
+| `CERT` | `GlobalScore_CERT` |
+| `CERT.DEBUG` | `GlobalScore_CERT_DEBUG` |
+| `RETAIL` | `GlobalScore_RETAIL` |
+
+To see the sandbox ID of a PC, run `XblPCSandbox /get` in a GDK command prompt.
+
+The game reads the sandbox ID once, when the player signs in to PlayFab. If that read fails, the game does not read or post the leaderboard in that session, and the screen shows a failed read.
+
+The game does not read or write a board named `GlobalScore`. If your title has one, the game leaves it as it is.
+
+Why one board for each sandbox: the game checks the XBOX user ID of each row in the sandbox of the device ([XBOX profiles](#xbox-profiles)). [`GetTitlePlayersFromXboxLiveIDs`](https://learn.microsoft.com/en-us/rest/api/playfab/profiles/account-management/get-title-players-from-xbox-live-ids) looks up the IDs in the sandbox of the players' XBOX tokens. So a row that a player posted in another sandbox fails the check, and that row gets no **View Profile**.
+
 ## When the game posts
 
 [`ScorePostFeed.cs`](../Assets/NetRumble/Screens/Flow/ScorePostFeed.cs) posts once for each match, when an online match shows its results.
@@ -76,7 +101,7 @@ The game makes these PlayFab calls: `GetLeaderboard`, `GetLeaderboardAroundEntit
 
 ### The best-score guard
 
-`GlobalScore` keeps the **last** value that a player posts, even a lower one. So the game guards the best score itself ([`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs)):
+Each board keeps the **last** value that a player posts, even a lower one. So the game guards the best score itself ([`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs)):
 
 1. A score that is not higher than the best score that the game already knows needs no call. The game does not post it.
 2. For any other score, the game reads the player's own row, with one row around it (`GetLeaderboardAroundEntity`). It keeps the greater of that row's score and the known best.
@@ -94,7 +119,7 @@ Players post their own scores, so a player can cheat. Do not use a leaderboard t
 
 ## Reading the leaderboard
 
-[`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs) reads the top 10 rows, best first. One read runs at a time.
+[`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs) reads the top 10 rows of the board of the device's sandbox, best first. One read runs at a time.
 
 ### One read every 30 seconds
 
@@ -119,7 +144,7 @@ A read needs the player's PlayFab sign-in. A player who started the game while t
 
 For a player who signed in with an XBOX user, the PlayFab adapter writes the player's XBOX user ID into the row's metadata ([`Leaderboards/PlayerLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/PlayerLeaderboards.cs)). A read gives it back.
 
-Any client can write any text into its own row's metadata. So the XBOX user ID of a row is only a claim. The game checks each claim with the PlayFab adapter's XBOX ID owner lookup, one row at a time ([`RowProfileChecks.cs`](../Assets/NetRumble/Adapters/PlayFab/RowProfileChecks.cs)). The lookup asks PlayFab which account owns the XBOX user ID. The claim holds only when that account is the row's player. The player's own row needs no check.
+Any client can write any text into its own row's metadata. So the XBOX user ID of a row is only a claim. The game checks each claim with the PlayFab adapter's XBOX ID owner lookup, one row at a time ([`RowProfileChecks.cs`](../Assets/NetRumble/Adapters/PlayFab/RowProfileChecks.cs)). The lookup asks PlayFab which account owns the XBOX user ID, in the sandbox of the device. The claim holds only when that account is the row's player. The player's own row needs no check.
 
 A press of a row opens the actions for that player. **View Profile** shows only for a confirmed XBOX user ID. Otherwise the player reads one of these lines:
 

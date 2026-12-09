@@ -229,8 +229,9 @@ Lists of players show both ([`PlayerPictureView.cs`](../Assets/NetRumble/Screens
 
 **What the code does.**
 View Profile opens the system's profile card ([`XboxProfileCards.cs`](../Assets/NetRumble/Adapters/Xbox/XboxProfileCards.cs)).
-It is in the player actions popup of a match or lobby ([`PlayerActionsScreen.cs`](../Assets/NetRumble/Screens/Online/PlayerActionsScreen.cs)), and in the friend list ([`FriendProfilesScreen.cs`](../Assets/NetRumble/Screens/Online/FriendProfilesScreen.cs)).
+It is in the player actions popup of a match or lobby ([`PlayerActionsScreen.cs`](../Assets/NetRumble/Screens/Online/PlayerActionsScreen.cs)), in the actions of a leaderboard row ([`LeaderboardPlayerScreen.cs`](../Assets/NetRumble/Screens/Records/LeaderboardPlayerScreen.cs)), and in the friend list ([`FriendProfilesScreen.cs`](../Assets/NetRumble/Screens/Online/FriendProfilesScreen.cs)).
 It shows only for a player whose XBOX user ID the services confirmed.
+Each sandbox has its own leaderboard, so the game can confirm the XBOX user ID of each row in the sandbox of the device ([The board name](leaderboards.md#the-board-name)).
 
 **Test cases.** 047-01.
 

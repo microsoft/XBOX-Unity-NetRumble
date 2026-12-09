@@ -52,9 +52,9 @@ The [glossary](glossary.md) explains the XBOX, Microsoft Game Development Kit (G
 
 ## Leaderboards and score posting
 
-- **Prerequisites:** A signed-in PlayFab session, and the leaderboard `GlobalScore` on the title ([leaderboards](leaderboards.md)).
+- **Prerequisites:** A signed-in PlayFab session, and the leaderboard of the device's sandbox on the title, for example `GlobalScore_XDKS_1` ([leaderboards](leaderboards.md)).
 - **Action:** Choose **Leaderboards** to read the top rows. Finish an online match with a score to post it.
-- **Source / API:** [`GameLeaderboards.cs`](../Assets/NetRumble/Startup/GameLeaderboards.cs) wires the PlayFab feature or its stand-in. [`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs) reads the top 10 rows of `GlobalScore`, at most once each 30 seconds, and checks the rows' XBOX user IDs. [`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs) posts a score only when it is higher than the player's best. The calls go through [`LeaderboardCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/LeaderboardCalls.cs).
+- **Source / API:** [`GameLeaderboards.cs`](../Assets/NetRumble/Startup/GameLeaderboards.cs) wires the PlayFab feature or its stand-in. [`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs) reads the top 10 rows of the board of the device's sandbox, at most once each 30 seconds, and checks the rows' XBOX user IDs. [`PlayFabScorePosts.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabScorePosts.cs) posts a score only when it is higher than the player's best. The calls go through [`LeaderboardCalls.cs`](../Assets/NetRumble/Adapters/PlayFab/Leaderboards/LeaderboardCalls.cs).
 - **Observable outcome:** The screen says "Loading…", then shows one row for each player with the rank, the name and the score. **Refresh** stays off for 30 seconds after each read. After an online match, the screen says where the last score submission is. Practice posts no score.
 - **Unavailable or failure:** The offline state, no PlayFab sign-in, or a title that denies the client API stop a post, and each has its own outcome.
 

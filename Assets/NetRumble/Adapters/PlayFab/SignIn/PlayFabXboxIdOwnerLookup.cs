@@ -213,6 +213,13 @@ namespace NetRumble.Adapters.PlayFab.SignIn
             _sandboxRead = KitResult.Failure(KitErrorCode.InvalidState);
         }
 
+        [HotPath]
+        internal KitResult ReadSandboxId(out string sandboxId)
+        {
+            sandboxId = _sandboxId;
+            return _sandboxRead;
+        }
+
         // Gives the answers of the ended PlayFab calls to the lookup. The PlayerSignIn calls it in its pump step.
         [HotPath]
         internal void TakeAnswers() => _calls.DeliverEnded(this);

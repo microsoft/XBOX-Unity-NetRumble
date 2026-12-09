@@ -77,7 +77,7 @@ You do not need to read this page from start to end. Skim it once, then come bac
 | **protocol activation** | Starting or waking the game through a URI. The `MultiplayerProtocol` entry of `MicrosoftGame.config` turns it on for invitations on PC. |
 | **rich presence** | The short text that friends see, such as "Playing a Game". The game picks one of the strings that Partner Center holds. |
 | **recent players** | The XBOX list of players that a player met in a match. |
-| **leaderboard** | A ranked list on the PlayFab title. The sample uses one board, `GlobalScore`. |
+| **leaderboard** | A ranked list on the PlayFab title. The sample uses one board for each XBOX sandbox, for example `GlobalScore_XDKS_1`. |
 
 ## Saves
 

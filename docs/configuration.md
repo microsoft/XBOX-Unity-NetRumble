@@ -275,11 +275,13 @@ See [Matchmaking](matchmaking.md) and [PlayFab matchmaking queues](https://learn
 
 ### The leaderboard
 
-[`PlayFabLeaderboards.cs`](../Assets/NetRumble/Adapters/PlayFab/PlayFabLeaderboards.cs) uses one board, `GlobalScore`:
+The game uses one board for each XBOX sandbox. [`ScoreBoardNames.cs`](../Assets/NetRumble/Adapters/PlayFab/ScoreBoardNames.cs) makes its name from the sandbox ID of the device: `GlobalScore_`, then the sandbox ID with each character that is not a letter or a digit changed to `_` ([The board name](leaderboards.md#the-board-name)).
+Create a board for each sandbox where the game runs. The unmodified sample needs `GlobalScore_XDKS_1`, `GlobalScore_CERT` and `GlobalScore_RETAIL`.
+Give each board these settings:
 
 | Setting | Value |
 |---|---|
-| Name | `GlobalScore` |
+| Name | `GlobalScore_` and the sandbox ID, for example `GlobalScore_XDKS_1` |
 | Source | Standalone. No statistic feeds it. |
 | Entity type | `title_player_account` |
 | Columns | One column, `Score` |
@@ -399,7 +401,7 @@ Use these steps when you don't have an authorized account for the sample sandbox
 6. If you change the **Product Name**, change the `Executable` of `MultiplayerProtocol` to match.
 7. Replace the shell images in `Assets/GameConfig` with your own, under the same names.
 8. Select `PlayFabAdapterSettings.asset`, and set **Title Id** to your PlayFab title ID.
-9. If your names differ, change the queue name in `OnlinePlay.cs`, the board name in `PlayFabLeaderboards.cs`, the presence IDs in `XboxPresence.cs` and the achievement IDs in `AchievementId.cs`.
+9. If your names differ, change the queue name in `OnlinePlay.cs`, the board name prefix in `ScoreBoardNames.cs`, the presence IDs in `XboxPresence.cs` and the achievement IDs in `AchievementId.cs`.
 10. Set the PC to your sandbox, and sign in to the XBOX app with a test account ([Set the sandbox](#set-the-sandbox)).
 11. Restart the Editor, then press **Play** and press any key.
 12. Build a player. The [build check](#the-build-check) stops the build if a value is missing or does not match.
@@ -455,7 +457,7 @@ The development and release build methods add their own checks ([Build and run](
 | XBOX add-on | Game Manager | Installed for your XBOX title |
 | Lobby and Party | Game Manager | On |
 | Quick Match queue | Game Manager | `unitynr_q` |
-| Leaderboard | Game Manager | `GlobalScore` |
+| Leaderboards | Game Manager | One for each sandbox, for example `GlobalScore_XDKS_1` |
 | Client leaderboard writes | Game Manager, API Features | `UpdateLeaderboardEntries` allowed |
 | Achievements | Partner Center | IDs `1` to `10`, published to the sandbox |
 | Rich presence | Partner Center | `RP_IN_MENU`, `RP_IN_LOBBY`, `RP_IN_GAME` |

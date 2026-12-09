@@ -1,4 +1,4 @@
-// NetRumble's leaderboard over the PlayFab adapter's leaderboards: the top 10 rows of GlobalScore, read at most once
+// NetRumble's leaderboard over the PlayFab adapter's leaderboards: the top 10 rows, read at most once
 // each 30 s. Ported from Godot NetRumble leaderboard_service.gd and services.gd.
 #nullable enable
 
@@ -19,7 +19,7 @@ namespace NetRumble.Adapters.PlayFab
 {
     /// <summary>
     /// NetRumble's leaderboard (<see cref="ILeaderboardReader"/>) over the PlayFab adapter's leaderboards
-    /// (<see cref="PlayerLeaderboards"/>): the first 10 rows of the title's GlobalScore leaderboard, best first.
+    /// (<see cref="PlayerLeaderboards"/>): the first 10 rows of the title's leaderboard, best first.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -79,9 +79,6 @@ namespace NetRumble.Adapters.PlayFab
     /// </remarks>
     public sealed class PlayFabLeaderboards : ILeaderboardReader, IDisposable
     {
-        /// <summary>The title's leaderboard of the best scores, with one score column, as in Godot.</summary>
-        internal const string BoardName = "GlobalScore";
-
         // The number of rows that a read asks for, as in Godot.
         private const int TopCount = 10;
 
@@ -162,7 +159,7 @@ namespace NetRumble.Adapters.PlayFab
         }
 
         /// <summary>
-        /// The posts of the scores of online matches to GlobalScore, through the same leaderboards of the PlayFab
+        /// The posts of the scores of online matches, through the same leaderboards of the PlayFab
         /// adapter.
         /// </summary>
         public PlayFabScorePosts Posts => _posts;
@@ -372,7 +369,13 @@ namespace NetRumble.Adapters.PlayFab
 
         private void StartRead()
         {
-            var started = _leaderboards.ReadTop(BoardName, _page, TopCount, out var operation);
+            var started = ScoreBoardNames.ForSession(_signIn, out var board);
+            var operation = default(OperationHandle);
+
+            if (started.Succeeded)
+            {
+                started = _leaderboards.ReadTop(board, _page, TopCount, out operation);
+            }
 
             if (started.Failed)
             {

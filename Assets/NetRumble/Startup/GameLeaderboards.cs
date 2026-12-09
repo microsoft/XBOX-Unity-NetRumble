@@ -16,7 +16,7 @@ namespace NetRumble.Startup
     /// the posts of the scores of online matches, and their last submission, which that screen shows.
     /// </summary>
     /// <remarks>
-    /// When the PlayFab adapter runs, all three are PlayFab's GlobalScore (<see cref="PlayFabLeaderboards"/>), and the
+    /// When the PlayFab adapter runs, all three are PlayFab's (<see cref="PlayFabLeaderboards"/>), and the
     /// end of each read, each answer given again within the wait of the reads, the end of the checks of its rows and
     /// of each post writes its outcome line. Otherwise, the reader says that this build does not have the feature,
     /// a post goes nowhere, and the screen shows no submission. Call <see cref="Update"/> once a frame on the
@@ -52,10 +52,6 @@ namespace NetRumble.Startup
         /// <summary>The last submission of the signed-in player, which the Leaderboards screen shows.</summary>
         public IScoreSubmissions Submissions { get; }
 
-        /// <summary>
-        /// Starts PlayFab's GlobalScore after the PlayFab adapter and the sign-in services,
-        /// or the stand-ins when it cannot start, and writes the line of the start.
-        /// </summary>
         /// <param name="playFab">The host of the PlayFab adapter, after its start.</param>
         /// <param name="onlineSignIn">The player's sign-in to PlayFab,
         /// which a read asks for when the player has none, and which a post needs.</param>
