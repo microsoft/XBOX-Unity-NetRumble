@@ -187,7 +187,7 @@ SDK calls, in [`LeaderboardCalls`](../Assets/NetRumble/Adapters/PlayFab/Leaderbo
 
 What to watch for:
 
-- The leaderboard is named `GlobalScore`. The game reads its top 10 rows.
+- Each XBOX sandbox has its own leaderboard, for example `GlobalScore_XDKS_1` ([`ScoreBoardNames`](../Assets/NetRumble/Adapters/PlayFab/ScoreBoardNames.cs)). The game reads its top 10 rows.
 - The game reads the leaderboard at most once every 30 seconds.
 - The game posts a score only when it is higher than the player's best.
 - When the leaderboards cannot start, [`GameLeaderboards`](../Assets/NetRumble/Startup/GameLeaderboards.cs) gives stand-ins. The reader answers each read as unavailable, so the Leaderboards screen says that this build does not have the feature. The stand-in poster posts nothing.

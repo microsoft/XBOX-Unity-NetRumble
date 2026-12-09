@@ -350,7 +350,7 @@ namespace NetRumble.Startup
             online.SystemWindowClosed += unregisteredCopy.Report;
             unregisteredCopy.Shown += PlatformOutcomes.UnregisteredCopyNoticeShown;
 
-            // The leaderboard of the best scores is PlayFab's GlobalScore when the PlayFab adapter runs:
+            // The leaderboard of the best scores is PlayFab's when the PlayFab adapter runs:
             // the Leaderboards screen reads it, and each finished online match posts the player's score to it.
             // A visit of the screen starts the PlayFab sign-in of a player who has none yet; a post never does.
             // Without the PlayFab adapter, the screen says that this build does not have the feature.

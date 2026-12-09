@@ -237,6 +237,9 @@ namespace NetRumble.Adapters.PlayFab.SignIn
             get => _lookup;
         }
 
+        [HotPath]
+        internal KitResult ReadSandboxId(out string sandboxId) => _lookup.ReadSandboxId(out sandboxId);
+
         /// <summary>
         /// Gets a value that tells whether the sign-in may still use the game's Xbox user.
         /// </summary>

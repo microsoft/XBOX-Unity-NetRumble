@@ -439,7 +439,7 @@ Then search the start-up log for the step that failed, and restart the game.
 **Cause.** One of these:
 
 - The title does not let clients call `UpdateLeaderboardEntries`. The call fails with `0x89235472`, and the adapter reports `ClientAccessDenied`.
-- The title has no leaderboard `GlobalScore`, or its settings differ.
+- The title has no leaderboard for the sandbox of the device, for example `GlobalScore_XDKS_1`, or its settings differ.
 - The score is not higher than your best. Then the game says so, and does not post it. This is by design.
 - The match was Practice. Practice never posts a score.
 

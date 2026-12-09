@@ -1,4 +1,4 @@
-// NetRumble's score posts to GlobalScore over the PlayFab adapter, only when a score is higher than the player's best.
+// NetRumble's score posts over the PlayFab adapter, only when a score is higher than the player's best.
 // Ported from Godot NetRumble leaderboard_service.gd and services.gd.
 #nullable enable
 
@@ -37,12 +37,11 @@ namespace NetRumble.Adapters.PlayFab
     /// <summary>
     /// NetRumble's score posts (<see cref="IScorePoster"/>, <see cref="IScoreSubmissions"/>) over the PlayFab adapter's
     /// leaderboards (<see cref="PlayerLeaderboards"/>): the final score of the local player of each finished online
-    /// match goes to the title's GlobalScore leaderboard, only when it is higher than the player's best score there.
+    /// match goes to the title's leaderboard, only when it is higher than the player's best score there.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <b>The guard.</b> GlobalScore keeps the last score that a player posts, also a lower one.
-    /// So, as in Godot, the poster posts only a score that is higher than the player's best score.
+    /// <b>The guard.</b> As in Godot, the poster posts only a score that is higher than the player's best score.
     /// A score that is not higher than the best score that the poster knows already needs no call.
     /// Every other score reads the player's own row first, with one row around it, and keeps the greater of the
     /// published score and the known best. A failed read posts nothing, and so does a page with rows that holds no
@@ -211,11 +210,13 @@ namespace NetRumble.Adapters.PlayFab
                 return;
             }
 
-            var started = _leaderboards.ReadAroundPlayer(
-                PlayFabLeaderboards.BoardName,
-                _ownRows,
-                SurroundingCount,
-                out var operation);
+            var started = ScoreBoardNames.ForSession(_signIn, out var board);
+            var operation = default(OperationHandle);
+
+            if (started.Succeeded)
+            {
+                started = _leaderboards.ReadAroundPlayer(board, _ownRows, SurroundingCount, out operation);
+            }
 
             if (started.Failed)
             {
@@ -284,7 +285,13 @@ namespace NetRumble.Adapters.PlayFab
 
             _restoreHasBest = TryGetKnownBest(post.Owner, out _restoreBest);
             SetKnownBest(post.Owner, post.Score);
-            var started = _leaderboards.SubmitScore(PlayFabLeaderboards.BoardName, post.Score, out var operation);
+            var started = ScoreBoardNames.ForSession(_signIn, out var board);
+            var operation = default(OperationHandle);
+
+            if (started.Succeeded)
+            {
+                started = _leaderboards.SubmitScore(board, post.Score, out operation);
+            }
 
             if (started.Failed)
             {
