@@ -47,3 +47,14 @@ jobs:
       - name: Check the release dependencies
         shell: pwsh
         run: .\tools\check-release-deps.ps1
+
+  # tools/versions.json matches the files that hold each version, and its schema.
+  versions:
+    name: Versions file
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check the versions file
+        shell: pwsh
+        run: .\tools\update-versions.ps1 -Check

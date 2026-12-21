@@ -1,0 +1,41 @@
+{
+  "about": "Written by tools/update-versions.ps1. Do not edit it. Change the file that holds the version, then run pwsh tools/update-versions.ps1.",
+  "schemaVersion": 1,
+  "sample": "netrumble-unity",
+  "engine": {
+    "name": "unity",
+    "version": "6000.3.25f1"
+  },
+  "gdk": {
+    "floor": 260400
+  },
+  "middleware": [
+    {
+      "name": "PlayFabSDK_Unity",
+      "source": "https://github.com/PlayFab/PlayFabSDK_Unity",
+      "version": "4.0.0",
+      "commit": "3279a475adac60bb4379888f2f9842e1084937df",
+      "tree": "48c4cf37228fe50924992e46ced013761eca5beb"
+    },
+    {
+      "name": "com.unity.microsoft.gdk",
+      "source": "https://packages.unity.com",
+      "version": "1.7.0"
+    },
+    {
+      "name": "com.unity.microsoft.gdk.discovery",
+      "source": "https://packages.unity.com",
+      "version": "1.3.0"
+    },
+    {
+      "name": "com.unity.microsoft.gdk.tools",
+      "source": "https://packages.unity.com",
+      "version": "1.7.0"
+    }
+  ],
+  "titles": {
+    "xbox": "62EFE1CD",
+    "playfab": "17C9B6",
+    "identity": "41336MicrosoftATG.UnityNetRumble"
+  }
+}

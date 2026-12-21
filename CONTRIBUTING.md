@@ -40,7 +40,7 @@ This is a teaching sample, so clear code is a feature, and we review it as one.
    The Console must show no compile errors, and your change must add no warnings.
 
 2. **Run the repository checks.** For documentation, run `pwsh -File tools\check-docs.ps1 -Base origin/main`. For code, run `tools\build.ps1`.
-   CI runs the `.meta` check, `tools\build.ps1 -StaticOnly` and `tools\check-release-deps.ps1` on each pull request.
+   CI runs the `.meta` check, `tools\build.ps1 -StaticOnly`, `tools\check-release-deps.ps1` and `tools\update-versions.ps1 -Check` on each pull request.
    [Repository checks](tools/repository-checks.md) and [the checks of each change](docs/building.md#check-each-change) say what each check does.
 
 3. **Test your change by hand.** Play the affected path in the [Editor or PC player](docs/building.md). For console-specific changes, use the [authorized console test tier](docs/manual-test-plan.md#tier-4-console) if you have access.

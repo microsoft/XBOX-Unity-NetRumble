@@ -5,7 +5,7 @@
 
 There are three kinds of checks:
 
-- **CI runs the checks that need only Git and PowerShell.** They are the Unity `.meta` files, the static steps of `build.ps1` and the release dependencies. CI runs them on pushes to `main`, pull requests and manual workflow runs ([`ci.yml`](../.github/workflows/ci.yml)).
+- **CI runs the checks that need only Git and PowerShell.** They are the Unity `.meta` files, the static steps of `build.ps1`, the release dependencies and the versions file. CI runs them on pushes to `main`, pull requests and manual workflow runs ([`ci.yml`](../.github/workflows/ci.yml)).
 - **The documentation check runs locally.** Like the CI checks, it needs no Unity Editor, SDK or secrets.
 - **The build checks.** They compile the project with your Unity install, so they run only on your PC ([`build.ps1`](build.ps1)).
 
@@ -36,13 +36,14 @@ When preparing a pull request, use `-Base origin/main` to check tracked text fil
 
 ## The CI checks
 
-[`ci.yml`](../.github/workflows/ci.yml) runs three jobs on `windows-latest` with PowerShell 7:
+[`ci.yml`](../.github/workflows/ci.yml) runs four jobs on `windows-latest` with PowerShell 7:
 
 | Job | Command | What it checks |
 |---|---|---|
 | Unity `.meta` files | `.\tools\unity-meta\Update-UnityMeta.ps1 -Check` | Each file and folder in `Assets` has a valid `.meta` file ([below](#the-meta-files-unity-metaupdate-unitymetaps1)). |
 | Static build checks | `.\tools\build.ps1 -StaticOnly` | Steps 1 to 5 of [the build checks](#the-build-checks-buildps1): platform defines, development code, line length, the PlayFab SDK pin and GDK Discovery. |
 | Release dependencies | `.\tools\check-release-deps.ps1` | Every package comes from a public release or from the repository ([Release dependencies](#release-dependencies)). |
+| Versions file | `.\tools\update-versions.ps1 -Check` | `tools/versions.json` is up to date and matches its schema ([The versions file](#the-versions-file)). |
 
 The other steps of `build.ps1` need a Unity install, so CI does not run them.
 
@@ -132,6 +133,31 @@ Steps 2 and 9 of `build.ps1` check this rule.
 [`check-release-deps.ps1`](check-release-deps.ps1) is not part of `build.ps1`. CI runs it on each pull request.
 It checks that every package of the project comes from a public release or from the repository.
 [PlayFab SDK maintenance](../docs/sdk-maintenance.md#the-release-dependency-check) explains it.
+
+## The versions file
+
+[`versions.json`](versions.json) lists the versions that NetRumble builds with, in one short file for tools to read.
+[`versions.schema.json`](versions.schema.json) describes its form.
+Do not edit `versions.json`. [`update-versions.ps1`](update-versions.ps1) writes it from the files that hold each version:
+
+| Field | Source |
+|---|---|
+| `engine` | `ProjectSettings/ProjectVersion.txt` |
+| `gdk.floor` | `minimumGdkEdition` in [`release-dependencies.json`](release-dependencies.json) |
+| `middleware` | The PlayFab SDK record in `release-dependencies.json`, the version in `Packages/microsoft.playfab.sdk/package.json`, and the `com.unity.microsoft.gdk` packages in `Packages/manifest.json` |
+| `titles` | The `TitleId` and `Identity` of `Assets/GameConfig/MicrosoftGameConfig.mgc`, and the PlayFab title ID in `PlayFabAdapterSettings.asset` |
+
+After you change one of these files, run the script, and commit `versions.json`:
+
+```powershell
+pwsh tools/update-versions.ps1
+```
+
+With `-Check`, the script changes nothing. It fails when:
+
+- `versions.json` is not the file that the script would write;
+- the versions do not match the schema, for example when the GDK floor is below edition 260400, the lowest edition that the schema allows;
+- `README.md` does not name the Unity version of `ProjectVersion.txt`.
 
 ## Tool pages
 

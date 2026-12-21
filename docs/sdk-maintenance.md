@@ -42,7 +42,8 @@ Use these steps when you take a new commit of `PlayFab/PlayFabSDK_Unity`.
 
 1. Close the Unity Editor.
 2. Put the new commit in `Packages/microsoft.playfab.sdk`: do the steps of [Take a new commit of the SDK](#take-a-new-commit-of-the-sdk).
-3. Run `git rev-parse HEAD:Packages/microsoft.playfab.sdk`. Write the tree ID that it prints as `hash` in [`tools/release-dependencies.json`](../tools/release-dependencies.json), and commit the file.
+3. Run `git rev-parse HEAD:Packages/microsoft.playfab.sdk`. Write the tree ID that it prints as `hash` in [`tools/release-dependencies.json`](../tools/release-dependencies.json).
+   Run `pwsh tools/update-versions.ps1` ([The versions file](../tools/repository-checks.md#the-versions-file)), and commit both files.
    It is the same tree ID that `git rev-parse "<commit>^{tree}"` prints for the new commit.
 4. When the `dependencies` of the copy's `package.json` change, open the project in the Editor, and let Unity update [`Packages/packages-lock.json`](../Packages/packages-lock.json).
 5. Run [`tools/build.ps1`](../tools/build.ps1).
