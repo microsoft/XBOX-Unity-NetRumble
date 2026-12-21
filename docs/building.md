@@ -470,7 +470,9 @@ Run them from the repository root before you commit.
 - It runs the Editorless build with Microsoft.Unity.Analyzers on the PlayFab adapter.
 - It checks that the release build holds no development code.
 - It runs the allocation gate, which fails when a hot path of the game can make garbage.
-- It runs the EditMode tests in a batch Editor. It skips them with `-SkipEditModeTests`, when no Editor of the project's version is installed, or when an Editor has the project open. The results go to `tools/unity-build/out/editmode-tests/results.xml`.
+- It runs the EditMode tests in a batch Editor. It skips them with `-SkipEditModeTests`, when no Editor of the project's version is installed, or when an Editor has the project open. `-RequireEditModeTests` makes a missing Editor an error. The results go to `tools/unity-build/out/editmode-tests/results.xml`.
+
+`tools/build.ps1 -StaticOnly` runs only the checks that need no Unity, .NET SDK or GDK. CI runs it on each pull request.
 
 [Repository checks](../tools/repository-checks.md) explains each check and how to fix a failure.
 

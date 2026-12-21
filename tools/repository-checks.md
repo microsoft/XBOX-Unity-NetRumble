@@ -5,8 +5,8 @@
 
 There are three kinds of checks:
 
-- **CI checks Unity `.meta` files.** It runs on pushes to `main`, pull requests and manual workflow runs ([`ci.yml`](../.github/workflows/ci.yml)).
-- **The documentation check runs locally.** Like the `.meta` check, it needs no Unity Editor, SDK or secrets.
+- **CI runs the checks that need only Git and PowerShell.** They are the Unity `.meta` files, the static steps of `build.ps1` and the release dependencies. CI runs them on pushes to `main`, pull requests and manual workflow runs ([`ci.yml`](../.github/workflows/ci.yml)).
+- **The documentation check runs locally.** Like the CI checks, it needs no Unity Editor, SDK or secrets.
 - **The build checks.** They compile the project with your Unity install, so they run only on your PC ([`build.ps1`](build.ps1)).
 
 Run the metadata and documentation checks before you push:
@@ -34,7 +34,19 @@ Test your change by hand with the [manual test plan](../docs/manual-test-plan.md
 
 When preparing a pull request, use `-Base origin/main` to check tracked text files for references to Markdown pages removed by the change. Omit `-Base` to check the current tree without a comparison. The check is offline: open changed external links separately and confirm they reach the intended public page or section.
 
-## The CI check: `unity-meta/Update-UnityMeta.ps1`
+## The CI checks
+
+[`ci.yml`](../.github/workflows/ci.yml) runs three jobs on `windows-latest` with PowerShell 7:
+
+| Job | Command | What it checks |
+|---|---|---|
+| Unity `.meta` files | `.\tools\unity-meta\Update-UnityMeta.ps1 -Check` | Each file and folder in `Assets` has a valid `.meta` file ([below](#the-meta-files-unity-metaupdate-unitymetaps1)). |
+| Static build checks | `.\tools\build.ps1 -StaticOnly` | Steps 1 to 5 of [the build checks](#the-build-checks-buildps1): platform defines, development code, line length, the PlayFab SDK pin and GDK Discovery. |
+| Release dependencies | `.\tools\check-release-deps.ps1` | Every package comes from a public release or from the repository ([Release dependencies](#release-dependencies)). |
+
+The other steps of `build.ps1` need a Unity install, so CI does not run them.
+
+## The `.meta` files: `unity-meta/Update-UnityMeta.ps1`
 
 Unity needs a `.meta` file for each file and folder in `Assets`.
 The `.meta` file holds the asset's GUID, and scenes and prefabs link assets by that GUID.
@@ -51,9 +63,6 @@ It skips the names that Unity ignores: names that start with a dot or end with a
 The check also fails on a `.meta` file with no asset, a `.meta` file with no valid GUID, and two `.meta` files with the same GUID.
 The script never changes or deletes an existing `.meta` file.
 When you delete or move an asset, delete or move its `.meta` file with it.
-
-The Unity `.meta` job runs this check on `windows-latest` with PowerShell 7 ([`ci.yml`](../.github/workflows/ci.yml)).
-The build checks need a Unity install, so CI does not run them.
 
 ## The build checks: `build.ps1`
 
@@ -75,7 +84,7 @@ The summary at the end marks each step that did not run as "skipped".
 | 8 | Editorless build | [`unity-build/Invoke-UnityBuild.ps1`](unity-build/Invoke-UnityBuild.ps1) compiles the project's script assemblies with the Roslyn compiler of your Unity install, without the Editor. It builds each profile of [`profiles.json`](unity-build/profiles.json) that is part of "all": the GDK player, the GDK development player and the Editor. The PlayFab adapter compiles with Microsoft.Unity.Analyzers, and an analyzer warning fails the build. |
 | 9 | Release check | [`release-check/Invoke-ReleaseCheck.ps1`](release-check/Invoke-ReleaseCheck.ps1) `-Command code` checks that the development assemblies keep their define constraint, that the release profile skips them, and that no release assembly holds a development type. With `-Base`, it also checks that no type that was development code at the base reaches a release assembly. |
 | 10 | Allocation gate | [`alloc-gate/run-gate.ps1`](alloc-gate/run-gate.ps1) runs once for the GDK player profile and once for the GDK development player profile. It fails when a method marked `[HotPath]`, or code that it calls, can allocate managed memory that the allow list does not permit ([The allocation gate](../docs/sdk-maintenance.md#the-allocation-gate)). |
-| 11 | EditMode tests | A batch Unity Editor runs the tests of `Assets/NetRumble/Tests/EditMode`. The step is skipped with `-SkipEditModeTests`, when no Editor of the project's version is installed, or when an open Editor holds the project. Then run the tests in the Test Runner. |
+| 11 | EditMode tests | A batch Unity Editor runs the tests of `Assets/NetRumble/Tests/EditMode`. The step is skipped with `-SkipEditModeTests`, when no Editor of the project's version is installed, or when an open Editor holds the project. Then run the tests in the Test Runner. With `-RequireEditModeTests`, a missing or busy Editor is an error instead. An Editor that runs longer than `-EditModeTimeoutMinutes` is stopped with its child processes, and the step is an error. |
 
 `build.ps1` takes these parameters:
 
@@ -83,7 +92,10 @@ The summary at the end marks each step that did not run as "skipped".
 |---|---|
 | `-UnityDataDir <path to Editor\Data>` | Use a Unity install outside the Unity Hub folder. |
 | `-Base <commit>` | The base of the release check's base rule. The default is `origin/main`. |
+| `-StaticOnly` | Run steps 1 to 5 only. They need Git and PowerShell, and no Unity, .NET SDK or GDK. |
 | `-SkipEditModeTests` | Run every static check, but start no Editor for the EditMode tests. |
+| `-RequireEditModeTests` | Fail with exit code 2 when no Editor can run the EditMode tests, instead of skipping them. Use it on a build machine. |
+| `-EditModeTimeoutMinutes <minutes>` | The longest time that the Editor may run the EditMode tests. The default is 60. |
 
 You need:
 
@@ -117,7 +129,7 @@ Steps 2 and 9 of `build.ps1` check this rule.
 
 ## Release dependencies
 
-[`check-release-deps.ps1`](check-release-deps.ps1) is not part of `build.ps1`.
+[`check-release-deps.ps1`](check-release-deps.ps1) is not part of `build.ps1`. CI runs it on each pull request.
 It checks that every package of the project comes from a public release or from the repository.
 [PlayFab SDK maintenance](../docs/sdk-maintenance.md#the-release-dependency-check) explains it.
 

@@ -70,7 +70,7 @@ The repository root is the Unity project. Unity reads only `Assets`, `Packages` 
 ```text
 XBOX-Unity-NetRumble/                   the repository root and the Unity project
   .github/copilot-instructions.md       this hub
-  .github/workflows/ci.yml              checks Unity .meta files
+  .github/workflows/ci.yml              the CI: the .meta files, the static build checks and the release dependencies
   .github/ISSUE_TEMPLATE/               the bug report form and the contact links
   README.md                             what NetRumble holds, how to play Practice, and how to build it
   LICENSE, CODE_OF_CONDUCT.md           the MIT license and the Microsoft code of conduct
