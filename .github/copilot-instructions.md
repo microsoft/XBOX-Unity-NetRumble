@@ -47,6 +47,7 @@ These documents and tools are in this repository:
 
 `Packages/manifest.json` pins the package versions, and `ProjectSettings/ProjectVersion.txt` pins the Editor version.
 This table names the parts only, so each version lives in one place.
+`tools/update-versions.ps1` copies the versions into `tools/versions.json` for tools to read. Do not edit that file.
 
 | Concern | What we use | Version pinned in |
 |---|---|---|
@@ -70,7 +71,8 @@ The repository root is the Unity project. Unity reads only `Assets`, `Packages` 
 ```text
 XBOX-Unity-NetRumble/                   the repository root and the Unity project
   .github/copilot-instructions.md       this hub
-  .github/workflows/ci.yml              checks Unity .meta files
+  .github/workflows/ci.yml              the CI: the .meta files, the static build checks, the release dependencies and
+                                        the versions file
   .github/ISSUE_TEMPLATE/               the bug report form and the contact links
   README.md                             what NetRumble holds, how to play Practice, and how to build it
   LICENSE, CODE_OF_CONDUCT.md           the MIT license and the Microsoft code of conduct
@@ -99,6 +101,8 @@ XBOX-Unity-NetRumble/                   the repository root and the Unity projec
     console-overlay/                    local dependencies for authorized console developers
     gdk-setup/                          the check of the GDK edition and libraries of a PC (warnings only)
     check-release-deps.ps1              the check that the game depends only on released software
+    update-versions.ps1                 writes versions.json from the files that hold each version, and checks it
+    versions.json, versions.schema.json the versions that NetRumble builds with, and the form of that file
     shared/                             helpers that several tools share
 ```
 

@@ -9,8 +9,8 @@ on:
 permissions:
   contents: read
 
-# Each job is plain text analysis: no Unity Editor, no SDK and no secrets.
-# The build checks in tools/build.ps1 need a Unity install, so they stay a local check.
+# Each job needs only Git and PowerShell: no Unity Editor, no SDK and no secrets.
+# The other build checks in tools/build.ps1 need a Unity install, so they stay a local check.
 jobs:
   # Unity needs a .meta file for each file and folder in Assets. A missing one loses its
   # GUID on the next import, and every scene or prefab that links the file breaks.
@@ -23,3 +23,38 @@ jobs:
       - name: Check the .meta files
         shell: pwsh
         run: .\tools\unity-meta\Update-UnityMeta.ps1 -Check
+
+  # The steps of tools/build.ps1 that read only text and Git: platform defines, development
+  # code, line length, the PlayFab SDK pin and GDK Discovery.
+  static:
+    name: Static build checks
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Run the static build checks
+        shell: pwsh
+        run: .\tools\build.ps1 -StaticOnly
+
+  # Every package comes from a public release or from the repository, and the GDK edition
+  # agrees with the README and the build docs.
+  release-deps:
+    name: Release dependencies
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check the release dependencies
+        shell: pwsh
+        run: .\tools\check-release-deps.ps1
+
+  # tools/versions.json matches the files that hold each version, and its schema.
+  versions:
+    name: Versions file
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check the versions file
+        shell: pwsh
+        run: .\tools\update-versions.ps1 -Check

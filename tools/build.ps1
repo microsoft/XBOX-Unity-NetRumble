@@ -28,8 +28,10 @@
     9. The EditMode tests: the Unity Editor runs NetRumble.Tests.EditMode in batch mode. The first run imports the
        project, so it takes several minutes. The step is skipped with -SkipEditModeTests, when no Editor is installed for
        ProjectVersion.txt, or when an open Editor holds the project's Temp\UnityLockfile. Then run the tests in the
-       Test Runner.
+       Test Runner. With -RequireEditModeTests, a missing or busy Editor is an error instead.
+       An Editor that runs longer than -EditModeTimeoutMinutes is stopped, with its child processes.
     A step runs only when every step before it passed. The script ends with one summary.
+    With -StaticOnly, the script stops after GDK Discovery. Those steps need only Git and PowerShell.
 
     Exit codes: 0 = every check passed; 1 = a check failed; 2 = configuration or environment error.
     Works in Windows PowerShell 5.1 and PowerShell 7.
@@ -41,12 +43,26 @@
 
 .PARAMETER Base
     The Git revision whose development code the release check compares with. The default is origin/main.
+
+.PARAMETER StaticOnly
+    Runs only the checks that need no Unity, .NET SDK or GDK: the platform defines, the development code, the line
+    length, the PlayFab SDK pin and GDK Discovery.
+
+.PARAMETER RequireEditModeTests
+    Makes a missing Editor, or an Editor that holds the project, an error instead of a skipped step.
+
+.PARAMETER EditModeTimeoutMinutes
+    The longest time that the batch Editor may run the EditMode tests. The default is 60 minutes.
 #>
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$UnityDataDir = '',
     [string]$Base = 'origin/main',
-    [switch]$SkipEditModeTests
+    [switch]$SkipEditModeTests,
+    [switch]$StaticOnly,
+    [switch]$RequireEditModeTests,
+    [ValidateRange(1, 1440)]
+    [int]$EditModeTimeoutMinutes = 60
 )
 
 Set-StrictMode -Version 3.0
@@ -282,7 +298,15 @@ function Test-EditMode([string]$Editor) {
     # Reading Handle first keeps ExitCode readable after the wait.
     $process = Start-Process -FilePath $Editor -ArgumentList $arguments -PassThru -NoNewWindow
     [void]$process.Handle
-    $process.WaitForExit()
+    if (-not $process.WaitForExit($EditModeTimeoutMinutes * 60 * 1000)) {
+        # A child process left running keeps the project locked and the license in use.
+        & taskkill.exe /PID $process.Id /T /F 2>&1 | ForEach-Object { Write-Host $_ }
+        [void]$process.WaitForExit(30000)
+        $minutes = if ($EditModeTimeoutMinutes -eq 1) { '1 minute' } else { "$EditModeTimeoutMinutes minutes" }
+        Write-Host "The Editor ran longer than $minutes and was stopped. See $logFile." -ForegroundColor Red
+        $global:LASTEXITCODE = $ExitError
+        return
+    }
     if (-not (Test-Path -LiteralPath $resultsFile -PathType Leaf)) {
         Write-Host "The Editor wrote no results (exit code $($process.ExitCode)). See $logFile." -ForegroundColor Red
         $global:LASTEXITCODE = $ExitError
@@ -344,8 +368,16 @@ function Invoke-Checks {
         return $ExitError
     }
     $gateChecks = @($playerProfiles | ForEach-Object { "Allocation gate ($_)" })
-    $script:CheckNames = @('Platform defines', 'Development code', 'Line length', 'PlayFab SDK pin', 'GDK Discovery',
-        'GDK setup', 'Unity analyzers', 'Editorless build', 'Release check') + $gateChecks + @('EditMode tests')
+    $staticChecks = @('Platform defines', 'Development code', 'Line length', 'PlayFab SDK pin', 'GDK Discovery')
+    $script:CheckNames = $staticChecks
+    if (-not $StaticOnly) {
+        $script:CheckNames += @('GDK setup', 'Unity analyzers', 'Editorless build', 'Release check') + $gateChecks +
+            @('EditMode tests')
+    }
+    if ($SkipEditModeTests -and $RequireEditModeTests) {
+        Write-Host '-SkipEditModeTests and -RequireEditModeTests cannot be used together.' -ForegroundColor Red
+        return $ExitError
+    }
 
     # 1. The console module's define in C# files.
     $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -380,6 +412,7 @@ function Invoke-Checks {
     $status = Get-Status $code $true
     Add-Result 'GDK Discovery' $status (Join-Path $RepoRoot "Packages\$DiscoveryPackageName") $watch.Elapsed.TotalSeconds
     if ($status -ne 'pass') { Skip-Rest; return Write-Summary }
+    if ($StaticOnly) { return Write-Summary }
 
     # The GDK setup only warns, so the next steps run whatever its result.
     $watch = [Diagnostics.Stopwatch]::StartNew()
@@ -437,11 +470,12 @@ function Invoke-Checks {
         return Write-Summary
     }
     $editor = Get-UnityEditor
+    $missingStatus = if ($RequireEditModeTests) { 'ERROR' } else { 'skipped' }
     if ($editor -eq '') {
-        Add-Result 'EditMode tests' 'skipped' 'No Unity Editor for ProjectVersion.txt. Run the tests in the Test Runner.' 0
+        Add-Result 'EditMode tests' $missingStatus 'No Unity Editor for ProjectVersion.txt. Run the tests in the Test Runner.' 0
     }
     elseif (Test-ProjectOpen) {
-        Add-Result 'EditMode tests' 'skipped' 'An open Editor holds the project. Run the tests in the Test Runner.' 0
+        Add-Result 'EditMode tests' $missingStatus 'An open Editor holds the project. Run the tests in the Test Runner.' 0
     }
     else {
         $watch = [Diagnostics.Stopwatch]::StartNew()
