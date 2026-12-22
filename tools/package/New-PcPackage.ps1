@@ -21,8 +21,8 @@
        raises Identity/@Version in that copy of MicrosoftGame.config. No other byte changes, and the build folder stays
        as the build made it. The next steps pack the copy.
     7. makepkg validate, with the same options as pack.
-    8. makepkg pack /pc, with the stable key (/lk) or the test key (/lt), the IL2CPP symbol folder, and the newest
-       Submission Validator, which makepkg downloads into a folder outside the content.
+    8. makepkg pack /pc, with the stable key (/lk), the test key (/lt) or no key option, the IL2CPP symbol folder, and
+       the newest Submission Validator, which makepkg downloads into a folder outside the content.
     9. The validator log: its result must be Success, with no failure.
     10. The package manifest: each file of the content and of the package with its SHA-256, the commit, the version of
         the package, the tool versions and the validator's result.
@@ -45,6 +45,7 @@
 
 .PARAMETER TestKey
     Make a test-key package (/lt), which can be installed on this PC for a smoke run, in place of a stable-key package.
+    Without -KeyFile or -TestKey, makepkg gets no key option and uses its default encryption, a well-known test key.
 
 .PARAMETER MakePkg
     The path of makepkg.exe. The default is the bin folder of the GDK that the registry names, as Unity's GDK tools use.
@@ -60,8 +61,11 @@
 
 .PARAMETER UpdateVersion
     Make an update package of the same build for a test, such as test case 003-16: the version of the package, four
-    numbers from 0 to 65535 with a last number of 0, higher than the version of the build. Only with -TestKey: a package
+    numbers from 0 to 65535 with a last number of 0, higher than the version of the build. Not with -KeyFile: a package
     for Partner Center takes its version from its release build.
+
+.EXAMPLE
+    powershell -File tools/package/New-PcPackage.ps1 -BuildFolder D:\nr\release-1 -OutputFolder D:\nr\package-1
 
 .EXAMPLE
     powershell -File tools/package/New-PcPackage.ps1 -BuildFolder D:\nr\release-1 -OutputFolder D:\nr\package-1 -TestKey
@@ -69,7 +73,7 @@
 .EXAMPLE
     powershell -File tools/package/New-PcPackage.ps1 -BuildFolder D:\nr\release-1 -OutputFolder D:\nr\package-1-update -TestKey -UpdateVersion 1.0.1.0
 #>
-[CmdletBinding(DefaultParameterSetName = 'StableKey', PositionalBinding = $false)]
+[CmdletBinding(DefaultParameterSetName = 'DefaultKey', PositionalBinding = $false)]
 param(
     [Parameter(Mandatory = $true)]
     [string]$BuildFolder,
@@ -189,7 +193,7 @@ function Test-UpdateVersion([string]$Version, [string]$BuildVersion, [bool]$Stab
         $Problems.Add("-UpdateVersion $Version is not higher than the version of the build, $BuildVersion. An update package needs a higher version.")
     }
     if ($StableKey) {
-        $Problems.Add('-UpdateVersion makes a test package of the same build, so it needs -TestKey. A package for Partner Center takes its version from its release build.')
+        $Problems.Add('-UpdateVersion makes a test package of the same build, so it does not take -KeyFile. A package for Partner Center takes its version from its release build.')
     }
 }
 
@@ -468,9 +472,13 @@ function Invoke-Package {
     if ([System.IO.File]::Exists($installedValidator)) {
         Copy-Item -LiteralPath $installedValidator -Destination $paths.Validator
     }
-    $keyArguments = @('/lt')
-    $encryption = 'test key (/lt)'
-    if ($paths.Key -ne '') {
+    $keyArguments = @()
+    $encryption = 'default key (no key option)'
+    if ($TestKey) {
+        $keyArguments = @('/lt')
+        $encryption = 'test key (/lt)'
+    }
+    elseif ($paths.Key -ne '') {
         $keyArguments = @('/lk', $paths.Key)
         $encryption = 'stable key (/lk)'
     }
