@@ -244,6 +244,20 @@ In your own build script, wait for `SearchService.IsIndexReady` for each index o
 **Fix.** Delete `Assets/GDKSettings.cs` and its `.meta` file after the build. Git ignores the file. Do not commit it.
 If your own game does not use the script, turn off **Regenerate On Build** in **Project Settings > Microsoft GDK**.
 
+### Git lists a Unity file as changed, but it shows no change
+
+**Symptom.** After a build, `git status` lists a Unity file as changed, such as `ProjectSettings/ProjectSettings.asset`. But `git diff` shows no change.
+The [package script](building.md#make-a-package) refuses the working tree, or `release-build.json` lists the file in `workingTreeChanges`.
+
+**Cause.** Unity saves its YAML files with LF line endings.
+Your copy of the file has CRLF line endings. [`.gitattributes`](../.gitattributes) checks these files out with LF, but Git does not rewrite a file that is already in your working tree.
+The size of the file changes, so `git status` lists it, even though its content is the same.
+
+**Fix.**
+
+1. Run `git diff -- <path>` for the file. Go on only when it shows no change.
+2. Run `git restore -- <path>`. Git checks out the file again with LF line endings, and it stays clean after the next save.
+
 ### `wdapp register` refuses the build folder
 
 **Symptom.** You build a PC player. Then `wdapp register` refuses its folder, because shell images are missing.

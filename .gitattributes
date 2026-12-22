@@ -5,6 +5,13 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 
+# Unity saves its YAML files with LF. An LF checkout keeps a save with no change from showing as a change.
+*.asset text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.mat text eol=lf
+*.meta text eol=lf
+
 # Unity writes trailing spaces in .meta files, so the whitespace check skips them there.
 *.meta whitespace=-trailing-space
 # Unity also writes trailing spaces in scene files, such as an empty name or text field.
