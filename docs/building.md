@@ -511,7 +511,7 @@ The script [`tools/package/New-PcPackage.ps1`](../tools/package/New-PcPackage.ps
 Run it from the repository, at the commit of the build, with a clean working tree:
 
 ```powershell
-pwsh -NoProfile -File tools\package\New-PcPackage.ps1 -BuildFolder <release build folder> -OutputFolder <new folder> -TestKey
+pwsh -NoProfile -File tools\package\New-PcPackage.ps1 -BuildFolder <release build folder> -OutputFolder <new folder>
 ```
 
 The script checks the build, runs the release check, leaves out the folders that must not ship, and checks each file of the layout.
@@ -525,8 +525,10 @@ Then `Assets/Plugins/GDK/GdkEdition.json` may be the only change of the working 
 The release check builds the code with the Unity install in the Unity Hub folder.
 If Unity is installed in another folder, add `-UnityDataDir` with its `Editor\Data` folder.
 
-`-TestKey` signs the package with makepkg's well-known test key, so you can install it on your own PC with `wdapp install`.
-Every devkit and development PC knows that key, so the package and its upload are not protected.
+With no key option, the script passes no key to `makepkg`, and `makepkg pack` uses its default encryption: a well-known test key.
+You need no key file.
+`-TestKey` signs the package with that test key through `/lt`, as Unity's GDK tools do, so you can install it on your own PC with `wdapp install`.
+Every devkit and development PC knows the test key, so the package and its upload are not protected.
 For a package that you submit, the GDK recommends a stable key: add `-KeyFile` with your own key from `makepkg genkey`.
 Keep the key file outside the repository, the build folder and the output folder. The script refuses it there.
 Exit codes: 0 when the package is made and the validator says Success, 1 when a check or a `makepkg` step fails, 2 for a setup problem.
