@@ -52,7 +52,11 @@ internal sealed class BuildRun
         UnityInstallation unity = UnityInstallation.Open(_options.UnityDataDir ?? UnityInstallation.DefaultEditorDataDir(projectVersion));
         if (unity.Version != projectVersion)
         {
-            throw new BuildConfigurationException($"The project uses Unity {projectVersion}, but the Editor at {unity.EditorDataDir} is {unity.Version}.");
+            if (!_options.AllowOtherEditorVersion)
+            {
+                throw new BuildConfigurationException($"The project uses Unity {projectVersion}, but the Editor at {unity.EditorDataDir} is {unity.Version}. To build with that Editor, pass -AllowOtherEditorVersion.");
+            }
+            _log.WriteLine($"The project uses Unity {projectVersion}. The build uses the Editor at {unity.EditorDataDir}, which is {unity.Version}.");
         }
         ProfileSet profiles = ProfileSet.Read(Path.GetFullPath(_options.ProfilesPath), SystemReferences.Known);
         IReadOnlyList<BuildProfile> selected = profiles.Select(_options.Profile);

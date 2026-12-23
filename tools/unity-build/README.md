@@ -8,7 +8,7 @@ It needs no Unity license, because it does not start the Unity Editor. It is a s
 
 ## What the tool does
 
-1. It reads `ProjectSettings/ProjectVersion.txt` and opens the Unity install with that version.
+1. It reads `ProjectSettings/ProjectVersion.txt` and opens the Unity install with that version. With `-AllowOtherEditorVersion`, it also accepts the install of `-UnityDataDir` when that install has another version.
 2. It reads `Packages/manifest.json` and resolves every package and dependency, as the Unity Package Manager does.
 3. It gets each package from its source and checks each registry tarball against the SHA-1 in the registry metadata. It gets a Git package with the Git client, at one commit ([Git dependencies](#git-dependencies)).
 4. It reads every assembly definition (`.asmdef`), assembly definition reference (`.asmref`), script and plug-in DLL of the packages and of `Assets`.
@@ -46,6 +46,9 @@ Run these commands in Windows PowerShell 5.1 or PowerShell 7 from the repository
 
 # Compile the PlayFab adapter with an analyzer and a global analyzer configuration.
 .\tools\unity-build\Invoke-UnityBuild.ps1 -Analyzer C:\path\to\Analyzer.dll -AnalyzerConfig C:\path\to\analyzers.globalconfig
+
+# Try the project with another Unity version.
+.\tools\unity-build\Invoke-UnityBuild.ps1 -UnityDataDir C:\path\to\Unity\Editor\Data -AllowOtherEditorVersion
 ```
 
 The script builds the tool with the .NET SDK, then runs it.
