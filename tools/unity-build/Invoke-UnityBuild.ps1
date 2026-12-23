@@ -25,6 +25,10 @@
 .PARAMETER UnityDataDir
     The Editor\Data folder of the Unity install. The default is the Unity Hub folder of the project's Unity version.
 
+.PARAMETER AllowOtherEditorVersion
+    Builds with the Editor of -UnityDataDir even when its version is not the one in ProjectSettings\ProjectVersion.txt.
+    Use it to try the project on another Unity version. Without it, a different version is a configuration error.
+
 .PARAMETER Analyzer
     Roslyn analyzer DLLs. Only the PlayFab adapter assemblies compile with them, and their warnings fail the profile.
     tools/build.ps1 passes Microsoft.Unity.Analyzers here.
@@ -38,6 +42,7 @@ param(
     [string]$BuildProfile = 'all',
     [string]$OutputDir = '',
     [string]$UnityDataDir = '',
+    [switch]$AllowOtherEditorVersion,
     [string[]]$Analyzer = @(),
     [string[]]$AnalyzerConfig = @()
 )
@@ -70,6 +75,9 @@ $profilesFile = Join-Path $toolDir 'profiles.json'
 $toolArguments = @('--project', $ProjectRoot, '--profiles', $profilesFile, '--out', $OutputDir, '--cache', $cacheDir, '--profile', $BuildProfile)
 if ($UnityDataDir -ne '') {
     $toolArguments += @('--unity-data', (Resolve-CallerPath $UnityDataDir))
+}
+if ($AllowOtherEditorVersion) {
+    $toolArguments += '--allow-other-editor-version'
 }
 foreach ($path in $Analyzer) {
     $toolArguments += @('--analyzer', (Resolve-CallerPath $path))
