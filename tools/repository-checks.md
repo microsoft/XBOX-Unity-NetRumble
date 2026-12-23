@@ -92,6 +92,7 @@ The summary at the end marks each step that did not run as "skipped".
 | Parameter | Use |
 |---|---|
 | `-UnityDataDir <path to Editor\Data>` | Use a Unity install outside the Unity Hub folder. |
+| `-AllowOtherEditorVersion` | Let the Editorless build use the Editor of `-UnityDataDir` when its version is not the one in `ProjectVersion.txt`. Use it to try the project on another Unity version. The EditMode tests' Editor then upgrades the project in place, so try it in a clone that you can reset. |
 | `-Base <commit>` | The base of the release check's base rule. The default is `origin/main`. |
 | `-StaticOnly` | Run steps 1 to 5 only. They need Git and PowerShell, and no Unity, .NET SDK or GDK. |
 | `-SkipEditModeTests` | Run every static check, but start no Editor for the EditMode tests. |

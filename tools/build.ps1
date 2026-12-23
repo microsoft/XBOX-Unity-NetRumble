@@ -41,6 +41,11 @@
     Hub folder of the version in ProjectSettings\ProjectVersion.txt. The gate reads the class library that the build
     recorded from that install.
 
+.PARAMETER AllowOtherEditorVersion
+    Lets the Editorless build use the Editor of -UnityDataDir even when its version is not the one in
+    ProjectSettings\ProjectVersion.txt. Use it to try the project on another Unity version. The EditMode tests use the
+    same Editor, which upgrades the project in place, so it can change ProjectVersion.txt and other project files.
+
 .PARAMETER Base
     The Git revision whose development code the release check compares with. The default is origin/main.
 
@@ -57,6 +62,7 @@
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$UnityDataDir = '',
+    [switch]$AllowOtherEditorVersion,
     [string]$Base = 'origin/main',
     [switch]$SkipEditModeTests,
     [switch]$StaticOnly,
@@ -433,6 +439,7 @@ function Invoke-Checks {
     $watch = [Diagnostics.Stopwatch]::StartNew()
     $buildArguments = @{ ProjectRoot = $RepoRoot; OutputDir = $BuildOutDir; Analyzer = @($analyzerDll); AnalyzerConfig = @($AnalyzerConfig) }
     if ($UnityDataDir -ne '') { $buildArguments.UnityDataDir = $UnityDataDir }
+    if ($AllowOtherEditorVersion) { $buildArguments.AllowOtherEditorVersion = $true }
     $code = Invoke-Tool 'Editorless build' { & $BuildScript @buildArguments }
     $status = Get-Status $code $true
     Add-Result 'Editorless build' $status (Join-Path $BuildOutDir 'report\build-report.md') $watch.Elapsed.TotalSeconds
